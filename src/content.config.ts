@@ -66,6 +66,7 @@ const projects = defineCollection({
         .default([]),
       order: z.number().default(100),
       draft: z.boolean().default(false),
+      hidden: z.boolean().default(false),
     }),
 });
 

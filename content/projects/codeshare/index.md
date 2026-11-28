@@ -1,18 +1,19 @@
 ---
 title: CodeShare
 slug: codeshare
-tagline: A private iOS application for storing and sharing Albert Heijn deposit vouchers within a household. The Go backend stores voucher contents only as end-to-end encrypted blobs.
+tagline: A local-first, end-to-end encrypted app for sharing Albert Heijn bottle-deposit vouchers within a household. The Go backend only stores encrypted blobs.
 started: "2026-10"
-role: iOS application, backend, cryptographic protocol, deployment
-status: Private; sideloaded
+role: Mobile apps, Go backend, cryptographic protocol, deployment
+status: Private household app (iOS and Android)
 icon: ./icon.png
 cover: ./screens.png
-coverAlt: Five CodeShare screens in light and dark appearance, in English, Dutch and Traditional Chinese. Shown are the current-store card, the Bonuskaart, vouchers grouped by store and a voucher detail view with its barcode. All values are fictitious.
+coverAlt: Five CodeShare screens in light and dark mode, in English, Dutch, and Traditional Chinese. Shows the current-store card, Bonuskaart, vouchers grouped by store, and a voucher detail view with its barcode. Fictitious values.
 stack:
   - SwiftUI
   - GRDB / SQLite
   - CryptoKit
   - Secure Enclave
+  - Android
   - Go
   - Echo v5
   - PostgreSQL 18
@@ -24,7 +25,7 @@ stack:
 highlights:
   - End-to-end encryption
   - Local-first storage
-  - Secure Enclave device keys
+  - Hardware device keys
 links:
   - label: Technical write-up (PDF, dark)
     href: https://github.com/moroz/codeshare-writeup/releases/download/v2026.10.04/codeshare.pdf
@@ -37,45 +38,34 @@ order: 1
 
 ## What?
 
-CodeShare is a private iOS application in which the members of a household store and share Albert Heijn deposit vouchers (_emballagebonnen_) and a Bonuskaart. Each phone holds a complete local copy of the household's vouchers; a Go backend relays them between phones as end-to-end encrypted records that it cannot read.
+CodeShare is a private household app for scanning, storing, and sharing Albert Heijn bottle-deposit vouchers (_emballagebonnen_) and a shared Bonuskaart. It started as an iOS app and later got an Android client after I switched to a Pixel. Every phone keeps a full local copy, and a Go backend syncs updates between household members without ever being able to read them.
 
-1. A voucher is scanned with the camera in a single pass, reading the barcode and the printed text. The parser extracts the branch number, address, amount and issue time; every field can be corrected before saving.
-2. Vouchers are stored locally, so that the application functions without network access in the store.
-3. A voucher is displayed as a regenerated EAN-13 barcode at maximum screen brightness.
-4. Vouchers are grouped by store, with totals, and stores are ordered by distance. When the user is at a store, the vouchers redeemable there are listed first.
-5. Vouchers are replicated between the phones of all household members.
-
-The interface is localised in English, Dutch and Traditional Chinese.
+You scan a paper slip once with the camera, which reads both the barcode and the printed receipt text to pull out the branch number, address, euro amount, and timestamp (all editable before saving). Vouchers are grouped by branch with subtotals and sorted by distance, so when you walk into an Albert Heijn, the vouchers redeemable there show up first. Tapping a voucher renders a regenerated EAN-13 barcode at maximum screen brightness, and the interface is localized in English, Dutch, and Traditional Chinese.
 
 ## Why?
 
-The Netherlands charges a deposit (_statiegeld_) on cans and plastic bottles. At Albert Heijn supermarkets, the reverse vending machine refunds the deposit as a paper voucher, which is redeemable only at the issuing branch and carries no expiry date. In a household with several members, vouchers accumulate, and the member holding a voucher is frequently not the member present at the issuing store.
+In the Netherlands, returning cans and plastic bottles (_statiegeld_) at Albert Heijn gives you a paper voucher that can only be redeemed at that specific branch, with no expiration date. In a multi-person household, slips pile up quickly, and whoever happens to be at that store usually doesn't have the right piece of paper on them.
 
-Albert Heijn tills accept a barcode presented on a phone screen. The requirements therefore follow directly: capture each voucher once, replicate it to every phone in the household, group vouchers by store, and present the barcode at the till. Because the vouchers have monetary value, the server was not to be trusted with their contents.
+Because Albert Heijn self-checkout tills accept barcodes scanned off a phone screen, the fix was simple: scan each voucher once, replicate it to everyone's phone, group by store, and show the barcode at checkout. Since the vouchers are effectively cash, I didn't want the server to be able to read them.
 
 ## How?
 
 ### Architecture
 
-The application is local-first. Each phone holds a complete SQLite database, accessed through GRDB. The server acts as a relay and backup: it stores, orders and returns encrypted records but cannot decrypt them.
+CodeShare is local-first. Each phone stores the full dataset in SQLite (via GRDB on iOS) so it still works inside supermarkets with poor reception, and treats the server as an untrusted relay and backup.
 
-The backend is a single static Go binary (Echo v5, pgx, sqlc) implementing an OpenAPI 3 contract through a generated strict server, on PostgreSQL 18. It runs behind Caddy on a shared FreeBSD host provisioned with Ansible. Synchronisation uses PostgreSQL transaction identifiers as the cursor rather than timestamps, which makes the cursor independent of clock skew between hosts.
+The backend is a single static Go binary running behind Caddy on FreeBSD, provisioned with Ansible. Routes are generated as a strict Echo v5 server from an OpenAPI 3 spec, with PostgreSQL 18 queries compiled by `sqlc`. Sync cursors use PostgreSQL transaction IDs (`xid8`) instead of timestamps so clock skew between devices and hosts can't skip updates.
 
-The application is distributed by sideloading under a free Apple developer account. This excludes push notifications, Sign in with Apple and TestFlight. Authentication is therefore implemented with passkeys on a server-hosted page, and synchronisation is triggered by the client.
+At first I distributed the iOS app by sideloading under a free Apple developer account, which leaves out push notifications, Sign in with Apple, and TestFlight, and expires builds every seven days. Because of that, login uses passkeys on a server-hosted web page and sync is always triggered by the client. Eventually the friction of iOS distribution pushed me to switch to a Pixel and add an Android client too. The implementation itself was built using Claude Opus 5.5 under my architecture, threat model, and review.
 
 ### Cryptography
 
-Voucher contents (barcode payload, amount, label) are sealed with ChaCha20-Poly1305 under a household key that the server never receives. Metadata required for ordering and deduplication is stored in plaintext; a sealed copy is kept as well, and clients trust only the sealed copy.
+Voucher contents (barcode payload, amount, and label) are encrypted on the phone with ChaCha20-Poly1305 under a shared household key that never reaches the server. Metadata needed for ordering and deduplication is stored in plaintext next to a sealed copy, and clients only trust the sealed copy so the server can't tamper with it.
 
-- Each phone generates a device key pair in the Secure Enclave on NIST P-256. The private key is not exportable.
-- The household key is distributed to a device as a wrap derived by ECDH and HKDF to that device's public key, authenticated with HMAC.
-- Duplicate vouchers are detected with an HMAC-SHA256 blind index over the payload.
-- The protocol supports key rotation: a new household key is wrapped to the current key holders, and every record is resealed under it.
+Each phone generates a non-exportable NIST P-256 key pair in hardware (Secure Enclave on iOS), and the household key is wrapped to each device using ECDH and HKDF, authenticated with HMAC. Duplicate vouchers are detected using an HMAC-SHA256 blind index over the barcode payload. The protocol also supports key rotation by wrapping a fresh household key to current members and resealing existing records.
 
-### Observations
+### Things that came up in testing
 
-- Domain facts were taken from a real voucher before design began. The line order, time zone, Dutch month abbreviations and the absence of the amount from the barcode were all determined this way.
-- Several defects were observable only on a physical device. The iOS Simulator has no brightness control, so a defect restoring brightness to zero could not appear there.
-- A server change is constrained by the oldest client still in use, even when sideloaded builds expire after seven days.
+Checking a real Albert Heijn voucher before designing the parser saved a lot of guesswork. It showed the exact line order, Dutch month abbreviations, time zone conventions, and the fact that the EAN-13 barcode doesn't actually contain the euro amount.
 
-The threat model, key hierarchy, synchronisation protocol, deployment and review findings are described in full in the technical write-up.
+A few bugs only showed up on real hardware. The iOS Simulator doesn't have screen-brightness control, so I didn't catch a bug that reset brightness to 0% after closing a voucher until I ran it on an actual phone. And even with sideloaded iOS builds expiring every week, backend changes still had to stay compatible with whichever older build was still installed on another phone in the household.

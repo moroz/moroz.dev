@@ -22,6 +22,7 @@ highlights:
   - Migration from Wix
   - Former URLs preserved
   - Shared conventions with neter.ch
+hidden: true
 ---
 
 ## What?

@@ -9,7 +9,7 @@ export async function getProjects() {
   const showDrafts = import.meta.env.DEV;
   const projects = await getCollection(
     "projects",
-    (p) => showDrafts || !p.data.draft,
+    (p) => !p.data.hidden && (showDrafts || !p.data.draft),
   );
   // Newest first; `order` breaks ties within a month.
   return projects.sort(

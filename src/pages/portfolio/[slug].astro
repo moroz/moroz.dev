@@ -16,9 +16,10 @@ const { project } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
 checkSections(project, headings);
-// Documents (PDFs) are repeated after the text; otherwise the first link is.
+// Documents (PDFs) are repeated after the text; otherwise all project links are.
 const pdfLinks = data.links.filter((link) => link.href.endsWith(".pdf"));
-const closingLinks = pdfLinks.length > 0 ? pdfLinks : data.links.slice(0, 1);
+const closingLinks = pdfLinks.length > 0 ? pdfLinks : data.links;
+const closingHeading = pdfLinks.length > 0 ? "Full technical write-up" : "Links";
 ---
 
 <RootLayout title={data.title}>
@@ -131,7 +132,7 @@ const closingLinks = pdfLinks.length > 0 ? pdfLinks : data.links.slice(0, 1);
       {
         closingLinks.length > 0 && (
           <aside class="container mx-auto max-w-180 rounded-xl bg-slate-100 p-6 text-center dark:bg-slate-900">
-            <p class="mb-3 text-lg">Full technical description</p>
+            <p class="mb-3 text-lg">{closingHeading}</p>
             <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
               {closingLinks.map((link) => (
                 <li>

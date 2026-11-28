@@ -1,12 +1,12 @@
 ---
 title: Pindakaas
 slug: pindakaas
-tagline: A self-hosted HTTP tunnelling service in the manner of ngrok. A local web server is exposed under a public subdomain through an SSH reverse tunnel, with no client software other than OpenSSH.
+tagline: A self-hosted ngrok alternative in Go. Exposes a local web server on a public HTTPS subdomain over plain OpenSSH, with no custom client required.
 started: "2026-06"
 role: Design and implementation (hackathon project)
-status: Hackathon project; superseded
+status: Open-source hackathon project (superseded)
 cover: ./screens.png
-coverAlt: The Pindakaas tunnel list with two tunnels online and two inactive, and a terminal running the SSH command for one tunnel, which streams the forwarded requests with their HTTP status codes. Demo data.
+coverAlt: The Pindakaas web dashboard showing two online tunnels and two inactive tunnels alongside a terminal running an SSH reverse tunnel that streams forwarded HTTP requests and status codes. Demo data.
 stack:
   - Go
   - x/crypto/ssh
@@ -21,8 +21,8 @@ stack:
   - Ansible
 highlights:
   - SSH reverse tunnels
-  - No client software
-  - Live tunnel status
+  - Zero client install
+  - Live SSE dashboard
 links:
   - label: Source code (GitHub)
     href: https://github.com/moroz/pindakaas
@@ -30,28 +30,32 @@ links:
 
 ## What?
 
-Pindakaas exposes a local web server to the public internet. A user registers a tunnel in a web interface and receives a credential and a stable subdomain. A standard SSH remote forward, for example `ssh -p 42069 -R 0:localhost:3000 user:password@host`, then connects the subdomain to the local port: public HTTPS requests to `https://<subdomain>.<base-domain>` are reverse-proxied through the SSH connection. Forwarding logs are streamed to the SSH session.
+Pindakaas exposes a local web server to the public internet over standard SSH. You create a tunnel in the web UI, get a credential and a stable subdomain, and connect with plain OpenSSH:
 
-The name derives from Pinggy, a commercial service of the same kind, by way of _pindakaas_, the Dutch word for peanut butter.
+```sh
+ssh -p 42069 -R 0:localhost:3000 user:password@host
+```
+
+Public HTTPS requests to `https://<subdomain>.<base-domain>` are reverse-proxied through the SSH session, and request logs stream straight back to your terminal. The name is a pun on Pinggy (the commercial service it replaced) and _pindakaas_, the Dutch word for peanut butter.
 
 ## Why?
 
-At Day Job Inc., voice agents are built with Pipecat and Twilio. Local testing of such an agent requires that Twilio reach a container on the developer's machine, both for webhooks and for WebSocket media streams. This was originally done with Pinggy.
+At Day Job Inc., we build voice agents with Pipecat and Twilio. Testing an agent locally meant letting Twilio reach a container on a developer's laptop for both webhooks and WebSocket media streams, which we initially did with Pinggy.
 
-Pindakaas was written for a company hackathon in Mallorca as a self-hosted replacement, in competition with a colleague's cloud-native implementation in Rust. Neither implementation entered use: testing through telephone calls was subsequently replaced by direct WebRTC connections to Pipecat, relayed through the managed TURN servers of Amazon Kinesis Video Streams, which removed the need for a public tunnel.
+I built Pindakaas during a company hackathon in Mallorca as a self-hosted replacement, racing a colleague who built a cloud-native version in Rust. Neither tunnel ended up in production: shortly after, we moved local testing off phone calls onto direct WebRTC connections relayed through Amazon Kinesis Video Streams' managed TURN servers, which removed the need for public HTTP tunnels altogether.
 
 ## How?
 
-### SSH server
+### Custom SSH server
 
-The SSH server is built on Go's `x/crypto/ssh` package and requires no client configuration beyond OpenSSH. The credential is passed as the SSH user name (`username:password`), and the server checks it against the database during the authentication callback; a rejected connection receives an explanatory SSH banner rather than a bare "Permission denied". Tunnel passwords are stored with column-level encryption.
+Built on Go's `golang.org/x/crypto/ssh`, the server needs nothing beyond stock OpenSSH on the client. Credentials are passed in the SSH username (`username:password`) and checked against column-encrypted records in SQLite during authentication. Rejected clients get an SSH banner explaining what went wrong instead of a bare `Permission denied`.
 
-A `tcpip-forward` request registers the connection in an in-memory registry keyed by subdomain. Registration follows a "last connection wins" rule: a new connection for a subdomain atomically replaces the previous one, which is notified and closed. Deregistration removes an entry only if it still refers to the same connection, so the teardown of an evicted connection cannot remove its successor.
+When a client sends a `tcpip-forward` request, it registers in an in-memory map keyed by subdomain using an atomic "last connection wins" rule. A reconnect replaces the previous session, notifies it, and closes it. During teardown, deregistration checks that the map entry still points to the same connection so an evicted session can't accidentally delete its replacement.
 
-### HTTP proxy
+### Reverse proxy over SSH channels
 
-The HTTP server extracts the subdomain from the `Host` header and looks up the active tunnel. Each tunnel implements Go's `http.RoundTripper`: for every request it opens a `forwarded-tcpip` channel over the existing SSH connection, writes the request into the channel and reads the response from it. The standard `httputil.ReverseProxy` therefore handles header rewriting and streaming, while the public `Host` header is preserved for the backend. Plain HTTP is redirected to HTTPS, and HSTS is enabled. WebSocket upgrades require HTTP/1.1, since HTTP/2 connections cannot be hijacked; HTTP/2 can be disabled for this purpose.
+The HTTP server extracts the subdomain from the `Host` header, looks up the active tunnel, and forwards requests through Go's `httputil.ReverseProxy`. Each tunnel implements `http.RoundTripper` by opening a `forwarded-tcpip` channel over the SSH connection per request, which gives us standard header rewriting and streaming while preserving the public `Host` header. Plain HTTP redirects to HTTPS with HSTS enabled, and HTTP/2 can be turned off when WebSocket upgrades need HTTP/1.1 connection hijacking.
 
-### Web interface
+### Web UI and deployment
 
-Administrators sign in with Google (OpenID Connect). Tunnels are created and deleted in a server-rendered interface (gomponents), with interactive parts in Svelte 5. Subdomains are generated from lists of adjectives and nouns. The tunnel list shows the connection state of each tunnel live, through Server-Sent Events published by the registry on every connection and disconnection. Data is stored in SQLite with sqlc queries and goose migrations; deployment is handled by a separate Ansible repository.
+Admins sign in with Google OIDC to create and delete tunnels, which receive adjective-noun subdomains. The UI is server-rendered in Go with `gomponents` and enhanced with Svelte 5, and online/offline states update live over Server-Sent Events published by the tunnel registry. Everything persists in SQLite with `sqlc` and `goose`, deployed via a separate Ansible repository.
