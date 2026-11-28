@@ -45,19 +45,24 @@ Each practice is traditionally repeated 111,111 times. At 300 repetitions every 
 The primary bottleneck for a swift _ngöndro_ practice is that an overwhelming majority of practitioners are human (a bummer innit) and, as such, subject to the vicissitudes of conditioned existence.
 Duongöndro is a heroic endeavor to weaponize modern humans' dopamine-seeking behavior against the very forces that keep us up scrolling TikToks at 4 AM on a Wednesday.
 
-Duongöndro is an open-source counter built for that kind of multi-year daily practice on iPhone (iOS 16+) and Android (Android 9+). It has native SwiftUI and Jetpack Compose apps, a Go backend, and ten interface languages. People are already using it daily through TestFlight on iOS and signed APKs from GitHub Releases on Android.
+You may be familiar with the questionable owl mascot of The Most Overrated Language Learning App on the App Store&trade;.
+I've personally seen people pull out their phones and shout _We hebben een serieus probleem_ (or its equivalent in Amharic, Xhosa, Hmong, or whatever their language of choice might be) at the app, often in the most socially awkward situations.
+What, you may ask, would motivate an otherwise serious human being to perform such an act? &rsquo;Tis the streak mechanics.
+(Mind you, even many months into their streaks, I am yet to observe progress in their actual language skills.)
 
-You can use the app completely offline without an account. If you want to sync across phones or keep each other honest with friends, you sign up with a passkey and connect using a friendship link or QR code. Streaks stay private until you turn them on for a specific practice. Once you do, friends can opt in to get notified when you finish a session, or poke you once a day if you haven't practiced yet. There is no member directory, no public feed, and no analytics.
+Duongöndro borrows a syllable from The Owl App&trade;, but instead of AI-generated exercises and avian-borne threats, you get a way to track your _ngöndro_ streaks with your friends.
+The app has been meticulously crafted in a Claude Opus 5.5&ndash;driven frenzy to be tightly interwoven into the rich tapestry of our time-constrained Earthly existence.
 
-## Why?
+Duongöndro supports iOS&nbsp;16 or later and Android&nbsp;9 or later.
+Both apps are fully native, built with SwiftUI and Jetpack Compose respectively.
+The apps can be used offline or synchronized between devices through a backend service written in Go and hosted on my US$5-a-month "side project graveyard" VPS on Vultr.
+No personal details are collected by default: a user may choose to sign up with just a passkey, without entering so much as their email address. A user may optionally provide their email address, a display name, and a gender. All of these are encrypted at rest using XChaCha20-Poly1305, with a keyed HMAC blind index on the email address for lookups.
+The email address can be used in conjunction with a pre-generated recovery code to recover an account and its data encryption keys in case the user loses access to all of their passkeys.
+The gender is used to conjugate verbs in Slavic languages.
 
-I started doing my own ngöndro all the way back in 2008. Back then, for most practicioners, the
-
-Because a ngöndro count represents years of daily work, losing a user's history would be the worst bug the app could have. At the same time, practice counts are personal, and even belonging to a Buddhist app is private information.
-
-Back in 2022 I hand-wrote a rough SwiftUI prototype called `ngondro-tracker`. The reboot started from a bet with a friend: I would track my Dorje Sempa in daily streaks, and they would get a push notification every time I finished until peer pressure got them practicing too. The name came straight from that idea: Duolingo's streaks and nagging reminders applied to _ngöndro_. I wanted streaks to be shareable between friends while keeping actual counts, notes, rounds, and targets unreadable to anyone else, including the server.
-
-The codebase itself was built using Claude Opus 5.5. My role was driving the product design, threat model, architecture, specs, adversarial reviews, and real-device testing across both platforms.
+As of this writing, four users have signed up for Duongöndro Cloud Sync&trade;, all of them Android users. At least one other person uses the TestFlight build in local mode.
+There is no member directory and no public feed. Users who already know each other from elsewhere may connect in the app using a Friendship Code&trade;, distributed as a link or a QR code.
+The app may optionally notify your friends after each practice session, and a friend may poke you once a day if worried that you will succumb to the forces of saṃsāra.
 
 ## How?
 
