@@ -1,18 +1,42 @@
 ---
-import Layout from "@layouts/Layout.astro";
+import RootLayout from "@layouts/RootLayout.astro";
 import ProjectCard from "@components/project-card.astro";
 import { getProjects } from "@/lib/projects";
 
 const projects = await getProjects();
 ---
 
-<Layout title="Portfolio">
-  <p
-    class="mx-auto mb-10 max-w-2xl text-center text-lg leading-relaxed text-slate-700 xl:text-xl dark:text-slate-300"
-  >
-    Native mobile apps, Go backends, and client sites I've designed and built.
-  </p>
-  <div class="container mx-auto grid max-w-5xl gap-10">
-    {projects.map((project) => <ProjectCard project={project} headingLevel="h2" />)}
-  </div>
-</Layout>
+<RootLayout
+  title="Portfolio"
+  description="Selected projects by Karol Moroz: end-to-end encrypted mobile apps, Go backends, developer tools, and client migrations."
+>
+  <main class="relative flex-1 overflow-x-clip pt-24 pb-24 desktop:pt-32">
+    <div
+      class="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full opacity-50 blur-3xl dark:opacity-100"
+      style="background: radial-gradient(circle, var(--accent-glow), transparent 70%);"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="relative mx-auto max-w-6xl px-4 desktop:px-8">
+      <header
+        class="mb-14 border-b border-[var(--hairline)] pb-10 desktop:mb-16 desktop:flex desktop:items-end desktop:justify-between desktop:gap-10"
+      >
+        <h1 class="font-display text-5xl leading-[0.95] desktop:text-7xl">
+          Portfolio
+        </h1>
+        <p class="mt-4 max-w-md text-base leading-relaxed text-[var(--ink-muted)] desktop:mt-0 desktop:text-lg">
+          Side projects, apps, Go backends, and client work.
+        </p>
+      </header>
+
+      <div class="grid gap-10 desktop:gap-12">
+        {
+          projects.map((project, index) => (
+            <ProjectCard project={project} index={index} headingLevel="h2" />
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</RootLayout>

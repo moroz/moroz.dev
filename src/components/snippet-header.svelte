@@ -55,7 +55,7 @@
   @reference "@css/global.css";
 
   header {
-    @apply flex items-center justify-between overflow-hidden border-b border-solid border-slate-400 pl-4;
+    @apply flex items-center justify-between overflow-hidden border-b border-solid border-slate-300 pl-4 dark:border-white/10;
   }
 
   .filename {

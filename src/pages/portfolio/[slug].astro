@@ -2,154 +2,269 @@
 import { Image } from "astro:assets";
 import { render } from "astro:content";
 import RootLayout from "@layouts/RootLayout.astro";
-import { checkSections, formatStarted, getProjects } from "@/lib/projects";
+import {
+  formatStarted,
+  getProjects,
+  plainTagline,
+  projectThemeStyle,
+  renderTagline,
+} from "@/lib/projects";
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return projects.map((project) => ({
+  return projects.map((project, i) => ({
     params: { slug: project.data.slug },
-    props: { project },
+    props: {
+      project,
+      index: i,
+      prev: projects[(i - 1 + projects.length) % projects.length],
+      next: projects[(i + 1) % projects.length],
+    },
   }));
 }
 
-const { project } = Astro.props;
+const { project, index, prev, next } = Astro.props;
 const { data } = project;
-const { Content, headings } = await render(project);
-checkSections(project, headings);
+const { Content } = await render(project);
+
 // Documents (PDFs) are repeated after the text; otherwise all project links are.
 const pdfLinks = data.links.filter((link) => link.href.endsWith(".pdf"));
 const closingLinks = pdfLinks.length > 0 ? pdfLinks : data.links;
-const closingHeading = pdfLinks.length > 0 ? "Full technical write-up" : "Links";
+const closingHeading =
+  pdfLinks.length > 0 ? "Full technical write-up" : "Project links";
+
+const themeStyle = projectThemeStyle(project);
+const number = String(index + 1).padStart(2, "0");
 ---
 
-<RootLayout title={data.title}>
-  <main class="flex-1 pt-16 pb-16">
-    <div class="mobile:px-4">
-      <nav class="container mx-auto mt-6 max-w-5xl text-sm xl:mt-10">
-        <a href="/portfolio/" class="text-primary hover:text-primary-hover font-semibold">
-          <span aria-hidden="true">«</span> Portfolio
-        </a>
-      </nav>
+<RootLayout title={data.title} description={plainTagline(data.tagline)}>
+  <div class="project-theme relative flex-1 overflow-x-clip" style={themeStyle}>
+    <div class="reading-progress" aria-hidden="true"></div>
 
-      <header class="container mx-auto mt-6 max-w-5xl">
-        <div class="flex items-center gap-5">
+    <!-- Ambient per-project hero wash (Bennett Tea x VANA) -->
+    <div
+      class="pointer-events-none absolute -top-24 left-1/2 h-[30rem] w-[58rem] -translate-x-1/2 rounded-full opacity-75 blur-3xl dark:opacity-100"
+      style="background: radial-gradient(ellipse at center, var(--p-glow), transparent 68%);"
+      aria-hidden="true"
+    >
+    </div>
+
+    <main class="relative pt-24 pb-24 desktop:pt-28">
+      <div class="mx-auto max-w-6xl px-4 desktop:px-8">
+        <nav class="mb-8 flex items-center justify-between text-sm font-medium">
+          <a
+            href="/portfolio/"
+            class="group inline-flex items-center gap-2 text-[var(--ink-muted)] transition hover:text-[var(--p-accent)]"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-200 group-hover:-translate-x-1"
+              >←</span
+            >
+            <span>Portfolio</span>
+          </a>
+          <span class="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-subtle)]">
+            <span
+              class="inline-block h-2 w-2 rounded-full"
+              style="background-color: var(--p-accent);"
+              aria-hidden="true"></span>
+            <span>{number}</span>
+          </span>
+        </nav>
+
+        <header class="max-w-4xl">
+          <div class="flex items-center gap-5">
+            {
+              data.icon && (
+                <Image
+                  src={data.icon}
+                  alt=""
+                  width={96}
+                  height={96}
+                  transition:name={`project-icon-${data.slug}`}
+                  class="h-16 w-16 shrink-0 rounded-[22%] border border-[var(--hairline)] shadow-md desktop:h-20 desktop:w-20"
+                />
+              )
+            }
+            <div>
+              <h1
+                transition:name={`project-title-${data.slug}`}
+                class="font-display text-5xl leading-[0.95] text-[var(--ink)] desktop:text-7xl"
+              >
+                {data.title}
+              </h1>
+              <p class="mt-2 text-sm text-[var(--ink-muted)]">
+                Started {formatStarted(data.started)} &middot; {data.status}
+              </p>
+            </div>
+          </div>
+
+          <p
+            class="mt-7 max-w-3xl text-xl leading-relaxed text-[var(--ink-muted)] desktop:text-2xl"
+            set:html={renderTagline(data.tagline)}
+          />
+
           {
-            data.icon && (
-              <Image
-                src={data.icon}
-                alt=""
-                width={96}
-                height={96}
-                class="desktop:h-24 desktop:w-24 h-16 w-16 shrink-0 rounded-[22%] shadow-md"
-              />
+            data.highlights.length > 0 && (
+              <ul class="mt-6 flex flex-wrap gap-2">
+                {data.highlights.map((h) => (
+                  <li
+                    class="rounded-full border px-3.5 py-1 text-xs font-semibold"
+                    style="border-color: color-mix(in srgb, var(--p-accent) 34%, transparent); background-color: color-mix(in srgb, var(--p-accent) 8%, transparent); color: var(--p-accent);"
+                  >
+                    {h}
+                  </li>
+                ))}
+              </ul>
             )
           }
-          <div>
-            <h1 class="text-4xl leading-tight font-bold xl:text-6xl">{data.title}</h1>
-            <p class="mt-1 text-slate-600 dark:text-slate-400">Started {formatStarted(data.started)} · {data.status}</p>
-          </div>
-        </div>
-        <p
-          class="mt-6 max-w-3xl text-xl leading-relaxed text-slate-700 xl:text-2xl dark:text-slate-300"
-        >
-          {data.tagline}
-        </p>
 
-        {
-          data.highlights.length > 0 && (
-            <ul class="mt-5 flex flex-wrap gap-2">
-              {data.highlights.map((h) => (
-                <li class="bg-primary/10 text-primary rounded-full px-3 py-1 text-sm font-semibold">
-                  {h}
-                </li>
-              ))}
-            </ul>
-          )
-        }
-
-        <dl
-          class="desktop:grid-cols-[auto_1fr] mt-8 grid gap-x-8 gap-y-3 border-y border-slate-200 py-5 dark:border-slate-800"
-        >
-          <dt class="font-semibold">Role</dt>
-          <dd class="text-slate-700 dark:text-slate-300">{data.role}</dd>
-          <dt class="font-semibold">Stack</dt>
-          <dd>
-            <ul class="flex flex-wrap gap-2">
-              {
-                data.stack.map((s) => (
-                  <li class="rounded-md bg-slate-100 px-2 py-0.5 text-sm dark:bg-slate-800">
-                    {s}
+          {
+            data.links.length > 0 && (
+              <ul class="mt-8 flex flex-wrap gap-3">
+                {data.links.map((link, i) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={[
+                        "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition",
+                        i === 0
+                          ? "text-white hover:opacity-90 dark:text-black"
+                          : "border border-[var(--hairline-strong)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--p-accent)] hover:text-[var(--p-accent)]",
+                      ]}
+                      style={
+                        i === 0 ? "background-color: var(--p-accent);" : undefined
+                      }
+                    >
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
                   </li>
-                ))
-              }
-            </ul>
-          </dd>
+                ))}
+              </ul>
+            )
+          }
+        </header>
+
+        <!-- Swiss metadata bar -->
+        <dl
+          class="mt-10 grid gap-6 border-y border-[var(--hairline)] py-6 desktop:grid-cols-[1fr_2fr]"
+        >
+          <div>
+            <dt class="text-xs font-semibold text-[var(--ink-subtle)]">Role</dt>
+            <dd class="mt-1.5 text-sm leading-relaxed text-[var(--ink)]">
+              {data.role}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold text-[var(--ink-subtle)]">Stack</dt>
+            <dd class="mt-2">
+              <ul class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                {
+                  data.stack.map((s) => (
+                    <li class="rounded-md border border-[var(--hairline)] bg-[var(--surface-elevated)]/80 px-2.5 py-1 text-[var(--ink)]">
+                      {s}
+                    </li>
+                  ))
+                }
+              </ul>
+            </dd>
+          </div>
         </dl>
 
+        <!-- VANA x Bennett Tea showcase stage -->
         {
-          data.links.length > 0 && (
-            <ul class="mt-6 flex flex-wrap gap-3">
-              {data.links.map((link, i) => (
-                <li>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class:list={[
-                      "inline-flex items-center gap-2 rounded-lg px-4 py-2 font-semibold transition",
-                      i === 0
-                        ? "bg-primary hover:bg-primary-hover text-white dark:text-black"
-                        : "border-primary text-primary border",
-                    ]}
-                  >
-                    {link.label} <span aria-hidden="true">↗</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          data.cover && (
+            <div
+              class="mt-10 overflow-hidden rounded-2xl border border-[var(--hairline)] p-4 desktop:mt-12 desktop:p-8"
+              style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
+            >
+              <div
+                class="overflow-hidden border border-black/10 shadow-2xl dark:border-white/10"
+                transition:name={`project-cover-${data.slug}`}
+              >
+                <Image
+                  src={data.cover}
+                  alt={data.coverAlt}
+                  widths={[640, 1280, 1920]}
+                  sizes="(min-width: 72rem) 72rem, 100vw"
+                  loading="eager"
+                  class="w-full"
+                />
+              </div>
+            </div>
           )
         }
-      </header>
 
-      {
-        data.cover && (
-          <div class="container mx-auto mt-10 max-w-6xl">
-            <Image
-              src={data.cover}
-              alt={data.coverAlt}
-              widths={[640, 1280, 1920]}
-              sizes="(min-width: 72rem) 72rem, 100vw"
-              class="w-full rounded-xl shadow-lg"
-            />
-          </div>
-        )
-      }
+        <!-- Case study prose -->
+        <div class="content mx-auto my-14 desktop:my-16">
+          <Content />
+        </div>
 
-      <div class="content mx-auto my-12">
-        <Content />
+        <!-- Closing links CTA -->
+        {
+          closingLinks.length > 0 && (
+            <aside
+              class="mx-auto max-w-2xl rounded-2xl border border-[var(--hairline)] p-8 text-center"
+              style="background: radial-gradient(500px circle at 50% 0%, var(--p-glow), transparent 75%), var(--surface-card);"
+            >
+              <p class="text-sm font-semibold text-[var(--ink-muted)]">
+                {closingHeading}
+              </p>
+              <ul class="mt-4 flex flex-wrap justify-center gap-3">
+                {closingLinks.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition hover:opacity-85"
+                      style="border-color: color-mix(in srgb, var(--p-accent) 40%, transparent); color: var(--p-accent);"
+                    >
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )
+        }
+
+        <!-- Prev / Next Case Study Navigator -->
+        <nav
+          aria-label="More projects"
+          class="mt-16 grid gap-4 border-t border-[var(--hairline)] pt-10 desktop:grid-cols-2"
+        >
+          <a
+            href={`/portfolio/${prev.data.slug}/`}
+            style={projectThemeStyle(prev)}
+            class="project-theme group flex flex-col gap-1 rounded-xl border border-[var(--hairline)] bg-[var(--surface-card)] p-5 transition hover:border-[var(--hairline-strong)]"
+          >
+            <span class="text-xs font-medium text-[var(--ink-subtle)]">
+              ← Previous project
+            </span>
+            <span class="font-display text-3xl text-[var(--ink)] transition-colors group-hover:text-[var(--p-accent)]">
+              {prev.data.title}
+            </span>
+          </a>
+
+          <a
+            href={`/portfolio/${next.data.slug}/`}
+            style={projectThemeStyle(next)}
+            class="project-theme group flex flex-col gap-1 rounded-xl border border-[var(--hairline)] bg-[var(--surface-card)] p-5 text-right transition hover:border-[var(--hairline-strong)]"
+          >
+            <span class="text-xs font-medium text-[var(--ink-subtle)]">
+              Next project →
+            </span>
+            <span class="font-display text-3xl text-[var(--ink)] transition-colors group-hover:text-[var(--p-accent)]">
+              {next.data.title}
+            </span>
+          </a>
+        </nav>
       </div>
-
-      {
-        closingLinks.length > 0 && (
-          <aside class="container mx-auto max-w-180 rounded-xl bg-slate-100 p-6 text-center dark:bg-slate-900">
-            <p class="mb-3 text-lg">{closingHeading}</p>
-            <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
-              {closingLinks.map((link) => (
-                <li>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-primary hover:text-primary-hover text-lg font-bold"
-                  >
-                    {link.label} <span aria-hidden="true">↗</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )
-      }
-    </div>
-  </main>
+    </main>
+  </div>
 </RootLayout>

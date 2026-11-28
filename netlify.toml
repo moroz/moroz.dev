@@ -4,3 +4,13 @@
 
 [build.environment]
   NODE_VERSION = "26"
+
+[[redirects]]
+  from = "/portfolio/holy-shit-dutch"
+  to = "/portfolio/indutch/"
+  status = 301
+
+[[redirects]]
+  from = "/portfolio/holy-shit-dutch/*"
+  to = "/portfolio/indutch/"
+  status = 301

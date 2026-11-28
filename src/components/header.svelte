@@ -3,26 +3,64 @@
   import DarkModeToggle from "./dark-mode-toggle.svelte";
   import Logo from "@components/logo.svelte";
 
+  interface Props {
+    currentPath?: string;
+  }
+
+  let { currentPath = "/" }: Props = $props();
   let open = $state(false);
+
+  const navItems = [
+    { href: "/", label: "Home", match: (p: string) => p === "/" },
+    {
+      href: "/portfolio/",
+      label: "Portfolio",
+      match: (p: string) => p.startsWith("/portfolio"),
+    },
+    {
+      href: "/blog/",
+      label: "Blog",
+      match: (p: string) => p.startsWith("/blog"),
+    },
+    {
+      href: "/videos/",
+      label: "Videos",
+      match: (p: string) => p.startsWith("/videos"),
+    },
+  ];
 </script>
 
 <header
-  class="b-unset fixed inset-0 z-10 flex h-16 items-center justify-between border-b border-slate-700 bg-white dark:bg-slate-900"
+  class="fixed inset-x-0 top-0 z-20 flex h-16 items-center border-b border-[var(--hairline)] bg-[var(--surface)]/80 backdrop-blur-xl transition-colors"
 >
   <div
-    class="mobile:pl-4 desktop:mx-auto container flex h-full w-full items-center justify-between"
+    class="mx-auto flex h-full w-full max-w-6xl items-center justify-between px-4 desktop:px-8"
   >
     <Logo />
     <div class="hamburger-wrapper desktop:hidden">
       <Hamburger bind:open />
     </div>
-    <nav class={["h-full", open && "open"]}>
+    <nav class={["h-full", open && "open"]} aria-label="Primary">
       <ul class="flex h-full items-stretch">
-        <li><a href="/">Home</a></li>
-        <li><a href="/portfolio/">Portfolio</a></li>
-        <li><a href="/blog/">Blog</a></li>
-        <li><a href="/videos/">Videos</a></li>
-        <li><DarkModeToggle /></li>
+        {#each navItems as item}
+          {@const active = item.match(currentPath)}
+          <li>
+            <a
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              class:active
+              onclick={() => (open = false)}
+            >
+              <span>{item.label}</span>
+              {#if active}
+                <span class="active-dot" aria-hidden="true"></span>
+              {/if}
+            </a>
+          </li>
+        {/each}
+        <li class="desktop:ml-2 desktop:border-l desktop:border-[var(--hairline)] desktop:pl-2">
+          <DarkModeToggle />
+        </li>
       </ul>
     </nav>
   </div>
@@ -31,52 +69,42 @@
 <style>
   @reference "@css/global.css";
 
-  a {
-    @apply transition;
-  }
-
   li {
     @apply h-full;
   }
 
-  a {
-    @apply hover:text-primary inline-flex h-full items-center font-semibold;
-  }
-
   nav a {
-    @apply px-5;
+    @apply relative inline-flex h-full items-center gap-2 px-4 text-sm font-medium tracking-wide text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)];
   }
 
-  h1 a {
-    @apply p-0;
+  nav a.active {
+    @apply text-[var(--ink)];
   }
 
-  nav:has(:hover) {
-    a:not(:hover) {
-      @apply text-slate-700 dark:text-gray-400;
-    }
+  .active-dot {
+    @apply mobile:hidden absolute right-4 bottom-0 left-4 h-[2px] rounded-full bg-primary;
   }
 
   .hamburger-wrapper {
-    --color: currentColor;
+    --color: var(--ink);
   }
 
   nav:not(.open) {
-    @apply mobile:fixed mobile:hidden inset-0 top-16 z-10;
+    @apply mobile:fixed mobile:hidden inset-0 top-16 z-20;
   }
 
   nav.open {
-    @apply mobile:fixed inset-0 top-16 z-10 bg-white dark:bg-slate-900;
+    @apply mobile:fixed inset-0 top-16 z-20 bg-[var(--surface)];
 
     ul {
-      @apply flex-col items-start;
+      @apply flex-col items-start px-4 py-4;
     }
 
     li {
-      @apply mobile:h-16 mobile:w-full mobile:text-lg;
+      @apply mobile:h-14 mobile:w-full;
 
       a {
-        @apply mobile:w-full mobile:justify-end mobile:text-right h-full hover:bg-slate-100 dark:hover:bg-slate-800;
+        @apply mobile:w-full mobile:justify-between mobile:border-b mobile:border-[var(--hairline)] mobile:px-2 mobile:text-lg;
       }
     }
   }

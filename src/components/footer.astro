@@ -1,5 +1,111 @@
+---
+import { getProjects } from "@/lib/projects";
+
+const projects = await getProjects();
+---
+
 <footer
-  class="desktop:h-24 grid h-20 place-items-center bg-gray-200 text-center dark:bg-gray-800"
+  class="relative mt-auto border-t border-[var(--hairline-strong)] bg-[var(--surface-elevated)]"
 >
-  &copy; 2020&ndash;2026 by Karol Moroz.
+  <div
+    class="desktop:px-8 desktop:pt-20 relative mx-auto max-w-6xl px-4 pt-16 pb-12"
+  >
+    <div
+      class="desktop:grid-cols-[1.4fr_1fr_1fr] grid gap-12 border-b border-[var(--hairline)] pb-14"
+    >
+      <div>
+        <h2 class="font-display desktop:text-5xl text-4xl leading-[1.02]">
+          Building something <em class="text-primary italic">worthwhile?</em>
+        </h2>
+        <p
+          class="mt-4 max-w-md text-base leading-relaxed text-slate-700 dark:text-slate-200"
+        >
+          I am a Senior Full Stack Developer based in The Hague. I have worn
+          many hats over the course of my career. These days, I work mostly with
+          Go, TypeScript, and React.
+        </p>
+        <a
+          href="mailto:karol@moroz.dev"
+          class="group hover:border-primary hover:text-primary mt-6 inline-flex items-center gap-3 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-card)] px-6 py-3 text-base font-semibold text-[var(--ink)] transition"
+        >
+          <span>karol@moroz.dev</span>
+          <span
+            aria-hidden="true"
+            class="inline-block transition-transform duration-200 group-hover:translate-x-1"
+            >→</span
+          >
+        </a>
+      </div>
+
+      <div>
+        <p class="mb-4 text-base font-semibold text-[var(--ink)]">Portfolio</p>
+        <ul class="space-y-3 text-base font-medium">
+          {
+            projects.map((p) => (
+              <li>
+                <a
+                  href={`/portfolio/${p.data.slug}/`}
+                  class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+                >
+                  {p.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <p class="mb-4 text-base font-semibold text-[var(--ink)]">Elsewhere</p>
+        <ul class="space-y-3 text-base font-medium">
+          <li>
+            <a
+              href="/portfolio/"
+              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              >Portfolio</a
+            >
+          </li>
+          <li>
+            <a
+              href="/blog/"
+              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              >Blog</a
+            >
+          </li>
+          <li>
+            <a
+              href="/videos/"
+              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              >Videos</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://github.com/moroz"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              >GitHub ↗</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.youtube.com/@KarolMoroz"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              >YouTube ↗</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-700 dark:text-slate-300"
+    >
+      <p>&copy; 2020&ndash;2026 Karol Moroz</p>
+      <p>Built with Astro</p>
+    </div>
+  </div>
 </footer>

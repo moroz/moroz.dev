@@ -5,12 +5,22 @@
 
 html {
   scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @theme {
   --breakpoint-*: initial;
   --breakpoint-desktop: 50rem;
   --breakpoint-xl: 65rem;
+
+  --font-display:
+    "Fraunces Variable", Georgia, "Times New Roman", serif;
   /*
    * Fallbacks: each platform's UI font, then generic families. CJK fonts are
    * left to the browser, which picks them by the text's lang attribute.
@@ -22,6 +32,9 @@ html {
   --font-mono:
     "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono",
     "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
 }
 
 @custom-variant mobile {
@@ -30,59 +43,232 @@ html {
   }
 }
 
-@theme {
-  --color-primary: var(--color-blue-900);
-  --color-primary-hover: var(--color-blue-800);
+:root {
+  --surface: #ffffff;
+  --surface-elevated: #f5f6f8;
+  --surface-card: #ffffff;
+  --ink: #0d0f14;
+  --ink-muted: #4b5563;
+  --ink-subtle: #525b6b;
+  --hairline: rgba(13, 15, 20, 0.1);
+  --hairline-strong: rgba(13, 15, 20, 0.2);
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --accent-glow: rgba(29, 78, 216, 0.1);
+
+  @variant dark {
+    --surface: #06070a;
+    --surface-elevated: #0f1117;
+    --surface-card: #0c0e14;
+    --ink: #f3f4f6;
+    --ink-muted: #b0b7c3;
+    --ink-subtle: #97a0ae;
+    --hairline: rgba(243, 244, 246, 0.1);
+    --hairline-strong: rgba(243, 244, 246, 0.2);
+    --color-primary: #f59e0b;
+    --color-primary-hover: #fbbf24;
+    --accent-glow: rgba(245, 158, 11, 0.15);
+  }
 }
 
-:root {
+/* Per-project Bennett Tea color worlds */
+.project-theme {
+  --p-accent: var(--project-accent-light, var(--color-primary));
+  --p-tint: var(--project-tint-light, var(--surface-elevated));
+  --p-glow: var(--project-glow-light, var(--accent-glow));
+
   @variant dark {
-    --color-primary: var(--color-amber-500);
-    --color-primary-hover: var(--color-amber-600);
+    --p-accent: var(--project-accent-dark, var(--color-primary));
+    --p-tint: var(--project-tint-dark, var(--surface-elevated));
+    --p-glow: var(--project-glow-dark, var(--accent-glow));
   }
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-feature-settings: "ss01" on, "cv01" on;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body,
 html {
-  @apply transition-colors;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
+::selection {
+  background-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  color: var(--ink);
+}
+
+/* Subtle archival paper / obsidian film grain */
+.site-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  @variant dark {
+    opacity: 0.04;
+  }
+}
+
+/* Display typography */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.025em;
+}
+
+/* Scroll-triggered editorial reveals */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Subtle interactive spotlight border for cards */
+.spotlight-card {
+  position: relative;
+  --spot-x: 50%;
+  --spot-y: 0%;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 350ms ease;
+  background: radial-gradient(
+    520px circle at var(--spot-x) var(--spot-y),
+    var(--p-glow, var(--accent-glow)),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Reading progress bar on case studies */
+.reading-progress {
+  position: fixed;
+  top: 4rem;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--p-accent, var(--color-primary));
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Unified inline code styling site-wide */
+:not(pre) > code,
+.prose :not(pre) > code,
+.content :not(pre) > code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] break-words text-blue-900 dark:bg-white/10 dark:text-amber-200;
+
+  &:after,
+  &:before {
+    content: unset;
+  }
+}
+
+/* Prose & code styling */
 .prose,
 .content {
   counter-reset: figure;
 
   pre.astro-code {
-    @apply my-0 rounded-tr-none bg-transparent! p-4 whitespace-pre-wrap dark:border-none leading-tight;
+    @apply my-0 rounded-none not-dark:bg-transparent! p-4 whitespace-pre-wrap dark:border-none leading-tight;
   }
 
   .snippet-wrapper {
-    @apply rounded-sm border border-solid border-slate-400 dark:bg-[#24292e];
-  }
-
-  :not(pre) > code {
-    @apply bg-slate-100 break-words text-blue-900 dark:bg-[#24273a] dark:text-blue-300;
-
-    &:after,
-    &:before {
-      content: unset;
-    }
+    @apply overflow-hidden rounded-sm border border-solid border-slate-300 dark:border-white/10 dark:bg-[#14171f];
   }
 }
 
 :is(.content) {
-  @apply prose dark:prose-invert xl:prose-xl;
+  @apply prose dark:prose-invert xl:prose-lg;
+  max-width: 68ch;
 
-  /* gray-600 rather than the plugin's gray-500: 7:1 on white */
-  --tw-prose-captions: var(--color-gray-600);
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--p-accent, var(--color-primary));
+  --tw-prose-bold: var(--ink);
+  --tw-prose-captions: var(--ink-muted);
+  --tw-prose-hr: var(--hairline);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--p-accent, var(--color-primary));
 
-  @variant dark {
-    --tw-prose-captions: var(--color-gray-400);
+  --tw-prose-invert-body: #d4d8e0;
+  --tw-prose-invert-headings: var(--ink);
+  --tw-prose-invert-links: var(--p-accent, var(--color-primary));
+  --tw-prose-invert-bold: var(--ink);
+  --tw-prose-invert-captions: var(--ink-muted);
+  --tw-prose-invert-hr: var(--hairline);
+  --tw-prose-invert-quotes: var(--ink);
+  --tw-prose-invert-quote-borders: var(--p-accent, var(--color-primary));
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-optical-sizing: auto;
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-top: 2.5em;
+    margin-bottom: 0.7em;
+    padding-bottom: 0.35em;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-top: 1.8em;
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: opacity 150ms ease;
+
+    &:hover {
+      opacity: 0.8;
+    }
   }
 }
 
 .snippet-wrapper {
   @variant not-dark {
-    @apply bg-slate-100/40;
+    @apply bg-stone-100/70;
   }
 }
 
@@ -93,7 +279,6 @@ html {
 
     color: var(--shiki-dark) !important;
     background-color: var(--shiki-dark-bg) !important;
-    /* Optional, if you also want font styles */
     font-style: var(--shiki-dark-font-style) !important;
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
@@ -104,7 +289,8 @@ pre.astro-code {
   @apply my-0 rounded-t-none;
 }
 
-figure {
+.prose figure,
+.content figure {
   counter-increment: figure;
   @apply my-2 text-center;
 
@@ -131,7 +317,17 @@ figure {
 
 .bordered-figure {
   img {
-    border: 1px solid #999;
+    border: 1px solid var(--hairline-strong);
+  }
+}
+
+.content figure.wide-figure {
+  @apply my-8;
+
+  img {
+    max-width: 100%;
+    max-height: none;
+    @apply border border-[var(--hairline)] shadow-lg;
   }
 }
 

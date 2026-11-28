@@ -1,73 +1,247 @@
 ---
 import { Image } from "astro:assets";
 import RootLayout from "@layouts/RootLayout.astro";
+import ProjectCard from "@components/project-card.astro";
 import karolLouvre from "@/assets/karol-louvre.webp";
+import { getProjects } from "@/lib/projects";
+import { getAllPosts, postHref, transformPost } from "@/lib/blog";
+
+const projects = await getProjects();
+const [flagship, ...restProjects] = projects;
+const secondaryProjects = restProjects.slice(0, 2);
+
+const recentPosts = (await getAllPosts(false)).slice(0, 5).map(transformPost);
+const capabilities = ["Go", "TypeScript", "React", "PostgreSQL"];
 ---
 
 <RootLayout title="">
-  <main class="flex-1 grid place-items-center pt-16">
+  <main class="relative flex-1 overflow-x-clip pt-16">
+    <!-- Subtle ambient hero wash -->
+    <div
+      class="pointer-events-none absolute -top-28 left-1/2 h-[34rem] w-[62rem] -translate-x-1/2 rounded-full opacity-60 blur-3xl dark:opacity-100"
+      style="background: radial-gradient(ellipse at center, var(--accent-glow), transparent 68%);"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- HERO -->
     <section
-      class="mx-auto max-w-5xl mobile:px-4 mobile:py-10"
+      class="desktop:px-8 desktop:pt-24 desktop:pb-28 relative mx-auto max-w-6xl px-4 pt-14 pb-20"
     >
       <div
-        class="desktop:grid desktop:grid-cols-[1fr_auto] desktop:items-center desktop:gap-16"
+        class="desktop:grid-cols-[1.2fr_0.8fr] desktop:gap-16 grid items-center gap-12"
       >
         <div>
-          <p class="mb-4 font-semibold text-slate-600 dark:text-slate-400">
+          <p class="mb-3 text-base font-medium text-[var(--ink-muted)]">
             Hello World! My name is
           </p>
-          <h2 class="font-heading mb-6 text-5xl font-bold xl:text-7xl">
-            Karol Moroz.
-          </h2>
-          <p class="mb-3 max-w-xl text-xl leading-relaxed xl:text-2xl">
-            I build modern Web applications.
-          </p>
+
+          <h1
+            class="font-display text-[clamp(3.25rem,7.2vw,5.5rem)] leading-[1.02] text-[var(--ink)]"
+          >
+            Karol <em class="text-primary italic">Moroz</em>.
+          </h1>
+
           <p
-            class="mb-8 max-w-xl text-lg leading-relaxed text-slate-700 xl:text-xl dark:text-slate-300"
+            class="desktop:text-2xl mt-6 max-w-xl text-xl leading-relaxed text-[var(--ink)]"
           >
             I am a Senior Full Stack Developer based in The&nbsp;Hague,
             Netherlands.
           </p>
+
           <ul
-            class="text-primary flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold xl:text-lg"
+            class="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-[var(--ink)]"
+            aria-label="Core stack"
           >
-            <li><a href="/portfolio/" class="hover:underline">Portfolio</a></li>
-            <li><a href="/blog/" class="hover:underline">Blog</a></li>
-            <li><a href="/videos/" class="hover:underline">Videos</a></li>
-            <li>
-              <a
-                href="https://github.com/moroz"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:underline">GitHub</a
-              >
-            </li>
-            <li>
-              <a href="mailto:karol@moroz.dev" class="hover:underline"
-                >karol@moroz.dev</a
-              >
-            </li>
+            {
+              capabilities.map((cap) => (
+                <li class="rounded-md border border-[var(--hairline)] bg-[var(--surface-elevated)]/80 px-3 py-1">
+                  {cap}
+                </li>
+              ))
+            }
           </ul>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a
+              href="#selected-work"
+              class="group bg-primary hover:bg-primary-hover inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition dark:text-black"
+            >
+              <span>Selected work</span>
+              <span
+                aria-hidden="true"
+                class="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
+                >↓</span
+              >
+            </a>
+            <a
+              href="mailto:karol@moroz.dev"
+              class="hover:border-primary hover:text-primary inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-card)] px-6 py-3 text-sm font-semibold text-[var(--ink)] transition"
+            >
+              karol@moroz.dev
+            </a>
+            <a
+              href="https://github.com/moroz"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-primary px-2 py-2 text-sm font-semibold text-[var(--ink-muted)] transition"
+            >
+              GitHub ↗
+            </a>
+          </div>
         </div>
-        <div
-          class="desktop:mt-0 desktop:w-80 mt-10 w-full max-w-sm text-center xl:w-96"
+
+        <!-- Editorial portrait plate -->
+        <figure
+          class="desktop:mx-0 desktop:ml-auto m-0 mx-auto w-full max-w-sm text-left"
         >
-          <Image
-            src={karolLouvre}
-            alt="Karol Moroz outside the Louvre in Paris"
-            widths={[384, 768, 1152]}
-            sizes="(min-width: 60rem) 24rem, 100vw"
-            class="desktop:w-full w-3/4 mx-auto"
-          />
-          <blockquote
-            class="border-primary mt-4 border-l-2 pl-4 text-sm text-slate-600 dark:text-slate-400"
+          <div
+            class="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-card)] p-3 shadow-lg transition duration-500 hover:border-[var(--hairline-strong)]"
           >
-            <p class="italic">
-              "I have a receding hairline and am astigmatic.<br />I own a
-              counterfeit Patagonia jacket."
-            </p>
-            <footer class="mt-2 text-right text-xs">&mdash; Karol Moroz</footer>
-          </blockquote>
+            <div
+              class="overflow-hidden rounded-xl bg-[var(--surface-elevated)]"
+            >
+              <Image
+                src={karolLouvre}
+                alt="Karol Moroz outside the Louvre in Paris"
+                widths={[384, 768, 1152]}
+                sizes="(min-width: 50rem) 24rem, 90vw"
+                class="aspect-[4/5] w-full object-cover object-top"
+              />
+            </div>
+            <div class="py-2">
+              <p
+                class="mb-4 text-right text-xs font-medium text-[var(--ink-subtle)]"
+              >
+                A lesser pyramid of Khufu, Egypt.
+              </p>
+              <blockquote class="border-primary border-l-2 pl-3.5">
+                <p
+                  class="font-display text-xl leading-snug text-[var(--ink)] italic"
+                >
+                  &ldquo;I have a receding hairline and am astigmatic. I own a
+                  counterfeit Patagonia jacket.&rdquo;
+                </p>
+                <p class="font-display text-right">&mdash; Karol Moroz.</p>
+              </blockquote>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SELECTED WORK -->
+    <section
+      id="selected-work"
+      class="desktop:py-28 border-t border-[var(--hairline)] py-20"
+    >
+      <div class="desktop:px-8 mx-auto max-w-6xl px-4">
+        <div
+          data-reveal
+          class="mb-12 flex flex-wrap items-end justify-between gap-6"
+        >
+          <h2 class="font-display desktop:text-6xl text-4xl leading-[0.98]">
+            Side projects &amp; <em class="text-primary italic">experiments</em>
+          </h2>
+          <a
+            href="/portfolio/"
+            class="group hover:text-primary inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-muted)] transition"
+          >
+            <span>All {projects.length} projects</span>
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-200 group-hover:translate-x-1"
+              >→</span
+            >
+          </a>
+        </div>
+
+        <div class="grid gap-8">
+          {
+            flagship && (
+              <ProjectCard project={flagship} index={0} headingLevel="h3" />
+            )
+          }
+
+          <div class="desktop:grid-cols-2 grid gap-8">
+            {
+              secondaryProjects.map((project, idx) => (
+                <ProjectCard
+                  project={project}
+                  index={idx + 1}
+                  headingLevel="h3"
+                  compact
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECENT TECHNICAL WRITING -->
+    <section class="desktop:py-28 border-t border-[var(--hairline)] py-20">
+      <div class="desktop:px-8 mx-auto max-w-6xl px-4">
+        <div
+          data-reveal
+          class="mb-10 flex flex-wrap items-end justify-between gap-6"
+        >
+          <h2 class="font-display desktop:text-6xl text-4xl leading-[0.98]">
+            Recent <em class="text-primary italic">writing</em>
+          </h2>
+          <a
+            href="/blog/"
+            class="group hover:text-primary inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-muted)] transition"
+          >
+            <span>Full archive</span>
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-200 group-hover:translate-x-1"
+              >→</span
+            >
+          </a>
+        </div>
+
+        <div
+          class="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]"
+        >
+          {
+            recentPosts.map((post, i) => (
+              <a
+                href={postHref(post.id, 1)}
+                data-reveal
+                style={`--reveal-delay: ${i * 55}ms`}
+                class="group desktop:grid-cols-[8.5rem_1fr_auto] desktop:px-4 grid items-baseline gap-x-6 gap-y-1.5 py-5 transition-colors hover:bg-[var(--surface-elevated)]/60"
+              >
+                <time
+                  datetime={post.data.date.toString()}
+                  class="font-mono text-xs text-[var(--ink-subtle)]"
+                >
+                  {post.data.date.toString()}
+                </time>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  {post.data.series && (
+                    <span class="text-primary text-xs font-semibold">
+                      {post.data.series}
+                      {post.data.part ? ` · ${post.data.part}` : ""}
+                    </span>
+                  )}
+                  <span class="group-hover:text-primary desktop:text-xl text-lg font-medium text-[var(--ink)] transition-colors">
+                    {post.data.title}
+                  </span>
+                </div>
+                <span class="inline-flex items-center gap-3 font-mono text-xs text-[var(--ink-subtle)]">
+                  <span>{post.readingMinutes} min</span>
+                  <span
+                    aria-hidden="true"
+                    class="group-hover:text-primary inline-block transition-transform duration-200 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </span>
+              </a>
+            ))
+          }
         </div>
       </div>
     </section>

@@ -15,11 +15,6 @@ const { date, datePrecision, lang, series, part, title, summary } = post.data;
 ---
 
 <article class="row">
-  <div class="meta mobile:order-last mobile:flex mobile:gap-2 desktop:pt-1">
-    <PostDate {date} precision={datePrecision} />
-    <span class="desktop:hidden" aria-hidden="true">·</span>
-    <span class="desktop:hidden">{post.readingMinutes} min read</span>
-  </div>
   <div class="flex min-w-0 flex-col gap-1.5" {lang}>
     {
       series && (
@@ -35,14 +30,16 @@ const { date, datePrecision, lang, series, part, title, summary } = post.data;
     {
       summary && (
         <p
-          class="summary mobile:hidden leading-relaxed text-slate-600 dark:text-gray-400"
+          class="summary leading-relaxed text-slate-600 dark:text-gray-300"
           set:html={marked.parseInline(summary)}
         />
       )
     }
-    <span class="mobile:hidden text-sm text-slate-600 dark:text-gray-400">
-      {post.readingMinutes} min read
-    </span>
+    <div class="meta flex flex-wrap items-center gap-2">
+      <PostDate {date} precision={datePrecision} />
+      <span aria-hidden="true">·</span>
+      <span>{post.readingMinutes} min read</span>
+    </div>
   </div>
 </article>
 
@@ -50,11 +47,11 @@ const { date, datePrecision, lang, series, part, title, summary } = post.data;
   @reference "@css/global.css";
 
   .row {
-    @apply desktop:-mx-3 desktop:grid-cols-[9rem_minmax(0,1fr)] desktop:rounded-lg desktop:border-t desktop:border-b-0 desktop:px-3 desktop:hover:bg-slate-50 desktop:dark:hover:bg-gray-900 relative grid gap-x-5 gap-y-1.5 border-b border-slate-200 py-4 transition-colors dark:border-gray-800;
+    @apply desktop:-mx-3 desktop:rounded-lg desktop:border-t desktop:border-b-0 desktop:px-3 desktop:hover:bg-slate-50 desktop:dark:hover:bg-gray-900 relative border-b border-slate-200 py-4 transition-colors dark:border-gray-800;
   }
 
   .meta {
-    @apply font-mono text-[0.8125rem] text-slate-600 dark:text-gray-400;
+    @apply text-sm text-slate-600 dark:text-gray-400;
   }
 
   /* The title link covers the whole row, so the row is one click target. */
@@ -77,9 +74,5 @@ const { date, datePrecision, lang, series, part, title, summary } = post.data;
   /* Links in a summary stay clickable above the title's overlay. */
   .summary :global(a) {
     @apply relative z-10;
-  }
-
-  .summary :global(code) {
-    @apply rounded-sm bg-slate-100 px-1 font-mono text-[0.9em] text-blue-900 dark:bg-[#24273a] dark:text-blue-300;
   }
 </style>

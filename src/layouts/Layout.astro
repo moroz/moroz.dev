@@ -13,30 +13,31 @@ const { title, kicker, documentTitle = title } = Astro.props;
 ---
 
 <RootLayout title={documentTitle}>
-  <main class="flex-1 py-16">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <main class="flex-1 pt-24 pb-20 desktop:pt-28">
     <div class="mobile:px-4">
       {
         Astro.slots.has("nav") && (
-          <nav class="prose xl:prose-xl mx-auto mt-6 xl:mt-10">
+          <nav class="prose xl:prose-lg mx-auto mt-2 mb-6">
             <slot name="nav" />
           </nav>
         )
       }
       {
         kicker && (
-          <p class="container mx-auto mt-6 max-w-180 text-center text-slate-600 xl:mt-10 dark:text-gray-400">
+          <p class="container mx-auto mt-4 max-w-180 text-center text-sm font-medium text-[var(--ink-muted)]">
             {kicker}
           </p>
         )
       }
-      <h2
+      <h1
         class:list={[
-          "container mx-auto mb-4 max-w-180 text-center text-2xl leading-tight font-bold xl:text-4xl",
-          kicker ? "mt-2" : "mt-6 xl:mt-10",
+          "font-display container mx-auto mb-8 max-w-220 text-center text-4xl leading-[1.02] desktop:text-6xl",
+          kicker ? "mt-3" : "mt-4",
         ]}
       >
         {title}
-      </h2>
+      </h1>
       <slot />
     </div>
   </main>

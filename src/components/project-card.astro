@@ -1,79 +1,163 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { formatStarted } from "@/lib/projects";
+import { formatYear, projectThemeStyle, renderTagline } from "@/lib/projects";
 
 interface Props {
   project: CollectionEntry<"projects">;
+  index: number;
   headingLevel?: "h2" | "h3";
+  compact?: boolean;
 }
 
-const { project, headingLevel = "h3" } = Astro.props;
+const { project, index, headingLevel = "h2", compact = false } = Astro.props;
 const { data } = project;
 const href = `/portfolio/${data.slug}/`;
 const Heading = headingLevel;
+const number = String(index + 1).padStart(2, "0");
+const themeStyle = projectThemeStyle(project);
 ---
 
 <article
-  class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+  style={themeStyle}
+  data-reveal
+  class="project-theme spotlight-card group relative overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface-card)] transition duration-300 hover:border-[var(--hairline-strong)]"
 >
-  {
-    data.cover && (
-      <div class="overflow-hidden bg-slate-100 dark:bg-slate-950">
-        <Image
-          src={data.cover}
-          alt={data.coverAlt}
-          widths={[640, 960, 1440]}
-          sizes="(min-width: 65rem) 64rem, 100vw"
-          class="w-full transition duration-500 group-hover:scale-[1.02]"
-        />
-      </div>
-    )
-  }
-  <div class="desktop:p-8 grid gap-4 p-5">
-    <div class="flex items-center gap-4">
-      {
-        data.icon && (
-          <Image
-            src={data.icon}
-            alt=""
-            width={64}
-            height={64}
-            class="h-14 w-14 shrink-0 rounded-2xl shadow-sm"
-          />
-        )
-      }
-      <div>
-        <Heading class="text-2xl leading-tight font-bold">
-          <a href={href} class="text-primary hover:text-primary-hover after:absolute after:inset-0">
-            {data.title}
-          </a>
-        </Heading>
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          Started {formatStarted(data.started)} · {data.status}
-        </p>
-      </div>
+  <div
+    class="relative z-10 overflow-hidden border-b border-[var(--hairline)]"
+    style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
+  >
+    <div
+      class:list={[
+        "flex items-center justify-between gap-4 px-5 pt-4 text-xs font-medium text-[var(--ink-muted)]",
+        compact ? "desktop:px-6 desktop:pt-5" : "desktop:px-8 desktop:pt-6",
+      ]}
+    >
+      <span class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono">
+        <span
+          class="inline-block h-2 w-2 rounded-full"
+          style="background-color: var(--p-accent);"
+          aria-hidden="true"></span>
+        <span>{number} · {formatYear(data.started)}</span>
+      </span>
+      <span class="min-w-0 truncate text-right">{data.status}</span>
     </div>
-    <p class="max-w-3xl text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-      {data.tagline}
-    </p>
+
     {
-      data.highlights.length > 0 && (
-        <ul class="flex flex-wrap gap-2">
-          {data.highlights.map((h) => (
-            <li class="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              {h}
-            </li>
-          ))}
-        </ul>
+      data.cover && (
+        <div
+          class:list={[
+            "px-4 pt-4 pb-5",
+            compact ? "desktop:px-6 desktop:pb-6" : "desktop:px-8 desktop:pt-5 desktop:pb-8",
+          ]}
+        >
+          <div
+            class="overflow-hidden border border-black/10 shadow-xl transition duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-2xl dark:border-white/10"
+            transition:name={`project-cover-${data.slug}`}
+          >
+            <Image
+              src={data.cover}
+              alt={data.coverAlt}
+              widths={[640, 960, 1440]}
+              sizes={compact ? "(min-width: 50rem) 36rem, 100vw" : "(min-width: 65rem) 64rem, 100vw"}
+              loading={index === 0 ? "eager" : "lazy"}
+              class="w-full transition duration-700 ease-out group-hover:scale-[1.015]"
+            />
+          </div>
+        </div>
       )
     }
-    <ul class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-      {data.stack.slice(0, 6).map((s) => <li>{s}</li>)}
-      {data.stack.length > 6 && <li>+{data.stack.length - 6} more</li>}
-    </ul>
-    <p class="text-primary font-semibold">
-      Read case study <span aria-hidden="true" class="inline-block transition group-hover:translate-x-1">→</span>
-    </p>
+  </div>
+
+  <div
+    class:list={[
+      "relative z-10 grid gap-5 p-6",
+      compact ? "desktop:p-7" : "desktop:grid-cols-[1.25fr_0.75fr] desktop:items-end desktop:gap-8 desktop:p-8",
+    ]}
+  >
+    <div class="grid gap-4">
+      <div class="flex items-center gap-4">
+        {
+          data.icon && (
+            <Image
+              src={data.icon}
+              alt=""
+              width={56}
+              height={56}
+              transition:name={`project-icon-${data.slug}`}
+              class="h-12 w-12 shrink-0 rounded-[22%] border border-[var(--hairline)] shadow-sm desktop:h-14 desktop:w-14"
+            />
+          )
+        }
+        <Heading
+          transition:name={`project-title-${data.slug}`}
+          class:list={[
+            "font-display leading-[0.98] text-[var(--ink)]",
+            compact ? "text-3xl desktop:text-4xl" : "text-4xl desktop:text-5xl",
+          ]}
+        >
+          <a
+            href={href}
+            class="after:absolute after:inset-0 focus-visible:outline-none"
+          >
+            <span class="transition-colors group-hover:text-[var(--p-accent)]">
+              {data.title}
+            </span>
+          </a>
+        </Heading>
+      </div>
+
+      <p
+        class:list={[
+          "max-w-2xl leading-relaxed text-[var(--ink-muted)]",
+          compact ? "text-base" : "text-base desktop:text-lg",
+        ]}
+        set:html={renderTagline(data.tagline)}
+      />
+
+      {
+        data.highlights.length > 0 && (
+          <ul class="flex flex-wrap gap-2">
+            {data.highlights.map((h) => (
+              <li
+                class="rounded-full border px-3 py-1 text-xs font-semibold"
+                style="border-color: color-mix(in srgb, var(--p-accent) 32%, transparent); background-color: color-mix(in srgb, var(--p-accent) 8%, transparent); color: var(--p-accent);"
+              >
+                {h}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <div
+      class:list={[
+        "flex flex-col justify-between gap-5",
+        !compact && "desktop:items-end desktop:text-right",
+      ]}
+    >
+      <ul
+        class:list={[
+          "flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-[var(--ink-subtle)]",
+          !compact && "desktop:justify-end",
+        ]}
+      >
+        {data.stack.slice(0, 6).map((s) => <li>{s}</li>)}
+        {data.stack.length > 6 && <li>+{data.stack.length - 6}</li>}
+      </ul>
+
+      <p
+        class="inline-flex items-center gap-2 text-sm font-semibold"
+        style="color: var(--p-accent);"
+      >
+        <span>Read case study</span>
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-x-1.5"
+          >→</span
+        >
+      </p>
+    </div>
   </div>
 </article>

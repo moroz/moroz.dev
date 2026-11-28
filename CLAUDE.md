@@ -15,9 +15,8 @@ IBM Plex Mono (`@fontsource/ibm-plex-mono`); fallback stacks in `src/styles/glob
   1440×900 @2x plus phone 390×844 @3x) composed side by side on a `rgb(200,205,212)`
   background; apps use screens from their own screenshots (screenshot tests, write-up
   figures).
-- The body has level-2 sections `## What?`, `## Why?`, `## How?` in that order
-  (subsections as `###`). The project page fails the build otherwise (`checkSections` in
-  `src/lib/projects.ts`).
+- Use `##` section headings (`## What?`, `## Why?`, `## How?`, or `## What?` + `## How?`
+  when "why" fits naturally into the intro) with `###` subsections.
 - Voice and style: write like a human developer talking to another developer—first-person
   (`I`), American English with Oxford commas, matching the blog. One clear thought per
   sentence. Avoid both Opus's stiff British-academic voice (`carries`, `therefore`,

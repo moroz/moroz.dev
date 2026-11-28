@@ -1,12 +1,13 @@
 ---
-title: Holy Sh*t Dutch
-slug: holy-shit-dutch
-tagline: A native iOS and Android Dutch vocabulary trainer with English and Traditional Chinese translations, FSRS-6 spaced repetition, and a Go backend serving 15,600+ neural audio clips.
+title: InDutch
+slug: indutch
+tagline: |
+  A native iOS and Android Dutch vocabulary trainer with FSRS-6 spaced repetition (the &ldquo;new Anki algorithm&rdquo;), and a Go backend serving 15,600+ neural audio clips.
 started: "2026-09"
 role: iOS and Android apps, Go backend, content pipeline
 status: Backend live, preparing public launch at indutch.app
 cover: ./screens.png
-coverAlt: Five screens of the Android app in light mode, showing deck progress on the home screen, a flashcard, a multiple-choice listening exercise, typing and sentence-building exercises, and the lesson summary. Demo data.
+coverAlt: Five screens of the Android app in light and dark mode, showing deck progress and streaks on the home screen, a multiple-choice exercise, a neural-audio listening exercise, the unit browser with CEFR levels, and weekly study stats. Demo data.
 stack:
   - SwiftUI
   - Kotlin
@@ -24,14 +25,11 @@ highlights:
   - FSRS-6 scheduling
   - Native iOS & Android
   - Passkey authentication
-links:
-  - label: Landing page (荷理學.xyz)
-    href: https://xn--n9s548c22k.xyz
 ---
 
 ## What?
 
-Holy Sh*t Dutch (called _荷理學 / Hélǐxué_ in Chinese, and heading toward a public Play Store release at `indutch.app`) is a Dutch vocabulary app for iPhone, iPad, and Android. The project spans four repositories: a SwiftUI app, a Kotlin / Jetpack Compose app with feature parity, a Go backend, and a static landing page.
+InDutch (called _荷理學 / Hélǐxué_ in Chinese, and heading toward a public Play Store release at `indutch.app`) is a Dutch vocabulary app for iPhone, iPad, and Android. The project spans four repositories: a SwiftUI app, a Kotlin / Jetpack Compose app with feature parity, a Go backend, and a static landing page.
 
 The catalog currently has 14 categories, 58 decks, and 2,689 cards. Each card has English and Traditional Chinese (Taiwan) translations, a CEFR level, an IPA transcription, neural audio, and an example sentence for most entries.
 
@@ -59,6 +57,6 @@ Cards live in TSV seed files compiled into a catalog by a Python build script, w
 
 ### Mobile apps and backend
 
-The iOS client targets iOS 16 so older iPads still work, which meant skipping the Observation framework and SwiftData. Android targets Android 13 and up. Decks can be downloaded for offline study, and progress syncs across platforms over a shared state-based protocol. Android UI regressions are checked with Roborazzi screenshot tests, which also generated the screens shown above.
+The iOS client targets iOS 16 so older iPads still work, which meant skipping the Observation framework and SwiftData. Android targets Android 13 and up. Decks can be downloaded for offline study, and progress syncs across platforms over a shared state-based protocol. Android UI regressions are checked with Roborazzi screenshot tests.
 
 The backend is a static Go binary implementing an OpenAPI 3 contract on PostgreSQL 18, deployed behind Caddy on FreeBSD. Accounts consist of just a username and a passkey, with no passwords or email addresses. Usernames are encrypted at rest and looked up by an HMAC of the normalized name.
