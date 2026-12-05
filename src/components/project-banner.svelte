@@ -50,12 +50,9 @@
     <span class="pixel-btn pixel-btn-vol" aria-hidden="true"></span>
 
     <div class="pixel-shell">
-      <!-- Subtle top-bezel earpiece speaker slit -->
-      <span class="pixel-speaker" aria-hidden="true"></span>
-
       <div class={["pixel-screen", webSafeTop && "pixel-screen-web"]}>
         {@render screenImage(screen, sizes)}
-        <!-- Top-center punch-hole front camera covering the display cutout -->
+        <!-- Top-center punch-hole front camera cutout -->
         <span class="pixel-camera" aria-hidden="true"></span>
       </div>
     </div>
@@ -272,8 +269,8 @@
 
   .pixel-shell {
     position: relative;
-    border-radius: 15.8cqw;
-    padding: 5.5cqw;
+    border-radius: 13.2cqw;
+    padding: 3.4cqw;
     background: linear-gradient(180deg, #1b1e25 0%, #0b0d11 50%, #14171d 100%);
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.16),
@@ -282,23 +279,10 @@
       0 8px 18px -6px rgba(3, 5, 12, 0.36);
   }
 
-  .pixel-speaker {
-    position: absolute;
-    top: 1.7cqw;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 14cqw;
-    height: 1.1cqw;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.11);
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
-    z-index: 2;
-  }
-
   .pixel-screen {
     position: relative;
     overflow: hidden;
-    border-radius: 10.3cqw;
+    border-radius: 9.8cqw;
     background: #06070a;
     box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.08);
   }
@@ -306,27 +290,19 @@
   /* Raw mobile web captures lack an Android status bar; reserve space for the cutout */
   .pixel-screen-web {
     background: #ffffff;
-    padding-top: 9.5cqw;
+    padding-top: 7.5cqw;
   }
 
   .pixel-camera {
     position: absolute;
-    top: 2.2cqw;
+    top: 1.9cqw;
     left: 50%;
     transform: translateX(-50%);
-    width: 6.2cqw;
-    height: 6.2cqw;
+    width: 4cqw;
+    height: 4cqw;
     border-radius: 50%;
-    background:
-      radial-gradient(
-        circle at 38% 36%,
-        rgba(96, 130, 192, 0.48) 0%,
-        rgba(20, 28, 44, 0.92) 38%,
-        #050608 72%
-      );
-    box-shadow:
-      0 0 0 1.1cqw #050608,
-      inset 0 0 0 0.6cqw rgba(255, 255, 255, 0.1);
+    background: #050608;
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
     z-index: 3;
     pointer-events: none;
   }

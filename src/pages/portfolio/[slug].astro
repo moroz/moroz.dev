@@ -98,8 +98,18 @@ const totalCount = String(total).padStart(2, "0");
               >
                 {data.title}
               </h1>
-              <p class="mt-2 text-sm text-[var(--ink-muted)]">
-                Started {formatStarted(data.started)} &middot; {data.status}
+              <p class="mt-2 flex flex-wrap items-center gap-2.5 text-sm text-[var(--ink-muted)]">
+                <span>Started {formatStarted(data.started)} &middot; {data.status}</span>
+                {
+                  data.vibeCoded && (
+                    <span
+                      class="rounded border border-dashed border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-[var(--ink-muted)]"
+                      title="Built with coding agents under my architecture, spec, and review"
+                    >
+                      Vibe-coded
+                    </span>
+                  )
+                }
               </p>
             </div>
           </div>

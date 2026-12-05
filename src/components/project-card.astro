@@ -46,13 +46,23 @@ const eager = index === 0;
 
       <div class="relative z-10 flex flex-1 flex-col justify-between gap-5 p-6 desktop:p-7">
         <div class="grid gap-4">
-          <div class="flex items-center justify-between gap-4 text-xs font-medium text-[var(--ink-muted)]">
-            <span class="inline-flex shrink-0 items-baseline gap-2 whitespace-nowrap font-mono tabular-nums">
-              <span class="font-semibold" style="color: var(--p-accent);">
-                {number}
+          <div class="flex items-center justify-between gap-3 text-xs font-medium text-[var(--ink-muted)]">
+            <span class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-mono tabular-nums">
+              <span class="inline-flex items-baseline gap-2">
+                <span class="font-semibold" style="color: var(--p-accent);">
+                  {number}
+                </span>
+                <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
+                <span>{formatYear(data.started)}</span>
               </span>
-              <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
-              <span>{formatYear(data.started)}</span>
+              {data.vibeCoded && (
+                <span
+                  class="rounded border border-dashed border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[10px] font-semibold tracking-tight text-[var(--ink-muted)]"
+                  title="Built with coding agents under my architecture, spec, and review"
+                >
+                  AI slop
+                </span>
+              )}
             </span>
             <span class="min-w-0 truncate text-right">{data.status}</span>
           </div>
@@ -135,13 +145,23 @@ const eager = index === 0;
         <!-- Editorial copy column -->
         <div class="relative z-10 order-2 flex flex-col justify-between gap-6 bg-[var(--surface-card)]/90 p-6 backdrop-blur-sm desktop:order-1 desktop:border-r desktop:border-[var(--hairline)] desktop:bg-transparent desktop:p-9 desktop:backdrop-blur-none">
           <div class="grid gap-5">
-            <div class="flex items-center justify-between gap-4 text-xs font-medium text-[var(--ink-muted)]">
-              <span class="inline-flex shrink-0 items-baseline gap-2 whitespace-nowrap font-mono tabular-nums">
-                <span class="font-semibold" style="color: var(--p-accent);">
-                  {number}
+            <div class="flex items-center justify-between gap-3 text-xs font-medium text-[var(--ink-muted)]">
+              <span class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-mono tabular-nums">
+                <span class="inline-flex items-baseline gap-2">
+                  <span class="font-semibold" style="color: var(--p-accent);">
+                    {number}
+                  </span>
+                  <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
+                  <span>{formatYear(data.started)}</span>
                 </span>
-                <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
-                <span>{formatYear(data.started)}</span>
+                {data.vibeCoded && (
+                  <span
+                    class="rounded border border-dashed border-[var(--hairline-strong)] bg-[var(--surface-card)]/70 px-1.5 py-0.5 text-[10px] font-semibold tracking-tight text-[var(--ink-muted)]"
+                    title="Built with coding agents under my architecture, spec, and review"
+                  >
+                    AI slop
+                  </span>
+                )}
               </span>
               <span class="min-w-0 truncate text-right">{data.status}</span>
             </div>

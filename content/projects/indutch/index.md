@@ -34,6 +34,7 @@ highlights:
   - FSRS-6 scheduling
   - Native iOS & Android
   - Passkey authentication
+vibeCoded: true
 ---
 
 ## What?

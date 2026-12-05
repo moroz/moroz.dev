@@ -34,6 +34,7 @@ highlights:
   - End-to-end encryption
   - Local-first storage
   - Hardware device keys
+vibeCoded: true
 links:
   - label: Technical write-up (PDF, dark)
     href: https://github.com/moroz/codeshare-writeup/releases/download/v2026.10.04/codeshare.pdf

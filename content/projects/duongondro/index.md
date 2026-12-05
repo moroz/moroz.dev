@@ -34,6 +34,7 @@ highlights:
   - Passkey PRF unlock
   - Native iOS & Android
   - Open source
+vibeCoded: true
 links:
   - label: duongondro.app
     href: https://duongondro.app

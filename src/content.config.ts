@@ -84,6 +84,7 @@ const projects = defineCollection({
       ]),
       stack: z.array(z.string()),
       highlights: z.array(z.string()).default([]),
+      vibeCoded: z.boolean().default(false),
       links: z
         .array(z.object({ label: z.string(), href: z.string().url() }))
         .default([]),
