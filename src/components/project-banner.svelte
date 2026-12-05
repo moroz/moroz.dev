@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ResolvedBanner, ResolvedScreen } from "@/lib/banner";
+  import ie6XpChromeUrl from "@/assets/ie6-xp-indutch-chrome.png?url";
 
   interface Props {
     banner: ResolvedBanner;
@@ -67,73 +68,22 @@
   windowTitle?: string,
 )}
   {#if chrome === "ie6-xp"}
-    <!-- Authentic Windows XP Luna Blue + Internet Explorer 6 chrome -->
+    <!-- Pixel-authentic Windows XP Luna Blue + Internet Explorer 6 chrome (1-bit unaliased bitmap PNG) -->
     <div class="ie6-window">
-      <div class="ie6-titlebar" aria-hidden="true">
-        <div class="ie6-title-left">
-          <svg class="ie6-icon" viewBox="0 0 16 16" fill="none">
-            <circle cx="8" cy="8.5" r="5.5" fill="#1e90ff" />
-            <path
-              d="M4.2 8.8h7.4c0-2.1-1.5-3.6-3.6-3.6-2.2 0-3.8 1.6-3.8 3.6 0 2.1 1.6 3.5 3.9 3.5 1.3 0 2.4-.5 3.1-1.3"
-              stroke="#ffffff"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-            <ellipse
-              cx="8.2"
-              cy="8.3"
-              rx="7.1"
-              ry="2.6"
-              transform="rotate(-26 8.2 8.3)"
-              stroke="#ffd447"
-              stroke-width="1.25"
-            />
-          </svg>
-          <span class="ie6-title-text">
-            {windowTitle ?? `${domain} - Microsoft Internet Explorer`}
-          </span>
+      <img
+        src={ie6XpChromeUrl}
+        width={1280}
+        height={148}
+        alt=""
+        aria-hidden="true"
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        class="ie6-chrome block h-auto w-full select-none"
+      />
+      <div class="ie6-body">
+        <div class="ie6-viewport">
+          {@render screenImage(screen, sizes)}
         </div>
-        <div class="ie6-controls">
-          <span class="ie6-btn ie6-btn-blue">
-            <svg viewBox="0 0 10 10" class="h-2 w-2" fill="currentColor">
-              <rect x="2" y="7" width="6" height="1.4" />
-            </svg>
-          </span>
-          <span class="ie6-btn ie6-btn-blue">
-            <svg viewBox="0 0 10 10" class="h-2 w-2" fill="none" stroke="currentColor" stroke-width="1.3">
-              <rect x="1.8" y="2.1" width="6.4" height="5.8" />
-              <line x1="1.8" y1="3.1" x2="8.2" y2="3.1" stroke-width="1.8" />
-            </svg>
-          </span>
-          <span class="ie6-btn ie6-btn-close">
-            <svg viewBox="0 0 10 10" class="h-2 w-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-              <line x1="2.2" y1="2.2" x2="7.8" y2="7.8" />
-              <line x1="7.8" y1="2.2" x2="2.2" y2="7.8" />
-            </svg>
-          </span>
-        </div>
-      </div>
-
-      <div class="ie6-addressbar" aria-hidden="true">
-        <span class="ie6-addr-label">Address</span>
-        <div class="ie6-addr-input">
-          <svg viewBox="0 0 12 12" class="h-2.5 w-2.5 shrink-0" fill="none">
-            <rect x="1.5" y="1" width="9" height="10" rx="0.8" fill="#ffffff" stroke="#5b7aa6" stroke-width="1" />
-            <path d="M3.5 6.2h5M3.5 4.2h3.5M3.5 8.2h4" stroke="#2268c8" stroke-width="1" stroke-linecap="round" />
-          </svg>
-          <span class="truncate">{domain}</span>
-        </div>
-        <span class="ie6-go">
-          <svg viewBox="0 0 12 12" class="h-2.5 w-2.5" fill="none">
-            <rect x="0.8" y="0.8" width="10.4" height="10.4" rx="2" fill="#3da644" stroke="#236b28" stroke-width="0.9" />
-            <path d="M3.5 6h4.6M6.3 3.7L8.6 6 6.3 8.3" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span>Go</span>
-        </span>
-      </div>
-
-      <div class="ie6-viewport">
-        {@render screenImage(screen, sizes)}
       </div>
     </div>
   {:else}
@@ -413,130 +363,28 @@
 
   /* Windows XP Luna Blue Internet Explorer 6 chrome */
   .ie6-window {
-    overflow: hidden;
-    border-radius: 7px 7px 2px 2px;
-    border: 2.5px solid #0044c7;
-    background: #ece9d8;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 24px 50px -14px rgba(3, 5, 12, 0.5),
-      0 8px 18px -6px rgba(3, 5, 12, 0.3);
-    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    filter: drop-shadow(0 20px 28px rgba(3, 5, 12, 0.48))
+      drop-shadow(0 6px 12px rgba(3, 5, 12, 0.28));
   }
 
-  .ie6-titlebar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    height: 22px;
-    padding: 0 4px 0 6px;
+  .ie6-body {
+    padding: 0 0.46875% 0.46875%;
+    border-radius: 0 0 2px 2px;
     background: linear-gradient(
-      180deg,
-      #3f94ff 0%,
-      #1065e8 14%,
-      #0054e3 50%,
-      #003dc4 90%,
-      #004cd9 100%
+      90deg,
+      #001e92 0%,
+      #0054e3 0.24%,
+      #2a7ef4 0.47%,
+      #0054e3 0.5%,
+      #0054e3 99.5%,
+      #2a7ef4 99.53%,
+      #0054e3 99.76%,
+      #001e92 100%
     );
-    color: #ffffff;
-  }
-
-  .ie6-title-left {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .ie6-icon {
-    width: 13px;
-    height: 13px;
-    flex-shrink: 0;
-  }
-
-  .ie6-title-text {
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-shadow: 1px 1px 0 rgba(0, 20, 75, 0.7);
-  }
-
-  .ie6-controls {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
-  }
-
-  .ie6-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 15px;
-    height: 15px;
-    border-radius: 2.5px;
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    color: #ffffff;
-  }
-
-  .ie6-btn-blue {
-    background: linear-gradient(180deg, #64a8ff 0%, #1d6ef2 45%, #0e53d1 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  }
-
-  .ie6-btn-close {
-    background: linear-gradient(180deg, #f07b64 0%, #df462b 45%, #b82312 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  }
-
-  .ie6-addressbar {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    height: 22px;
-    padding: 0 5px;
-    background: linear-gradient(180deg, #f6f4ec 0%, #ece9d8 55%, #e2dec9 100%);
-    border-bottom: 1px solid #aca899;
-    color: #333333;
-    font-size: 9.5px;
-  }
-
-  .ie6-addr-label {
-    color: #5a574e;
-    flex-shrink: 0;
-  }
-
-  .ie6-addr-input {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex: 1;
-    min-width: 0;
-    height: 16px;
-    padding: 0 4px;
-    background: #ffffff;
-    border: 1px solid #7f9db9;
-    color: #111111;
-    font-size: 9.5px;
-    line-height: 1;
-  }
-
-  .ie6-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 2.5px;
-    flex-shrink: 0;
-    color: #222222;
-    font-size: 9.5px;
-    font-weight: 500;
+    box-shadow: inset 0 -1px 0 #001e92;
   }
 
   .ie6-viewport {
-    border-top: 1px solid #7f9db9;
     background: #ffffff;
   }
 </style>
