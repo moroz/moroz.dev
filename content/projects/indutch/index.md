@@ -6,6 +6,7 @@ tagline: |
 started: "2026-09"
 role: iOS and Android apps, Go backend, content pipeline
 status: Backend live, preparing public launch at indutch.app
+icon: ./icon.png
 banner:
   kind: web-responsive
   domain: indutch.app
