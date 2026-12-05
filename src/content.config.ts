@@ -78,6 +78,8 @@ const projects = defineCollection({
         z.object({
           kind: z.literal("web-responsive"),
           domain: z.string(),
+          chrome: z.enum(["default", "ie6-xp"]).default("default"),
+          windowTitle: z.string().optional(),
           desktop: themedScreen,
           mobile: themedScreen,
         }),

@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { render } from "astro:content";
 import RootLayout from "@layouts/RootLayout.astro";
 import ProjectBanner from "@components/project-banner.svelte";
+import SlopBadge from "@components/slop-badge.astro";
 import { resolveBanner } from "@/lib/banner";
 import {
   formatStarted,
@@ -100,17 +101,7 @@ const totalCount = String(total).padStart(2, "0");
               </h1>
               <p class="mt-2 flex flex-wrap items-center gap-2.5 text-sm text-[var(--ink-muted)]">
                 <span>Started {formatStarted(data.started)} &middot; {data.status}</span>
-                {
-                  data.vibeCoded && (
-                    <span
-                      class="slop-badge"
-                      title="Built with coding agents under my architecture, spec, and review"
-                    >
-                      <span aria-hidden="true">✦</span>
-                      <span>AI slop</span>
-                    </span>
-                  )
-                }
+                {data.vibeCoded && <SlopBadge size="md" />}
               </p>
             </div>
           </div>

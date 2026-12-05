@@ -9,7 +9,9 @@ status: Backend live, preparing public launch at indutch.app
 icon: ./icon.png
 banner:
   kind: web-responsive
-  domain: indutch.app
+  domain: https://indutch.app/app
+  chrome: ie6-xp
+  windowTitle: InDutch - Microsoft Internet Explorer
   desktop:
     light: ./screen-desktop-light.png
     dark: ./screen-desktop-dark.png
