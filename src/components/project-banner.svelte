@@ -1,21 +1,12 @@
 <script lang="ts">
   import type { ResolvedBanner, ResolvedScreen } from "@/lib/banner";
-  import ie6IndutchUrl from "@/assets/xp-chrome/ie6-indutch.png?url";
-  import ie6PindakaasUrl from "@/assets/xp-chrome/ie6-pindakaas.png?url";
-  import ie6NeterChUrl from "@/assets/xp-chrome/ie6-neter-ch.png?url";
-  import ie6HaarentfernungUrl from "@/assets/xp-chrome/ie6-haarentfernung-aarau.png?url";
-  import puttyPindakaasUrl from "@/assets/xp-chrome/putty-pindakaas.png?url";
-
-  const IE6_CHROME_BY_DOMAIN: Record<string, string> = {
-    "https://indutch.app/app": ie6IndutchUrl,
-    "pindakaas.localhost": ie6PindakaasUrl,
-    "neter.ch": ie6NeterChUrl,
-    "lasertherapie-aarau.ch": ie6HaarentfernungUrl,
-  };
-
-  const PUTTY_CHROME_BY_DOMAIN: Record<string, string> = {
-    "pindakaas.localhost": puttyPindakaasUrl,
-  };
+  import {
+    IE6_TEXT_BY_DOMAIN,
+    PUTTY_TEXT_BY_DOMAIN,
+    XP_SHARED,
+    type XpScale,
+    type XpSprite,
+  } from "@/assets/xp-chrome/manifest";
 
   interface Props {
     banner: ResolvedBanner;
@@ -24,7 +15,23 @@
   }
 
   let { banner, variant = "split", eager = false }: Props = $props();
+  const xpScale: XpScale = $derived(variant === "hero" ? "md" : "sm");
+  const showMenuBar = $derived(variant !== "compact");
 </script>
+
+{#snippet xpSprite(sprite: XpSprite, extraClass = "")}
+  <img
+    src={sprite.url}
+    width={sprite.width}
+    height={sprite.height}
+    style={`width:${sprite.width}px;height:${sprite.height}px`}
+    alt=""
+    aria-hidden="true"
+    loading={eager ? "eager" : "lazy"}
+    decoding="async"
+    class={["xp-px block shrink-0 select-none", extraClass]}
+  />
+{/snippet}
 
 {#snippet screenImage(screen: ResolvedScreen, sizes: string, extraClass = "")}
   <img
@@ -76,21 +83,55 @@
 {/snippet}
 
 {#snippet browserFrame(screen: ResolvedScreen, domain: string, sizes: string)}
-  {@const ie6ChromeUrl = IE6_CHROME_BY_DOMAIN[domain]}
-  {#if ie6ChromeUrl}
-    <!-- Pixel-authentic Windows XP Luna Blue + Internet Explorer 6 chrome (1-bit unaliased bitmap PNG) -->
-    <div class="xp-window">
-      <img
-        src={ie6ChromeUrl}
-        width={1280}
-        height={148}
-        alt=""
+  {@const ie6Text = IE6_TEXT_BY_DOMAIN[domain]?.[xpScale]}
+  {@const shared = XP_SHARED[xpScale]}
+  {#if ie6Text}
+    <!-- 3-slice pixel-authentic Windows XP Luna Blue + IE6 chrome (1-bit unaliased sprites) -->
+    <div class="xp-window" data-scale={xpScale}>
+      <div
+        class="xp-titlebar"
+        style={`height:${shared.titleH}px`}
         aria-hidden="true"
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        class="block h-auto w-full select-none"
-      />
+      >
+        <div class="xp-title-left">
+          {@render xpSprite(shared.iconIe6)}
+          <div class="xp-clip">
+            {@render xpSprite(ie6Text.title)}
+          </div>
+        </div>
+        {@render xpSprite(shared.controls)}
+      </div>
+
       <div class="xp-body">
+        {#if showMenuBar}
+          <div
+            class="xp-menubar"
+            style={`height:${shared.menuH}px`}
+            aria-hidden="true"
+          >
+            <div class="xp-clip">
+              {@render xpSprite(shared.menubarLeft)}
+            </div>
+            {@render xpSprite(shared.menubarRight)}
+          </div>
+        {/if}
+
+        <div
+          class="xp-addressbar"
+          style={`height:${shared.addrH}px`}
+          aria-hidden="true"
+        >
+          {@render xpSprite(shared.addrLeft)}
+          <div class="xp-addr-input">
+            {@render xpSprite(shared.addrPage)}
+            <div class="xp-clip flex-1">
+              {@render xpSprite(ie6Text.url)}
+            </div>
+            {@render xpSprite(shared.addrDropdown)}
+          </div>
+          {@render xpSprite(shared.addrGo)}
+        </div>
+
         <div class="xp-viewport">
           {@render screenImage(screen, sizes)}
         </div>
@@ -122,19 +163,23 @@
 {/snippet}
 
 {#snippet puttyFrame(screen: ResolvedScreen, domain: string, sizes: string)}
-  {@const puttyChromeUrl = PUTTY_CHROME_BY_DOMAIN[domain] ?? puttyPindakaasUrl}
-  <!-- Pixel-authentic Windows XP Luna Blue PuTTY window -->
-  <div class="xp-window">
-    <img
-      src={puttyChromeUrl}
-      width={1280}
-      height={58}
-      alt=""
+  {@const shared = XP_SHARED[xpScale]}
+  {@const puttyText = (PUTTY_TEXT_BY_DOMAIN[domain] ?? PUTTY_TEXT_BY_DOMAIN["pindakaas.localhost"])[xpScale]}
+  <!-- 3-slice pixel-authentic Windows XP Luna Blue PuTTY window -->
+  <div class="xp-window" data-scale={xpScale}>
+    <div
+      class="xp-titlebar"
+      style={`height:${shared.titleH}px`}
       aria-hidden="true"
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      class="block h-auto w-full select-none"
-    />
+    >
+      <div class="xp-title-left">
+        {@render xpSprite(shared.iconPutty)}
+        <div class="xp-clip">
+          {@render xpSprite(puttyText.title)}
+        </div>
+      </div>
+      {@render xpSprite(shared.controls)}
+    </div>
     <div class="xp-body">
       <div class="putty-viewport">
         <div class="min-w-0 flex-1 bg-[#0f172a]">
@@ -417,30 +462,113 @@
     height: 15.5%;
   }
 
-  /* Windows XP Luna Blue window chrome (IE6 & PuTTY) */
+  /* 3-slice Windows XP Luna Blue window chrome (IE6 & PuTTY) */
+  .xp-px {
+    image-rendering: pixelated;
+  }
+
+  .xp-clip {
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
   .xp-window {
-    filter: drop-shadow(0 20px 28px rgba(3, 5, 12, 0.48))
-      drop-shadow(0 6px 12px rgba(3, 5, 12, 0.28));
+    overflow: hidden;
+    border-radius: 7px 7px 2px 2px;
+    background: #0054e3;
+    box-shadow:
+      0 0 0 1px #001e92,
+      0 22px 46px -14px rgba(3, 5, 12, 0.52),
+      0 8px 18px -6px rgba(3, 5, 12, 0.3);
+  }
+
+  .xp-window[data-scale="sm"] {
+    border-radius: 6px 6px 2px 2px;
+  }
+
+  .xp-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 5px 0 6px;
+    background: linear-gradient(
+      180deg,
+      #3d95ff 0%,
+      #1672f4 10%,
+      #0058e6 24%,
+      #0053e1 52%,
+      #003ec6 86%,
+      #004ad6 95%,
+      #0038b8 100%
+    );
+    box-shadow: inset 0 1px 0 #5caeff;
+  }
+
+  .xp-window[data-scale="sm"] .xp-titlebar {
+    padding: 0 4px 0 5px;
+    gap: 4px;
+  }
+
+  .xp-title-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
   }
 
   .xp-body {
-    padding: 0 0.46875% 0.46875%;
-    border-radius: 0 0 2px 2px;
+    padding: 0 3px 3px;
     background: linear-gradient(
       90deg,
-      #001e92 0%,
-      #0054e3 0.24%,
-      #2a7ef4 0.47%,
-      #0054e3 0.5%,
-      #0054e3 99.5%,
-      #2a7ef4 99.53%,
-      #0054e3 99.76%,
-      #001e92 100%
+      #0054e3 0px,
+      #2a7ef4 2px,
+      #0054e3 3px,
+      #0054e3 calc(100% - 3px),
+      #2a7ef4 calc(100% - 2px),
+      #0054e3 100%
     );
-    box-shadow: inset 0 -1px 0 #001e92;
+  }
+
+  .xp-window[data-scale="sm"] .xp-body {
+    padding: 0 2px 2px;
+  }
+
+  .xp-menubar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ece9d8;
+    border-bottom: 1px solid #d4d0c0;
+    box-shadow: inset 0 -1px 0 #ffffff;
+  }
+
+  .xp-addressbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px 0 1px;
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+  }
+
+  .xp-addr-input {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    height: calc(100% - 5px);
+    padding: 0 1px 0 2px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
   }
 
   .xp-viewport {
+    border-top: 1px solid #7f9db9;
     background: #ffffff;
   }
 
@@ -454,12 +582,14 @@
   .xp-scrollbar {
     display: flex;
     flex-direction: column;
-    width: 2.5%;
-    min-width: 11px;
-    max-width: 17px;
+    width: 16px;
     background: linear-gradient(90deg, #e7e5dc 0%, #f5f3ec 55%, #eeece4 100%);
     border-left: 1px solid #aca899;
     flex-shrink: 0;
+  }
+
+  .xp-window[data-scale="sm"] .xp-scrollbar {
+    width: 13px;
   }
 
   .xp-sb-btn {
