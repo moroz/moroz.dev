@@ -51,14 +51,15 @@ def process_indutch() -> None:
     src_dir = CACHE / "indutch"
     dst_dir = PROJECTS / "indutch"
     for mode in ("light", "dark"):
-        home = Image.open(src_dir / f"Home_in_progress_{mode}.png").convert("RGB")
-        home.save(dst_dir / f"screen-primary-{mode}.png", optimize=True)
+        desk = Image.open(src_dir / f"pwa_desktop_{mode}.png").convert("RGB")
+        desk.resize((1440, 997), Image.Resampling.LANCZOS).save(
+            dst_dir / f"screen-desktop-{mode}.png", optimize=True
+        )
 
-        # Crop Stats_week (400x1400) to match Home's 411:900 viewport aspect ratio
+        # Crop Stats_week (400x1400) to match Pixel 10a's 9:20 viewport aspect ratio
         stats = Image.open(src_dir / f"Stats_week_{mode}.png").convert("RGB")
-        target_h = round(stats.width * (home.height / home.width))
-        stats.crop((0, 0, stats.width, min(stats.height, target_h))).save(
-            dst_dir / f"screen-secondary-{mode}.png", optimize=True
+        stats.crop((0, 0, 400, 888)).save(
+            dst_dir / f"screen-mobile-{mode}.png", optimize=True
         )
     print("Processed indutch screenshots.")
 

@@ -41,26 +41,23 @@
   {/if}
 {/snippet}
 
-{#snippet phoneFrame(screen: ResolvedScreen, sizes: string, safeTop = false)}
-  <div
-    class={[
-      "bg-gradient-to-b from-[#252932] to-[#111318] ring-1 ring-white/20",
-      "shadow-[0_24px_48px_-14px_rgba(3,5,12,0.52),0_8px_18px_-6px_rgba(3,5,12,0.34)]",
-      variant === "compact"
-        ? "rounded-[1.45rem] p-[4px] desktop:rounded-[1.65rem] desktop:p-[5px]"
-        : "rounded-[1.75rem] p-[5px] desktop:rounded-[2rem] desktop:p-[6px]",
-    ]}
-  >
-    <div
-      class={[
-        "overflow-hidden ring-1 ring-white/10",
-        safeTop && "bg-white pt-2",
-        variant === "compact"
-          ? "rounded-[calc(1.45rem-4px)] desktop:rounded-[calc(1.65rem-5px)]"
-          : "rounded-[calc(1.75rem-5px)] desktop:rounded-[calc(2rem-6px)]",
-      ]}
-    >
-      {@render screenImage(screen, sizes)}
+{#snippet phoneFrame(screen: ResolvedScreen, sizes: string, webSafeTop = false)}
+  <!-- Pixel 10a proportions: 73.0×153.9mm body, 65.0×145.9mm display → uniform 5.5cqw bezel,
+       15.8cqw outer / 10.3cqw concentric inner radii, top-center punch-hole camera -->
+  <div class="pixel-wrap relative">
+    <!-- Pixel right-edge hardware buttons: Power above Volume rocker -->
+    <span class="pixel-btn pixel-btn-power" aria-hidden="true"></span>
+    <span class="pixel-btn pixel-btn-vol" aria-hidden="true"></span>
+
+    <div class="pixel-shell">
+      <!-- Subtle top-bezel earpiece speaker slit -->
+      <span class="pixel-speaker" aria-hidden="true"></span>
+
+      <div class={["pixel-screen", webSafeTop && "pixel-screen-web"]}>
+        {@render screenImage(screen, sizes)}
+        <!-- Top-center punch-hole front camera covering the display cutout -->
+        <span class="pixel-camera" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
 {/snippet}
@@ -139,9 +136,7 @@
   {/if}
 {:else if banner.kind === "web-terminal"}
   {#if variant === "hero"}
-    <div
-      class="flex flex-col px-5 py-7 desktop:px-12 desktop:py-12"
-    >
+    <div class="flex flex-col px-5 py-7 desktop:px-12 desktop:py-12">
       <div
         class="w-[92%] max-w-4xl transition-transform duration-500 ease-out group-hover:-translate-y-1"
       >
@@ -197,6 +192,7 @@
     </div>
   {/if}
 {:else if banner.kind === "web-responsive"}
+  {@const isWebMobile = !banner.mobile.dark}
   {#if variant === "hero"}
     <div
       class="flex items-center justify-center gap-4 px-5 py-7 desktop:gap-8 desktop:px-10 desktop:py-10"
@@ -216,7 +212,7 @@
         {@render phoneFrame(
           banner.mobile,
           "(min-width: 65rem) 14rem, 24vw",
-          true,
+          isWebMobile,
         )}
       </div>
     </div>
@@ -239,7 +235,7 @@
         {@render phoneFrame(
           banner.mobile,
           "(min-width: 50rem) 8rem, 22vw",
-          true,
+          isWebMobile,
         )}
       </div>
     </div>
@@ -262,9 +258,96 @@
         {@render phoneFrame(
           banner.mobile,
           "(min-width: 65rem) 10rem, 24vw",
-          true,
+          isWebMobile,
         )}
       </div>
     </div>
   {/if}
 {/if}
+
+<style>
+  .pixel-wrap {
+    container-type: inline-size;
+  }
+
+  .pixel-shell {
+    position: relative;
+    border-radius: 15.8cqw;
+    padding: 5.5cqw;
+    background: linear-gradient(180deg, #1b1e25 0%, #0b0d11 50%, #14171d 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 0 0 1px rgba(0, 0, 0, 0.45),
+      0 24px 48px -14px rgba(3, 5, 12, 0.56),
+      0 8px 18px -6px rgba(3, 5, 12, 0.36);
+  }
+
+  .pixel-speaker {
+    position: absolute;
+    top: 1.7cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14cqw;
+    height: 1.1cqw;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
+    z-index: 2;
+  }
+
+  .pixel-screen {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10.3cqw;
+    background: #06070a;
+    box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.08);
+  }
+
+  /* Raw mobile web captures lack an Android status bar; reserve space for the cutout */
+  .pixel-screen-web {
+    background: #ffffff;
+    padding-top: 9.5cqw;
+  }
+
+  .pixel-camera {
+    position: absolute;
+    top: 2.2cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6.2cqw;
+    height: 6.2cqw;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle at 38% 36%,
+        rgba(96, 130, 192, 0.48) 0%,
+        rgba(20, 28, 44, 0.92) 38%,
+        #050608 72%
+      );
+    box-shadow:
+      0 0 0 1.1cqw #050608,
+      inset 0 0 0 0.6cqw rgba(255, 255, 255, 0.1);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .pixel-btn {
+    position: absolute;
+    right: -1.6px;
+    width: 2px;
+    border-radius: 0 2px 2px 0;
+    background: linear-gradient(180deg, #4b515e, #242831);
+    pointer-events: none;
+  }
+
+  /* Pixel hardware layout: Power button sits above the Volume rocker */
+  .pixel-btn-power {
+    top: 25%;
+    height: 8.5%;
+  }
+
+  .pixel-btn-vol {
+    top: 37%;
+    height: 15.5%;
+  }
+</style>

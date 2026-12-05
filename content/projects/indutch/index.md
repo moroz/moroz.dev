@@ -7,14 +7,15 @@ started: "2026-09"
 role: iOS and Android apps, Go backend, content pipeline
 status: Backend live, preparing public launch at indutch.app
 banner:
-  kind: mobile-pair
-  primary:
-    light: ./screen-primary-light.png
-    dark: ./screen-primary-dark.png
-    alt: InDutch Android Home screen showing deck progress, unfinished units, daily streak, and study goal. Demo data.
-  secondary:
-    light: ./screen-secondary-light.png
-    dark: ./screen-secondary-dark.png
+  kind: web-responsive
+  domain: indutch.app
+  desktop:
+    light: ./screen-desktop-light.png
+    dark: ./screen-desktop-dark.png
+    alt: InDutch desktop PWA Home screen showing the in-progress Greetings & politeness deck, unfinished units, irregular verbs, and progress bars. Demo data.
+  mobile:
+    light: ./screen-mobile-light.png
+    dark: ./screen-mobile-dark.png
     alt: InDutch Android Stats screen showing Today's study time, XP, and word rings above the weekly study-time bar chart. Demo data.
 stack:
   - SwiftUI

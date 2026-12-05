@@ -17,6 +17,15 @@ ADB="$ANDROID_HOME/platform-tools/adb"
 EMULATOR="$ANDROID_HOME/emulator/emulator"
 AVD_NAME="${AVD_NAME:-duongondro_phone}"
 
+if python3 -c "import PIL" 2>/dev/null; then
+  PYTHON="python3"
+elif /usr/bin/python3 -c "import PIL" 2>/dev/null; then
+  PYTHON="/usr/bin/python3"
+else
+  echo "Error: Pillow (PIL) is required for python3" >&2
+  exit 1
+fi
+
 STARTED_EMULATOR_PID=""
 
 cleanup() {
@@ -56,15 +65,16 @@ ensure_emulator() {
 }
 
 capture_indutch() {
-  echo "==> Fetching matched InDutch Roborazzi screenshots..."
+  echo "==> Capturing InDutch Desktop PWA & fetching matched Android Roborazzi screenshots..."
   local out="$CACHE/indutch"
   mkdir -p "$out"
-  for f in Home_in_progress_light.png Home_in_progress_dark.png Stats_week_light.png Stats_week_dark.png; do
+  node "$ROOT/scripts/capture-indutch-pwa.mjs"
+  for f in Stats_week_light.png Stats_week_dark.png; do
     gh api -H "Accept: application/vnd.github.raw" \
       "repos/HolyShitDutch/holy-shit-android/contents/app/src/test/screenshots/$f" \
       > "$out/$f"
   done
-  python3 "$ROOT/scripts/process-portfolio-screenshots.py" indutch
+  "$PYTHON" "$ROOT/scripts/process-portfolio-screenshots.py" indutch
 }
 
 capture_duongondro() {
@@ -98,7 +108,7 @@ capture_duongondro() {
   sleep 1.2
   "$ADB" exec-out screencap -p > "$out/refuge_light.png"
 
-  python3 "$ROOT/scripts/process-portfolio-screenshots.py" duongondro
+  "$PYTHON" "$ROOT/scripts/process-portfolio-screenshots.py" duongondro
 }
 
 capture_codeshare() {
@@ -132,7 +142,7 @@ capture_codeshare() {
   "$ADB" pull "${db_remote}-wal" "$out/codeshare.db-wal" >/dev/null 2>&1 || true
   "$ADB" pull "${db_remote}-shm" "$out/codeshare.db-shm" >/dev/null 2>&1 || true
 
-  python3 "$ROOT/scripts/seed-codeshare-demo.py" "$out/codeshare.db"
+  "$PYTHON" "$ROOT/scripts/seed-codeshare-demo.py" "$out/codeshare.db"
 
   "$ADB" shell rm -f "${db_remote}-wal" "${db_remote}-shm"
   "$ADB" push "$out/codeshare.db" "$db_remote" >/dev/null
@@ -164,7 +174,7 @@ capture_codeshare() {
   sleep 1.2
   "$ADB" exec-out screencap -p > "$out/detail_light.png"
 
-  python3 "$ROOT/scripts/process-portfolio-screenshots.py" codeshare
+  "$PYTHON" "$ROOT/scripts/process-portfolio-screenshots.py" codeshare
 }
 
 mkdir -p "$CACHE"
