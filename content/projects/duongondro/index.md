@@ -86,7 +86,7 @@ Streak math across time zones is full of edge cases: DST jumps, crossing the Int
 
 ### End-to-end encryption and passkey unlock
 
-Duongöndro extends the end-to-end encryption from [CodeShare](/portfolio/codeshare/) and closes a hole left open there: stopping a hijacked session or rogue server from slipping an attacker's device into your account.
+Duongöndro extends the end-to-end encryption from [Code Share](/portfolio/codeshare/) and closes a hole left open there: stopping a hijacked session or rogue server from slipping an attacker's device into your account.
 
 It splits device encryption from user identity across two curves. Each phone generates a non-exportable NIST P-256 key in hardware (Secure Enclave on iOS, StrongBox or TEE Keystore on Android) to receive ECDH-wrapped secrets. Because a hardware key cannot leave its chip, each user also gets a software Ed25519 identity key whose seed travels between phones inside those wraps. That identity key signs your device list, public streaks, invites, key wraps, and recovery boxes. Even if someone steals an email magic-link session, they cannot add their device to your signed device list or overwrite your recovery boxes.
 

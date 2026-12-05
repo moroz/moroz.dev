@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Seed fictitious demo Albert Heijn vouchers and a Bonuskaart into a pulled
-CodeShare Android SQLite database (with valid EAN-13 check digits).
+Code Share Android SQLite database (with valid EAN-13 check digits).
 """
 
 import sqlite3

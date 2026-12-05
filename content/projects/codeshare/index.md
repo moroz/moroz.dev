@@ -1,5 +1,5 @@
 ---
-title: CodeShare
+title: Code Share
 slug: codeshare
 tagline: A local-first, end-to-end encrypted app for sharing Albert Heijn bottle-deposit vouchers within a household. The Go backend only stores encrypted blobs.
 started: "2026-10"
@@ -11,11 +11,11 @@ banner:
   primary:
     light: ./screen-home-light.png
     dark: ./screen-home-dark.png
-    alt: CodeShare home screen showing the Bonuskaart, refused voucher notice, and Albert Heijn vouchers grouped by branch with subtotals. Fictitious values.
+    alt: Code Share home screen showing the Bonuskaart, refused voucher notice, and Albert Heijn vouchers grouped by branch with subtotals. Fictitious values.
   secondary:
     light: ./screen-secondary-light.png
     dark: ./screen-secondary-dark.png
-    alt: CodeShare voucher detail screen showing a regenerated EAN-13 barcode, euro amount, branch number, store address, and actions. Fictitious values.
+    alt: Code Share voucher detail screen showing a regenerated EAN-13 barcode, euro amount, branch number, store address, and actions. Fictitious values.
 stack:
   - SwiftUI
   - GRDB / SQLite
@@ -47,7 +47,7 @@ order: 1
 
 ## What?
 
-CodeShare is a private household app for scanning, storing, and sharing Albert Heijn bottle-deposit vouchers (_emballagebonnen_) and a shared Bonuskaart. It started as an iOS app and later got an Android client after I switched to a Pixel. Every phone keeps a full local copy, and a Go backend syncs updates between household members without ever being able to read them.
+Code Share is a private household app for scanning, storing, and sharing Albert Heijn bottle-deposit vouchers (_emballagebonnen_) and a shared Bonuskaart. It started as an iOS app and later got an Android client after I switched to a Pixel. Every phone keeps a full local copy, and a Go backend syncs updates between household members without ever being able to read them.
 
 You scan a paper slip once with the camera, which reads both the barcode and the printed receipt text to pull out the branch number, address, euro amount, and timestamp (all editable before saving). Vouchers are grouped by branch with subtotals and sorted by distance, so when you walk into an Albert Heijn, the vouchers redeemable there show up first. Tapping a voucher renders a regenerated EAN-13 barcode at maximum screen brightness, and the interface is localized in English, Dutch, and Traditional Chinese.
 
@@ -61,7 +61,7 @@ Because Albert Heijn self-checkout tills accept barcodes scanned off a phone scr
 
 ### Architecture
 
-CodeShare is local-first. Each phone stores the full dataset in SQLite (via GRDB on iOS) so it still works inside supermarkets with poor reception, and treats the server as an untrusted relay and backup.
+Code Share is local-first. Each phone stores the full dataset in SQLite (via GRDB on iOS) so it still works inside supermarkets with poor reception, and treats the server as an untrusted relay and backup.
 
 The backend is a single static Go binary running behind Caddy on FreeBSD, provisioned with Ansible. Routes are generated as a strict Echo v5 server from an OpenAPI 3 spec, with PostgreSQL 18 queries compiled by `sqlc`. Sync cursors use PostgreSQL transaction IDs (`xid8`) instead of timestamps so clock skew between devices and hosts can't skip updates.
 

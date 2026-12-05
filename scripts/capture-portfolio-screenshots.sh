@@ -112,7 +112,7 @@ capture_duongondro() {
 }
 
 capture_codeshare() {
-  echo "==> Capturing matched CodeShare screenshots..."
+  echo "==> Capturing matched Code Share screenshots..."
   local out="$CACHE/codeshare"
   mkdir -p "$out"
   ensure_emulator
