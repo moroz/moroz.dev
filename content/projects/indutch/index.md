@@ -9,7 +9,7 @@ status: Backend live, preparing public launch at indutch.app
 icon: ./icon.png
 banner:
   kind: web-responsive
-  domain: https://indutch.app/app
+  domain: indutch.app
   desktop:
     light: ./screen-desktop-light.png
     dark: ./screen-desktop-dark.png
