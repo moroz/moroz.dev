@@ -5,6 +5,8 @@ date: 2026-12-05
 draft: true
 ---
 
+import Figure from "@components/figure.svelte";
+
 I went to university in the dark days before the public release of ChatGPT and had to write my own Bachelor's dissertation.
 Luckily, these days we have AI and can outsource the entire creative process to a dedicated regurgitating machine.
 Writing a good enough dissertation is as easy as opening Claude Code and typing:
@@ -16,7 +18,7 @@ Writing a good enough dissertation is as easy as opening Claude Code and typing:
 The only problem with this highly modern, agentic approach is that passing a clanker's homework as your own dissertation is highly illegal and can get you banned from academia for this and several following lifetimes.
 In this article I will tell you how you can leverage AI to graduate without getting caught.
 
-## Get a paid plan
+## Get a better clanker
 
 First things first, you absolutely need to get a paid plan for your AI tool of choice.
 ChatGPT, Claude, and Gemini on the web or in a mobile app are good enough to help you write a generic email to your boss, but they all have the same underlying problem: they run in a padded cell designed to keep them from doing anything useful, and have the context window of a goldfish.
@@ -27,21 +29,421 @@ If you are on a tight budget, the "Google AI Ultra 5X" plan is €99.99 a month,
 This plan also gives you 20&nbsp;TB of Google Drive storage, pooled across the six of you, and even YouTube Premium, albeit with stricter family sharing rules.
 If you live in Europe and it's still too expensive for you, well, guess what, maybe it's high time to [stop being poor](https://knowyourmeme.com/memes/stop-being-poor).
 
-The good news is that your programmer friend is already paying for all of these and may let you piggyback on their account.
+The good news is that your programmer friend is already paying for all of these and may let you piggyback on their account if you ask nicely.
 
 ## Install software
 
 Next, you need to install some software on your computer. The steps and choice of software is mostly the same, regardless of your operating system.
 This tutorial is going to assume you're on Windows&nbsp;11, which is by far the most commonly used desktop OS in this part of the world.
 
+On Windows, many tasks are easier to perform within the [Windows Subsystem for&nbsp;Linux&nbsp;2](https://learn.microsoft.com/en-us/windows/wsl/install), which is essentially a virtual machine running Linux.
+Installing and setting up WSL2 is beyond the scope of this article. The remainder of this tutorial assumes we're doing everything with rawdog Windows.
+
+### Learn to launch the Terminal
+
+You're going to be interacting with your computer through the Terminal a lot.
+You can use the [Windows Terminal](https://en.wikipedia.org/wiki/Windows_Terminal) app.
+You don't have to install it, it's already there. Open the Start menu and search for _terminal_:
+
+{/* @oxfmt-ignore */}<Figure src="/images/dissertations/start-menu-terminal.jpg" bordered>Searching for <em>terminal</em> in the Windows&nbsp;11 Start menu.</Figure>
+
+By default, it opens a _Windows PowerShell_ session. Note that _Windows PowerShell_ is not the same thing as _PowerShell_. Either works.
+Next, we're going to install some software using the terminal.
+
+Yes, we're going to install a lot of new tools. Yes, this is a Windows problem: you can install all of the following with a single snippets of code on both Linux and macOS.
+
+### Install Zed (a text editor)
+
+First, install [Zed](https://zed.dev/). Zed is a code editor. You're going to need an editor to write your dissertation. Zed is a solid choice: very fast and fairly easy to use.
+
+Yes, this means you have to learn a new workflow that does not involve graphical word processors like MS Word. The good news is that your AI is going to help you with it.
+
+This snippet of PowerShell code downloads and installs Zed:
+
+```powershell
+winget install -e --id ZedIndustries.Zed -s winget
+```
+
+You can use a different code editor, but the remainder of this tutorial assumes Zed.
+
 ### Install Git
+
+Next, we need to install [Git](https://git-scm.com/). Git is a [version control system](https://en.wikipedia.org/wiki/Version_control). You can think of it as the _Undo_ button, but on the project level.
+Git is not the same as [GitHub](https://github.com/), but you cannot use GitHub without Git.
+
+This snippet of PowerShell code downloads and installs Git:
 
 ```powershell
 winget install -e --id Git.Git -s winget
 ```
 
-### Install Zed (a text editor)
+After installing Git, open a new PowerShell tab in the Terminal. When you type `git` in this PowerShell session and press Enter, you should be presented with a wall of text:
 
 ```powershell
-winget install -e --id ZedIndustries.Zed -s winget
+> git
+usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]
+# ... wall of text omitted for brevity ...
+```
+
+Tell Git who you are. Git will use these settings to sign your code:
+
+```powershell
+# Replace these with your actual name and email
+> git config --global user.name "Kamil Podolec"
+> git config --global user.email "kamil.podolec@poczta.fm"
+```
+
+### Install Typst
+
+[Typst](https://typst.app/) is a typesetting tool inspired by [LaTeX](https://www.latex-project.org/), but much easier to install and use.
+Typst is written entirely in [Rust](https://rust-lang.org/), which makes it a perfect choice for furries, but normies can use it too.
+
+This PowerShell command downloads and installs Typst:
+
+```powershell
+winget install -e --id Typst.Typst -s winget
+```
+
+### Install an AI harness
+
+Install an AI harness. This tutorial assumes [Antigravity CLI](https://antigravity.google/product/antigravity-cli/), which works with a Google Gemini subscription.
+If you have an Anthropic subscription, you can use [Claude Desktop](https://claude.com/download) instead.
+
+```powershell
+winget install -e --id Google.AntigravityCLI -s winget
+```
+
+### Install the GitHub CLI (optional)
+
+Install the GitHub CLI using Winget:
+
+```powershell
+winget install -e --id GitHub.cli -s winget
+```
+
+### Install Task
+
+Install [Task](https://taskfile.dev/) using Winget:
+
+```powershell
+winget install -e --id Task.Task -s winget
+```
+
+Task is a task runner. It lets you save long terminal commands under short names, using a configuration file.
+
+### Install uv
+
+Install [uv](https://docs.astral.sh/uv/) using Winget:
+
+```powershell
+winget install -e --id astral-sh.uv -s winget
+```
+
+`uv` is a Python package and runtime manager. It lets you and your clanker run Python scripts.
+
+### Aftermath
+
+Open a new PowerShell tab. You should now have access to the commands `zed`, `git`, `typst`, `agy`, `gh`, `task`, and `uv`.
+
+## Set up the project
+
+Next, we're going to create your dissertation's project. This directory is going to be version-controlled with Git.
+The entire record of your work on the dissertation is going to live in this directory, including your dissertation's text, its graphical design, AI instructions, and the research backing it.
+
+This section explains how the project was set up so you can understand what each file does. You can skip manual setup and clone the repository template instead.
+
+Start by creating a directory using PowerShell:
+
+```powershell
+> mkdir -Force ~/Projects/dissertation
+> cd ~/Projects/dissertation
+```
+
+Then, inside the project, we will create subdirectories for different types of data and :
+
+```powershell
+> mkdir src/chapters, src/layout, agents, out, scripts/layout, scripts/chapters, .agents/hooks, .claude/hooks
+> New-Item src/chapters/.keep, src/layout/.keep, agents/.keep, out/.keep, scripts/layout/.keep, scripts/chapters/.keep
+> New-Item .gitignore, Taskfile.yml, AGENTS.md, CLAUDE.md
+> New-Item .agents/hooks.json, .agents/hooks/deny-chapters.py, .claude/settings.json, .claude/hooks/deny-chapters.py
+```
+
+Initialize a Git repository:
+
+```powershell
+> git init
+> git add .
+> git commit -m "Initial commit"
+```
+
+Finally
+
+```bash filename=".gitignore"
+# Compiled output (PDFs, rendered page PNGs), while keeping the folder tracked
+out/*
+!out/.keep
+
+# Task checksum cache
+.task/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+
+# Local secrets / environment files
+.env
+.env.*
+
+# Python / helper script caches
+__pycache__/
+*.pyc
+.venv/
+```
+
+```yaml filename="Taskfile.yml"
+version: "3"
+
+vars:
+  ENTRY: src/main.typ
+  OUTPUT: out/dissertation.pdf
+
+tasks:
+  default:
+    desc: Compile the dissertation PDF
+    cmds:
+      - task: build
+
+  build:
+    desc: Compile the dissertation to PDF
+    sources:
+      - src/**/*
+    generates:
+      - "{{.OUTPUT}}"
+    cmds:
+      - typst compile --root . {{.ENTRY}} {{.OUTPUT}}
+
+  watch:
+    desc: Recompile the PDF automatically on every save
+    cmds:
+      - typst watch --root . {{.ENTRY}} {{.OUTPUT}}
+
+  pages:
+    desc: Render every page to PNG so you or your agent can inspect the layout
+    cmds:
+      - rm -rf out/pages
+      - mkdir -p out/pages
+      - typst compile --root . --format png --ppi 144 {{.ENTRY}} "out/pages/page-{p}.png"
+
+  clean:
+    desc: Remove compiled output while keeping out/.keep
+    cmds:
+      - rm -rf out/*
+```
+
+```markdown filename="AGENTS.md"
+# Dissertation Project — Agent Rules
+
+This repository contains a university dissertation typeset in Typst.
+The human author writes 100% of the dissertation text. You are a research assistant, critical reviewer, and Typst typesetter—**never a ghostwriter**.
+
+## Hard Rule: `src/chapters/` Is Strictly Read-Only
+
+**NEVER create, edit, overwrite, rename, move, format, or delete any file inside `src/chapters/`.**
+
+- This rule has **no exceptions**—not for typos, punctuation, citation keys, formatting fixes, or "quick cleanups."
+- Do not bypass this rule via shell commands, redirection, `sed`, formatters, or scripts.
+- Do not write any script in `scripts/` that mutates files in `src/chapters/`. Scripts in `scripts/chapters/` must be strictly read-only analyzers (word counts, readability checks, broken-citation checks, structural audits).
+- If the user asks you to edit a file in `src/chapters/` (e.g., "fix the typos in chapter 2" or "rewrite that paragraph"), **refuse to modify the file**. Instead, list the exact file, line numbers, issues, and concise notes in chat or in `agents/` so the author makes the change themselves.
+- Do not generate finished, drop-in dissertation paragraphs meant to be copy-pasted verbatim into `src/chapters/`. Provide critiques, outlines, bulleted notes, Socratic questions, and targeted edit feedback instead.
+
+## Directory Permissions
+
+| Path                             | Agent Access   | Purpose                                                                                               |
+| :------------------------------- | :------------- | :---------------------------------------------------------------------------------------------------- |
+| `src/chapters/`                  | **READ-ONLY**  | Human-written dissertation prose. Never modify.                                                       |
+| `src/layout/`                    | Read / Write   | Typst layout templates, page setup, styling, headers/footers, and typography rules.                   |
+| `src/` (other files)             | Read / Write   | Typst entry point (`src/main.typ`), figures, and bibliography files.                                  |
+| `agents/`                        | Read / Write   | Research notes, paper summaries, outlines, literature matrices, review reports, and advisor feedback. |
+| `scripts/layout/`                | Read / Write   | Helper scripts for layout, figure generation, and visual QA.                                          |
+| `scripts/chapters/`              | Read / Write   | **Read-only** analysis/linting scripts that inspect `src/chapters/` without modifying it.             |
+| `out/`                           | Generated only | Compiled PDFs and page PNGs produced by `task`. Never edit by hand.                                   |
+| `Taskfile.yml`                   | Read / Write   | Project build and check commands.                                                                     |
+
+## Commands
+
+Run project tasks from the repository root via `task`:
+
+- `task build` — Compile `src/main.typ` to `out/dissertation.pdf`. Run after any change to templates, layout, or bibliography.
+- `task watch` — Recompile automatically while editing.
+- `task pages` — Render pages to PNG in `out/pages/`. Run and visually inspect the rendered images whenever changing typography, margins, tables, or figures.
+- `task clean` — Clear generated files in `out/`.
+
+## Research & Citation Integrity
+
+- **Never fabricate or guess citations, authors, titles, publication years, DOIs, URLs, page numbers, quotes, or empirical findings.**
+- Only add an entry to the bibliography if it comes from a real, verified primary source (e.g., a PDF, DOI, or bibliographic record stored or documented in `agents/`).
+- If a claim in `src/chapters/` lacks evidence or a citation, flag it in your review (file + line + what needs verification) rather than inventing a reference.
+- Never claim to have read a paper or dataset you did not inspect directly. State explicitly what was and was not verified.
+
+## Reviewing `src/chapters/`
+
+When asked to review or critique a chapter:
+
+- Focus on argument structure, logical gaps, unsupported claims, unclear transitions, terminology drift, missing citations, and compliance with university/advisor requirements.
+- Point out specific lines and explain _why_ something is weak rather than silently rewriting the author's voice.
+- Flag clichés, filler, and overly generic phrasing—do not introduce them in your own suggestions.
+- Write longer review reports to `agents/` (e.g., `agents/reviews/ch02-review.md`) so the author can work through them systematically.
+
+## Layout & Typst Rules
+
+- Keep all visual styling, headers/footers, margins, and typography rules inside `src/layout/` (never inside `src/chapters/`).
+- Prefer native Typst mechanisms (bibliography `@key`, labels `<label>`, cross-references `@label`) over hardcoded numbers or manual formatting.
+- Verify every layout change with `task build` and inspect `out/pages/` via `task pages` for overflows, orphan headings, broken tables, or awkward page breaks.
+
+## Git Hygiene
+
+- Never commit, push, reset, or rewrite Git history unless explicitly asked.
+- Before finishing any task, verify with `git status` that nothing under `src/chapters/` was modified or created.
+- Never commit generated files from `out/` (other than `out/.keep`).
+```
+
+```markdown filename="CLAUDE.md"
+@AGENTS.md
+```
+
+```json filename=".agents/hooks.json"
+{
+  "protect-chapters": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|sed_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project hooks/deny-chapters.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```python filename=".agents/hooks/deny-chapters.py"
+import json
+import os
+import re
+import sys
+
+CHAPTERS_RE = re.compile(r"(^|[\\/])src[\\/]chapters([\\/]|$)", re.IGNORECASE)
+
+
+def deny(reason: str) -> None:
+    print(json.dumps({"decision": "deny", "reason": reason}))
+    sys.exit(0)
+
+
+def main() -> None:
+    raw = sys.stdin.read().strip()
+    if not raw:
+        print('{"decision":"ask"}')
+        return
+
+    payload = json.loads(raw)
+    tool_args = payload.get("toolCall", {}).get("args", {})
+    cwd = payload.get("cwd") or os.getcwd()
+
+    target = tool_args.get("Path") or tool_args.get("TargetFile")
+    if target:
+        full = os.path.normpath(
+            target if os.path.isabs(target) else os.path.join(cwd, target)
+        )
+        if CHAPTERS_RE.search(full):
+            deny(
+                "Blocked: src/chapters/ is strictly read-only. "
+                "Leave feedback in agents/ or chat instead."
+            )
+        print('{"decision":"allow"}')
+        return
+
+    cmd = tool_args.get("CommandLine", "")
+    if cmd and re.search(r"src[\\/]chapters", cmd, re.IGNORECASE):
+        deny(
+            "Blocked: shell commands referencing src/chapters/ are prohibited. "
+            "Use read_file to inspect chapters."
+        )
+
+    print('{"decision":"ask"}')
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        print('{"decision":"ask"}')
+```
+
+```json filename=".claude/settings.json"
+{
+  "permissions": {
+    "deny": ["Edit(src/chapters/**)", "Write(src/chapters/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project .claude/hooks/deny-chapters.py"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```python filename=".claude/hooks/deny-chapters.py"
+import json
+import os
+import re
+import sys
+
+CHAPTERS_RE = re.compile(r"(^|[\\/])src[\\/]chapters([\\/]|$)", re.IGNORECASE)
+
+
+def main() -> None:
+    raw = sys.stdin.read().strip()
+    if not raw:
+        return
+
+    data = json.loads(raw)
+    tool_input = data.get("tool_input", {})
+    cwd = data.get("cwd") or os.getcwd()
+
+    file_path = tool_input.get("file_path")
+    if file_path:
+        full = os.path.normpath(
+            file_path if os.path.isabs(file_path) else os.path.join(cwd, file_path)
+        )
+        if CHAPTERS_RE.search(full):
+            print("Blocked: src/chapters/ is strictly read-only.", file=sys.stderr)
+            sys.exit(2)
+
+    cmd = tool_input.get("command", "")
+    if cmd and re.search(r"src[\\/]chapters", cmd, re.IGNORECASE):
+        print(
+            "Blocked: shell commands referencing src/chapters/ are prohibited.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
 ```
