@@ -10,8 +10,6 @@ icon: ./icon.png
 banner:
   kind: web-responsive
   domain: https://indutch.app/app
-  chrome: ie6-xp
-  windowTitle: InDutch - Microsoft Internet Explorer
   desktop:
     light: ./screen-desktop-light.png
     dark: ./screen-desktop-dark.png

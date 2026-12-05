@@ -31,8 +31,6 @@ export type ResolvedBanner =
   | {
       kind: "web-responsive";
       domain: string;
-      chrome: "default" | "ie6-xp";
-      windowTitle?: string;
       desktop: ResolvedScreen;
       mobile: ResolvedScreen;
     };
@@ -103,8 +101,6 @@ export async function resolveBanner(
       return {
         kind: "web-responsive",
         domain: banner.domain,
-        chrome: banner.chrome,
-        windowTitle: banner.windowTitle,
         desktop,
         mobile,
       };

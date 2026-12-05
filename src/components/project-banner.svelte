@@ -1,6 +1,21 @@
 <script lang="ts">
   import type { ResolvedBanner, ResolvedScreen } from "@/lib/banner";
-  import ie6XpChromeUrl from "@/assets/ie6-xp-indutch-chrome.png?url";
+  import ie6IndutchUrl from "@/assets/xp-chrome/ie6-indutch.png?url";
+  import ie6PindakaasUrl from "@/assets/xp-chrome/ie6-pindakaas.png?url";
+  import ie6NeterChUrl from "@/assets/xp-chrome/ie6-neter-ch.png?url";
+  import ie6HaarentfernungUrl from "@/assets/xp-chrome/ie6-haarentfernung-aarau.png?url";
+  import puttyPindakaasUrl from "@/assets/xp-chrome/putty-pindakaas.png?url";
+
+  const IE6_CHROME_BY_DOMAIN: Record<string, string> = {
+    "https://indutch.app/app": ie6IndutchUrl,
+    "pindakaas.localhost": ie6PindakaasUrl,
+    "neter.ch": ie6NeterChUrl,
+    "lasertherapie-aarau.ch": ie6HaarentfernungUrl,
+  };
+
+  const PUTTY_CHROME_BY_DOMAIN: Record<string, string> = {
+    "pindakaas.localhost": puttyPindakaasUrl,
+  };
 
   interface Props {
     banner: ResolvedBanner;
@@ -60,28 +75,23 @@
   </div>
 {/snippet}
 
-{#snippet browserFrame(
-  screen: ResolvedScreen,
-  domain: string,
-  sizes: string,
-  chrome: "default" | "ie6-xp" = "default",
-  windowTitle?: string,
-)}
-  {#if chrome === "ie6-xp"}
+{#snippet browserFrame(screen: ResolvedScreen, domain: string, sizes: string)}
+  {@const ie6ChromeUrl = IE6_CHROME_BY_DOMAIN[domain]}
+  {#if ie6ChromeUrl}
     <!-- Pixel-authentic Windows XP Luna Blue + Internet Explorer 6 chrome (1-bit unaliased bitmap PNG) -->
-    <div class="ie6-window">
+    <div class="xp-window">
       <img
-        src={ie6XpChromeUrl}
+        src={ie6ChromeUrl}
         width={1280}
         height={148}
         alt=""
         aria-hidden="true"
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        class="ie6-chrome block h-auto w-full select-none"
+        class="block h-auto w-full select-none"
       />
-      <div class="ie6-body">
-        <div class="ie6-viewport">
+      <div class="xp-body">
+        <div class="xp-viewport">
           {@render screenImage(screen, sizes)}
         </div>
       </div>
@@ -109,6 +119,46 @@
       {@render screenImage(screen, sizes)}
     </div>
   {/if}
+{/snippet}
+
+{#snippet puttyFrame(screen: ResolvedScreen, domain: string, sizes: string)}
+  {@const puttyChromeUrl = PUTTY_CHROME_BY_DOMAIN[domain] ?? puttyPindakaasUrl}
+  <!-- Pixel-authentic Windows XP Luna Blue PuTTY window -->
+  <div class="xp-window">
+    <img
+      src={puttyChromeUrl}
+      width={1280}
+      height={58}
+      alt=""
+      aria-hidden="true"
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      class="block h-auto w-full select-none"
+    />
+    <div class="xp-body">
+      <div class="putty-viewport">
+        <div class="min-w-0 flex-1 bg-[#0f172a]">
+          {@render screenImage(screen, sizes)}
+        </div>
+        <!-- Classic Windows XP Luna vertical scrollbar -->
+        <div class="xp-scrollbar" aria-hidden="true">
+          <span class="xp-sb-btn">
+            <svg viewBox="0 0 8 8" class="h-[55%] w-[55%]" fill="currentColor">
+              <path d="M4 2.2 6.8 5.6H1.2Z" />
+            </svg>
+          </span>
+          <div class="xp-sb-track">
+            <span class="xp-sb-thumb"></span>
+          </div>
+          <span class="xp-sb-btn">
+            <svg viewBox="0 0 8 8" class="h-[55%] w-[55%]" fill="currentColor">
+              <path d="M4 5.8 1.2 2.4h5.6Z" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
 {/snippet}
 
 {#if banner.kind === "mobile-pair"}
@@ -172,9 +222,13 @@
         )}
       </div>
       <div
-        class="-mt-4 w-[84%] max-w-3xl self-end overflow-hidden rounded-xl ring-1 ring-white/15 shadow-[0_24px_48px_-12px_rgba(3,5,12,0.62)] transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-8"
+        class="-mt-4 w-[84%] max-w-3xl self-end transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-8"
       >
-        {@render screenImage(banner.terminal, "(min-width: 65rem) 48rem, 84vw")}
+        {@render puttyFrame(
+          banner.terminal,
+          banner.domain,
+          "(min-width: 65rem) 48rem, 84vw",
+        )}
       </div>
     </div>
   {:else if variant === "compact"}
@@ -191,9 +245,13 @@
         )}
       </div>
       <div
-        class="-mt-3 w-[86%] self-end overflow-hidden rounded-lg ring-1 ring-white/15 shadow-[0_18px_36px_-10px_rgba(3,5,12,0.6)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
+        class="-mt-3 w-[86%] self-end transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
       >
-        {@render screenImage(banner.terminal, "(min-width: 50rem) 28rem, 84vw")}
+        {@render puttyFrame(
+          banner.terminal,
+          banner.domain,
+          "(min-width: 50rem) 28rem, 84vw",
+        )}
       </div>
     </div>
   {:else}
@@ -210,9 +268,13 @@
         )}
       </div>
       <div
-        class="-mt-3 w-[88%] self-end overflow-hidden rounded-xl ring-1 ring-white/15 shadow-[0_24px_48px_-12px_rgba(3,5,12,0.62)] transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-5"
+        class="-mt-3 w-[88%] self-end transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-5"
       >
-        {@render screenImage(banner.terminal, "(min-width: 65rem) 32rem, 84vw")}
+        {@render puttyFrame(
+          banner.terminal,
+          banner.domain,
+          "(min-width: 65rem) 32rem, 84vw",
+        )}
       </div>
     </div>
   {/if}
@@ -229,8 +291,6 @@
           banner.desktop,
           banner.domain,
           "(min-width: 65rem) 48rem, 74vw",
-          banner.chrome,
-          banner.windowTitle,
         )}
       </div>
       <div
@@ -254,8 +314,6 @@
           banner.desktop,
           banner.domain,
           "(min-width: 50rem) 24rem, 74vw",
-          banner.chrome,
-          banner.windowTitle,
         )}
       </div>
       <div
@@ -279,8 +337,6 @@
           banner.desktop,
           banner.domain,
           "(min-width: 65rem) 32rem, 80vw",
-          banner.chrome,
-          banner.windowTitle,
         )}
       </div>
       <div
@@ -361,13 +417,13 @@
     height: 15.5%;
   }
 
-  /* Windows XP Luna Blue Internet Explorer 6 chrome */
-  .ie6-window {
+  /* Windows XP Luna Blue window chrome (IE6 & PuTTY) */
+  .xp-window {
     filter: drop-shadow(0 20px 28px rgba(3, 5, 12, 0.48))
       drop-shadow(0 6px 12px rgba(3, 5, 12, 0.28));
   }
 
-  .ie6-body {
+  .xp-body {
     padding: 0 0.46875% 0.46875%;
     border-radius: 0 0 2px 2px;
     background: linear-gradient(
@@ -384,7 +440,54 @@
     box-shadow: inset 0 -1px 0 #001e92;
   }
 
-  .ie6-viewport {
+  .xp-viewport {
     background: #ffffff;
+  }
+
+  .putty-viewport {
+    display: flex;
+    align-items: stretch;
+    background: #0f172a;
+    border-top: 1px solid #00349a;
+  }
+
+  .xp-scrollbar {
+    display: flex;
+    flex-direction: column;
+    width: 2.5%;
+    min-width: 11px;
+    max-width: 17px;
+    background: linear-gradient(90deg, #e7e5dc 0%, #f5f3ec 55%, #eeece4 100%);
+    border-left: 1px solid #aca899;
+    flex-shrink: 0;
+  }
+
+  .xp-sb-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    width: 100%;
+    background: linear-gradient(135deg, #e4eeff 0%, #bfd6f8 55%, #9cbce8 100%);
+    border: 1px solid #7f9db9;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85);
+    color: #2c4a82;
+  }
+
+  .xp-sb-track {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1px;
+  }
+
+  .xp-sb-thumb {
+    width: 100%;
+    height: 62%;
+    border-radius: 1.5px;
+    background: linear-gradient(90deg, #ddeaff 0%, #bcd5f8 45%, #a0c0ee 100%);
+    border: 1px solid #7f9db9;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85);
   }
 </style>
