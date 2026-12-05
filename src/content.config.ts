@@ -44,8 +44,14 @@ const projects = defineCollection({
     base: "./content/projects",
   }),
 
-  schema: ({ image }) =>
-    z.object({
+  schema: ({ image }) => {
+    const themedScreen = z.object({
+      light: image(),
+      dark: image().optional(),
+      alt: z.string(),
+    });
+
+    return z.object({
       title: z.string(),
       slug: z.string(),
       tagline: z.string(),
@@ -56,9 +62,26 @@ const projects = defineCollection({
       role: z.string(),
       status: z.string(),
       icon: image().optional(),
-      // Thumbnail on the portfolio list and the project page; required.
-      cover: image(),
-      coverAlt: z.string(),
+      banner: z.discriminatedUnion("kind", [
+        z.object({
+          kind: z.literal("mobile-pair"),
+          primary: themedScreen,
+          secondary: themedScreen,
+        }),
+        z.object({
+          kind: z.literal("web-terminal"),
+          domain: z.string(),
+          dashboard: themedScreen,
+          terminal: themedScreen,
+          command: z.string().optional(),
+        }),
+        z.object({
+          kind: z.literal("web-responsive"),
+          domain: z.string(),
+          desktop: themedScreen,
+          mobile: themedScreen,
+        }),
+      ]),
       stack: z.array(z.string()),
       highlights: z.array(z.string()).default([]),
       links: z
@@ -67,7 +90,8 @@ const projects = defineCollection({
       order: z.number().default(100),
       draft: z.boolean().default(false),
       hidden: z.boolean().default(false),
-    }),
+    });
+  },
 });
 
 export const collections = { blog, videos, projects };

@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# intermediate portfolio screenshots
+.cache/portfolio-screenshots/
+__pycache__/

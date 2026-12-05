@@ -1,6 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import ProjectBanner from "@components/project-banner.svelte";
+import { resolveBanner } from "@/lib/banner";
 import { formatYear, projectThemeStyle, renderTagline } from "@/lib/projects";
 
 interface Props {
@@ -16,148 +18,217 @@ const href = `/portfolio/${data.slug}/`;
 const Heading = headingLevel;
 const number = String(index + 1).padStart(2, "0");
 const themeStyle = projectThemeStyle(project);
+const resolvedBanner = await resolveBanner(data.banner);
+const eager = index === 0;
 ---
 
-<article
-  style={themeStyle}
-  data-reveal
-  class="project-theme spotlight-card group relative overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface-card)] transition duration-300 hover:border-[var(--hairline-strong)]"
->
-  <div
-    class="relative z-10 overflow-hidden border-b border-[var(--hairline)]"
-    style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
-  >
-    <div
-      class:list={[
-        "flex items-center justify-between gap-4 px-5 pt-4 text-xs font-medium text-[var(--ink-muted)]",
-        compact ? "desktop:px-6 desktop:pt-5" : "desktop:px-8 desktop:pt-6",
-      ]}
+{
+  compact ? (
+    <article
+      style={themeStyle}
+      data-reveal
+      class="project-theme spotlight-card group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface-card)] transition duration-300 hover:border-[var(--hairline-strong)]"
     >
-      <span class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono">
-        <span
-          class="inline-block h-2 w-2 rounded-full"
-          style="background-color: var(--p-accent);"
-          aria-hidden="true"></span>
-        <span>{number} · {formatYear(data.started)}</span>
-      </span>
-      <span class="min-w-0 truncate text-right">{data.status}</span>
-    </div>
-
-    {
-      data.cover && (
-        <div
-          class:list={[
-            "px-4 pt-4 pb-5",
-            compact ? "desktop:px-6 desktop:pb-6" : "desktop:px-8 desktop:pt-5 desktop:pb-8",
-          ]}
+      <div
+        class="border-b border-[var(--hairline)]"
+        style="background: radial-gradient(600px circle at 50% 10%, var(--p-glow), transparent 72%), var(--p-tint);"
+      >
+        <a
+          href={href}
+          tabindex="-1"
+          aria-label={data.title}
+          class="relative z-10 block"
+          transition:name={`project-cover-${data.slug}`}
         >
-          <div
-            class="overflow-hidden border border-black/10 shadow-xl transition duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-2xl dark:border-white/10"
-            transition:name={`project-cover-${data.slug}`}
-          >
-            <Image
-              src={data.cover}
-              alt={data.coverAlt}
-              widths={[640, 960, 1440]}
-              sizes={compact ? "(min-width: 50rem) 36rem, 100vw" : "(min-width: 65rem) 64rem, 100vw"}
-              loading={index === 0 ? "eager" : "lazy"}
-              class="w-full transition duration-700 ease-out group-hover:scale-[1.015]"
-            />
-          </div>
-        </div>
-      )
-    }
-  </div>
-
-  <div
-    class:list={[
-      "relative z-10 grid gap-5 p-6",
-      compact ? "desktop:p-7" : "desktop:grid-cols-[1.25fr_0.75fr] desktop:items-end desktop:gap-8 desktop:p-8",
-    ]}
-  >
-    <div class="grid gap-4">
-      <div class="flex items-center gap-4">
-        {
-          data.icon && (
-            <Image
-              src={data.icon}
-              alt=""
-              width={56}
-              height={56}
-              transition:name={`project-icon-${data.slug}`}
-              class="h-12 w-12 shrink-0 rounded-[22%] border border-[var(--hairline)] shadow-sm desktop:h-14 desktop:w-14"
-            />
-          )
-        }
-        <Heading
-          transition:name={`project-title-${data.slug}`}
-          class:list={[
-            "font-display leading-[0.98] text-[var(--ink)]",
-            compact ? "text-3xl desktop:text-4xl" : "text-4xl desktop:text-5xl",
-          ]}
-        >
-          <a
-            href={href}
-            class="after:absolute after:inset-0 focus-visible:outline-none"
-          >
-            <span class="transition-colors group-hover:text-[var(--p-accent)]">
-              {data.title}
-            </span>
-          </a>
-        </Heading>
+          <ProjectBanner banner={resolvedBanner} variant="compact" {eager} />
+        </a>
       </div>
 
-      <p
-        class:list={[
-          "max-w-2xl leading-relaxed text-[var(--ink-muted)]",
-          compact ? "text-base" : "text-base desktop:text-lg",
-        ]}
-        set:html={renderTagline(data.tagline)}
-      />
+      <div class="relative z-10 flex flex-1 flex-col justify-between gap-5 p-6 desktop:p-7">
+        <div class="grid gap-4">
+          <div class="flex items-center justify-between gap-4 text-xs font-medium text-[var(--ink-muted)]">
+            <span class="inline-flex shrink-0 items-baseline gap-2 whitespace-nowrap font-mono tabular-nums">
+              <span class="font-semibold" style="color: var(--p-accent);">
+                {number}
+              </span>
+              <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
+              <span>{formatYear(data.started)}</span>
+            </span>
+            <span class="min-w-0 truncate text-right">{data.status}</span>
+          </div>
 
-      {
-        data.highlights.length > 0 && (
-          <ul class="flex flex-wrap gap-2">
-            {data.highlights.map((h) => (
-              <li
-                class="rounded-full border px-3 py-1 text-xs font-semibold"
-                style="border-color: color-mix(in srgb, var(--p-accent) 32%, transparent); background-color: color-mix(in srgb, var(--p-accent) 8%, transparent); color: var(--p-accent);"
+          <div class="flex items-center gap-3.5">
+            {data.icon && (
+              <Image
+                src={data.icon}
+                alt=""
+                width={52}
+                height={52}
+                transition:name={`project-icon-${data.slug}`}
+                class="h-11 w-11 shrink-0 rounded-[22%] border border-[var(--hairline)] shadow-sm desktop:h-12 desktop:w-12"
+              />
+            )}
+            <Heading
+              transition:name={`project-title-${data.slug}`}
+              class="font-display text-3xl leading-[0.98] text-[var(--ink)] desktop:text-4xl"
+            >
+              <a
+                href={href}
+                class="after:absolute after:inset-0 focus-visible:outline-none"
               >
-                {h}
-              </li>
-            ))}
+                <span class="transition-colors group-hover:text-[var(--p-accent)]">
+                  {data.title}
+                </span>
+              </a>
+            </Heading>
+          </div>
+
+          <p
+            class="text-base leading-relaxed text-[var(--ink-muted)]"
+            set:html={renderTagline(data.tagline)}
+          />
+
+          {data.highlights.length > 0 && (
+            <ul class="flex flex-wrap gap-2">
+              {data.highlights.map((h) => (
+                <li
+                  class="rounded-full border px-3 py-1 text-xs font-semibold"
+                  style="border-color: color-mix(in srgb, var(--p-accent) 32%, transparent); background-color: color-mix(in srgb, var(--p-accent) 8%, transparent); color: var(--p-accent);"
+                >
+                  {h}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div class="flex flex-col gap-4 border-t border-[var(--hairline)] pt-4">
+          <ul class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-[var(--ink-subtle)]">
+            {data.stack.slice(0, 6).map((s) => <li>{s}</li>)}
+            {data.stack.length > 6 && <li>+{data.stack.length - 6}</li>}
           </ul>
-        )
-      }
-    </div>
 
-    <div
-      class:list={[
-        "flex flex-col justify-between gap-5",
-        !compact && "desktop:items-end desktop:text-right",
-      ]}
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold"
+            style="color: var(--p-accent);"
+          >
+            <span>Read case study</span>
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-200 group-hover:translate-x-1.5"
+              >→</span
+            >
+          </p>
+        </div>
+      </div>
+    </article>
+  ) : (
+    <article
+      style={themeStyle}
+      data-reveal
+      class="project-theme spotlight-card group relative overflow-hidden rounded-2xl border border-[var(--hairline)] transition duration-300 hover:border-[var(--hairline-strong)]"
     >
-      <ul
-        class:list={[
-          "flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-[var(--ink-subtle)]",
-          !compact && "desktop:justify-end",
-        ]}
+      <div
+        class="grid desktop:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]"
+        style="background: radial-gradient(760px circle at 74% 38%, var(--p-glow), transparent 68%), var(--p-tint);"
       >
-        {data.stack.slice(0, 6).map((s) => <li>{s}</li>)}
-        {data.stack.length > 6 && <li>+{data.stack.length - 6}</li>}
-      </ul>
+        <!-- Editorial copy column -->
+        <div class="relative z-10 order-2 flex flex-col justify-between gap-6 bg-[var(--surface-card)]/90 p-6 backdrop-blur-sm desktop:order-1 desktop:border-r desktop:border-[var(--hairline)] desktop:bg-transparent desktop:p-9 desktop:backdrop-blur-none">
+          <div class="grid gap-5">
+            <div class="flex items-center justify-between gap-4 text-xs font-medium text-[var(--ink-muted)]">
+              <span class="inline-flex shrink-0 items-baseline gap-2 whitespace-nowrap font-mono tabular-nums">
+                <span class="font-semibold" style="color: var(--p-accent);">
+                  {number}
+                </span>
+                <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
+                <span>{formatYear(data.started)}</span>
+              </span>
+              <span class="min-w-0 truncate text-right">{data.status}</span>
+            </div>
 
-      <p
-        class="inline-flex items-center gap-2 text-sm font-semibold"
-        style="color: var(--p-accent);"
-      >
-        <span>Read case study</span>
-        <span
-          aria-hidden="true"
-          class="inline-block transition-transform duration-200 group-hover:translate-x-1.5"
-          >→</span
+            <div class="flex items-center gap-4">
+              {data.icon && (
+                <Image
+                  src={data.icon}
+                  alt=""
+                  width={60}
+                  height={60}
+                  transition:name={`project-icon-${data.slug}`}
+                  class="h-12 w-12 shrink-0 rounded-[22%] border border-[var(--hairline)] shadow-sm desktop:h-14 desktop:w-14"
+                />
+              )}
+              <Heading
+                transition:name={`project-title-${data.slug}`}
+                class="font-display text-4xl leading-[0.98] text-[var(--ink)] desktop:text-5xl"
+              >
+                <a
+                  href={href}
+                  class="after:absolute after:inset-0 focus-visible:outline-none"
+                >
+                  <span class="transition-colors group-hover:text-[var(--p-accent)]">
+                    {data.title}
+                  </span>
+                </a>
+              </Heading>
+            </div>
+
+            <p
+              class="text-base leading-relaxed text-[var(--ink-muted)] desktop:text-lg"
+              set:html={renderTagline(data.tagline)}
+            />
+
+            {resolvedBanner.kind === "web-terminal" && resolvedBanner.command && (
+              <p class="inline-flex w-fit max-w-full items-center gap-2 overflow-x-auto rounded-lg border border-[var(--hairline)] bg-[var(--surface-card)]/70 px-3 py-1.5 font-mono text-xs text-[var(--ink)]">
+                <span style="color: var(--p-accent);" aria-hidden="true">$</span>
+                <span class="whitespace-nowrap">{resolvedBanner.command}</span>
+              </p>
+            )}
+
+            {data.highlights.length > 0 && (
+              <ul class="flex flex-wrap gap-2">
+                {data.highlights.map((h) => (
+                  <li
+                    class="rounded-full border px-3 py-1 text-xs font-semibold"
+                    style="border-color: color-mix(in srgb, var(--p-accent) 32%, transparent); background-color: color-mix(in srgb, var(--p-accent) 8%, transparent); color: var(--p-accent);"
+                  >
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div class="flex flex-wrap items-end justify-between gap-4 border-t border-[var(--hairline)] pt-5">
+            <ul class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-[var(--ink-subtle)]">
+              {data.stack.slice(0, 6).map((s) => <li>{s}</li>)}
+              {data.stack.length > 6 && <li>+{data.stack.length - 6}</li>}
+            </ul>
+
+            <p
+              class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold"
+              style="color: var(--p-accent);"
+            >
+              <span>Read case study</span>
+              <span
+                aria-hidden="true"
+                class="inline-block transition-transform duration-200 group-hover:translate-x-1.5"
+                >→</span
+              >
+            </p>
+          </div>
+        </div>
+
+        <!-- Hardware device showcase column -->
+        <a
+          href={href}
+          tabindex="-1"
+          aria-label={data.title}
+          class="relative z-10 order-1 block border-b border-[var(--hairline)] desktop:order-2 desktop:border-b-0"
+          transition:name={`project-cover-${data.slug}`}
         >
-      </p>
-    </div>
-  </div>
-</article>
+          <ProjectBanner banner={resolvedBanner} variant="split" {eager} />
+        </a>
+      </div>
+    </article>
+  )
+}

@@ -6,8 +6,16 @@ started: "2026-10"
 role: Architecture, iOS & Android apps, Go backend, cryptography
 status: Live on TestFlight (iOS) and GitHub Releases (Android)
 icon: ./icon.png
-cover: ./screens.png
-coverAlt: Five Duongöndro screens in light and dark mode on Android, showing the Today screen with a 42-day streak, Dorje Sempa and Refuge (Prostrations) counters, and Settings. Demo data.
+banner:
+  kind: mobile-pair
+  primary:
+    light: ./screen-practice-light.png
+    dark: ./screen-practice-dark.png
+    alt: Duongöndro practice counter with thangka artwork, progress toward 111,111 repetitions, and a +108 mala button. Demo data.
+  secondary:
+    light: ./screen-today-light.png
+    dark: ./screen-today-dark.png
+    alt: Duongöndro Today screen showing a 42-day streak and active daily practices. Demo data.
 stack:
   - SwiftUI
   - GRDB / SQLite

@@ -10,11 +10,11 @@ IBM Plex Mono (`@fontsource/ibm-plex-mono`); fallback stacks in `src/styles/glob
   quoted `"YYYY-MM"`; the list is sorted newest first (`order` breaks ties). Set
   `draft: true` for works in progress (visible in dev, excluded from prod) or
   `hidden: true` to exclude an entry everywhere while keeping its files.
-- Every project needs a `cover` thumbnail (`screens.png` next to the entry) with
-  `coverAlt`; `icon` is optional. Thumbnails are real screenshots (Playwright, desktop
-  1440×900 @2x plus phone 390×844 @3x) composed side by side on a `rgb(200,205,212)`
-  background; apps use screens from their own screenshots (screenshot tests, write-up
-  figures).
+- Every project needs a `banner` block (`mobile-pair`, `web-terminal`, or
+  `web-responsive`) referencing raw individual screenshot PNGs next to the entry
+  (with optional `dark` variants for automatic dark-mode switching); `icon` is
+  optional. Device bezels, browser chrome, shadows, and responsive layout are
+  rendered by `src/components/project-banner.svelte`.
 - Use `##` section headings (`## What?`, `## Why?`, `## How?`, or `## What?` + `## How?`
   when "why" fits naturally into the intro) with `###` subsections.
 - Voice and style: write like a human developer talking to another developer—first-person

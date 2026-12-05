@@ -6,8 +6,16 @@ tagline: |
 started: "2026-09"
 role: iOS and Android apps, Go backend, content pipeline
 status: Backend live, preparing public launch at indutch.app
-cover: ./screens.png
-coverAlt: Five screens of the Android app in light and dark mode, showing deck progress and streaks on the home screen, a multiple-choice exercise, a neural-audio listening exercise, the unit browser with CEFR levels, and weekly study stats. Demo data.
+banner:
+  kind: mobile-pair
+  primary:
+    light: ./screen-primary-light.png
+    dark: ./screen-primary-dark.png
+    alt: InDutch Android Home screen showing deck progress, unfinished units, daily streak, and study goal. Demo data.
+  secondary:
+    light: ./screen-secondary-light.png
+    dark: ./screen-secondary-dark.png
+    alt: InDutch Android Stats screen showing Today's study time, XP, and word rings above the weekly study-time bar chart. Demo data.
 stack:
   - SwiftUI
   - Kotlin

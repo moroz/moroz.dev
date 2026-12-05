@@ -5,8 +5,15 @@ tagline: The website of a centre for laser therapy, aesthetic medicine and weigh
 started: "2026-10"
 role: Development, content migration
 status: Built; launch pending
-cover: ./screens.png
-coverAlt: The new home page of the centre on a desktop screen and on a phone, showing the list of therapies, the line drawing used as the header illustration and the online booking button.
+banner:
+  kind: web-responsive
+  domain: lasertherapie-aarau.ch
+  desktop:
+    light: ./screen-desktop.png
+    alt: The rebuilt Haarentfernung Aarau homepage on desktop showing the list of therapies, botanical line illustration, and online booking button.
+  mobile:
+    light: ./screen-mobile.png
+    alt: The rebuilt Haarentfernung Aarau homepage on mobile with therapies and booking button above the fold.
 stack:
   - Astro
   - Svelte

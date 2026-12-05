@@ -5,8 +5,16 @@ tagline: A self-hosted ngrok alternative in Go. Exposes a local web server on a 
 started: "2026-06"
 role: Design and implementation (hackathon project)
 status: Open-source hackathon project (superseded)
-cover: ./screens.png
-coverAlt: The Pindakaas web dashboard showing two online tunnels and two inactive tunnels alongside a terminal running an SSH reverse tunnel that streams forwarded HTTP requests and status codes. Demo data.
+banner:
+  kind: web-terminal
+  domain: pindakaas.localhost
+  command: ssh -R 0:localhost:3000 host
+  dashboard:
+    light: ./screen-dashboard.png
+    alt: The Pindakaas web dashboard showing two online tunnels and two inactive tunnels. Demo data.
+  terminal:
+    light: ./screen-terminal.png
+    alt: Terminal running an OpenSSH reverse tunnel streaming forwarded HTTP requests and status codes. Demo data.
 stack:
   - Go
   - x/crypto/ssh

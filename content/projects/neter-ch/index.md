@@ -5,8 +5,15 @@ tagline: Rebuilt a Swiss gynecology practice's Wix site as a static Astro site, 
 started: "2025-08"
 role: Development, content migration, infrastructure
 status: Live in production, co-maintained with the practice
-cover: ./screens.png
-coverAlt: The rebuilt neter.ch homepage on desktop and mobile, showing the navigation bar, a full-bleed portrait of the practice owner with a quick-links card, and online appointment booking buttons.
+banner:
+  kind: web-responsive
+  domain: neter.ch
+  desktop:
+    light: ./screen-desktop.png
+    alt: The rebuilt neter.ch homepage on desktop showing the navigation bar, Dr. Magdalena Neter Blättler's portrait, quick-links card, and online booking button.
+  mobile:
+    light: ./screen-mobile.png
+    alt: The rebuilt neter.ch homepage on mobile with the portrait and appointment booking button above the fold.
 stack:
   - Astro
   - Svelte

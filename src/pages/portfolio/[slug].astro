@@ -2,6 +2,8 @@
 import { Image } from "astro:assets";
 import { render } from "astro:content";
 import RootLayout from "@layouts/RootLayout.astro";
+import ProjectBanner from "@components/project-banner.svelte";
+import { resolveBanner } from "@/lib/banner";
 import {
   formatStarted,
   getProjects,
@@ -17,13 +19,14 @@ export async function getStaticPaths() {
     props: {
       project,
       index: i,
+      total: projects.length,
       prev: projects[(i - 1 + projects.length) % projects.length],
       next: projects[(i + 1) % projects.length],
     },
   }));
 }
 
-const { project, index, prev, next } = Astro.props;
+const { project, index, total, prev, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
 
@@ -34,7 +37,9 @@ const closingHeading =
   pdfLinks.length > 0 ? "Full technical write-up" : "Project links";
 
 const themeStyle = projectThemeStyle(project);
+const resolvedBanner = await resolveBanner(data.banner);
 const number = String(index + 1).padStart(2, "0");
+const totalCount = String(total).padStart(2, "0");
 ---
 
 <RootLayout title={data.title} description={plainTagline(data.tagline)}>
@@ -63,12 +68,12 @@ const number = String(index + 1).padStart(2, "0");
             >
             <span>Portfolio</span>
           </a>
-          <span class="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-subtle)]">
-            <span
-              class="inline-block h-2 w-2 rounded-full"
-              style="background-color: var(--p-accent);"
-              aria-hidden="true"></span>
-            <span>{number}</span>
+          <span class="inline-flex items-baseline gap-1.5 font-mono text-xs tabular-nums text-[var(--ink-subtle)]">
+            <span class="font-semibold" style="color: var(--p-accent);">
+              {number}
+            </span>
+            <span class="text-[var(--hairline-strong)]" aria-hidden="true">/</span>
+            <span>{totalCount}</span>
           </span>
         </nav>
 
@@ -174,26 +179,27 @@ const number = String(index + 1).padStart(2, "0");
           </div>
         </dl>
 
-        <!-- VANA x Bennett Tea showcase stage -->
+        <!-- Project showcase banner -->
         {
-          data.cover && (
-            <div
-              class="mt-10 overflow-hidden rounded-2xl border border-[var(--hairline)] p-4 desktop:mt-12 desktop:p-8"
+          data.links.length > 0 ? (
+            <a
+              href={data.links[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${data.title} — ${data.links[0].label}`}
+              class="group mt-10 block overflow-hidden rounded-2xl border border-[var(--hairline)] shadow-xl transition duration-300 hover:border-[var(--hairline-strong)] desktop:mt-12"
               style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
+              transition:name={`project-cover-${data.slug}`}
             >
-              <div
-                class="overflow-hidden border border-black/10 shadow-2xl dark:border-white/10"
-                transition:name={`project-cover-${data.slug}`}
-              >
-                <Image
-                  src={data.cover}
-                  alt={data.coverAlt}
-                  widths={[640, 1280, 1920]}
-                  sizes="(min-width: 72rem) 72rem, 100vw"
-                  loading="eager"
-                  class="w-full"
-                />
-              </div>
+              <ProjectBanner banner={resolvedBanner} variant="hero" eager />
+            </a>
+          ) : (
+            <div
+              class="mt-10 overflow-hidden rounded-2xl border border-[var(--hairline)] shadow-xl desktop:mt-12"
+              style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
+              transition:name={`project-cover-${data.slug}`}
+            >
+              <ProjectBanner banner={resolvedBanner} variant="hero" eager />
             </div>
           )
         }

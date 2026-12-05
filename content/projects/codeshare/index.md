@@ -6,8 +6,16 @@ started: "2026-10"
 role: Mobile apps, Go backend, cryptographic protocol, deployment
 status: Private household app (iOS and Android)
 icon: ./icon.png
-cover: ./screens.png
-coverAlt: Five CodeShare screens in light and dark mode, in English, Dutch, and Traditional Chinese. Shows the current-store card, Bonuskaart, vouchers grouped by store, and a voucher detail view with its barcode. Fictitious values.
+banner:
+  kind: mobile-pair
+  primary:
+    light: ./screen-home-light.png
+    dark: ./screen-home-dark.png
+    alt: CodeShare home screen showing the Bonuskaart, refused voucher notice, and Albert Heijn vouchers grouped by branch with subtotals. Fictitious values.
+  secondary:
+    light: ./screen-secondary-light.png
+    dark: ./screen-secondary-dark.png
+    alt: CodeShare voucher detail screen showing a regenerated EAN-13 barcode, euro amount, branch number, store address, and actions. Fictitious values.
 stack:
   - SwiftUI
   - GRDB / SQLite
