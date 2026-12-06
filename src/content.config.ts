@@ -19,6 +19,7 @@ const blog = defineCollection({
     part: z.string().optional(),
     lang: z.string().default("en"),
     draft: z.boolean().default(false),
+    unlisted: z.boolean().default(false),
   }),
 });
 

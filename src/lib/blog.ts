@@ -9,7 +9,9 @@ export async function getAllPosts(drafts = false) {
       collection.sort((a, b) => -(Number(a.data.date) - Number(b.data.date))),
     )
     .then((collection) => {
-      return collection.filter((post) => drafts || !post.data.draft);
+      return collection.filter(
+        (post) => !post.data.unlisted && (drafts || !post.data.draft),
+      );
     });
 }
 

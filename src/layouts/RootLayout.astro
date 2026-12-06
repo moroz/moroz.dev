@@ -14,11 +14,13 @@ import "@fontsource/ibm-plex-mono/700.css";
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = "Karol Moroz — Senior Full Stack Developer in The Hague, Netherlands. Go, TypeScript, React, and PostgreSQL.",
+  noindex = false,
 } = Astro.props;
 const defaultTitle = "moroz.dev";
 const resolvedTitle = title ? `${title} | ${defaultTitle}` : defaultTitle;
@@ -31,6 +33,7 @@ const currentPath = Astro.url.pathname;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="generator" content={Astro.generator} />
     <title>{resolvedTitle}</title>
     <ClientRouter />
