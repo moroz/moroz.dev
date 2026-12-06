@@ -399,7 +399,7 @@ if (renderAsMarkdown) {
   }
 
   .github-file-summary {
-    @apply flex cursor-pointer list-none items-center justify-between gap-2 bg-stone-100 pl-3 select-none dark:bg-[#14171f];
+    @apply -my-px flex min-h-9 cursor-pointer list-none items-stretch justify-between gap-2 border-y border-solid border-t-slate-300 border-b-transparent bg-stone-100 pl-3 select-none dark:border-t-white/10 dark:bg-[#14171f];
   }
 
   .github-file-summary::-webkit-details-marker {
@@ -407,7 +407,7 @@ if (renderAsMarkdown) {
   }
 
   .github-file[open] > .github-file-summary {
-    @apply sticky top-[4.5rem] z-10 -mt-px border-y border-solid border-slate-300 shadow-xs dark:border-white/10;
+    @apply sticky top-[4.5rem] z-10 mb-0 border-b-slate-300 shadow-xs dark:border-b-white/10;
   }
 
   /* Mask scrolled content in the gap between the 4rem navbar/progress bar and the stuck header.
@@ -424,7 +424,7 @@ if (renderAsMarkdown) {
   }
 
   .github-file-static-header {
-    @apply cursor-default border-b border-solid border-slate-300 pl-4 dark:border-white/10;
+    @apply mb-0 cursor-default border-b-slate-300 pl-4 dark:border-b-white/10;
   }
 
   .github-file-footer {
@@ -432,7 +432,7 @@ if (renderAsMarkdown) {
   }
 
   .github-file-collapse {
-    @apply flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition hover:bg-slate-200/70 hover:text-[var(--ink)] dark:hover:bg-white/5;
+    @apply flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition hover:bg-slate-200/80 hover:text-[var(--ink)] dark:hover:bg-white/10;
   }
 
   .collapse-icon {
@@ -460,11 +460,19 @@ if (renderAsMarkdown) {
   }
 
   .github-file-actions {
-    @apply flex shrink-0 items-center;
+    @apply flex shrink-0 items-stretch;
+  }
+
+  .github-file-actions :global(astro-island) {
+    @apply flex items-stretch;
+  }
+
+  .github-file-actions :global(button) {
+    @apply h-auto rounded-none;
   }
 
   .github-file-link {
-    @apply flex h-8 items-center gap-1 px-2.5 text-xs font-medium text-[var(--color-primary)] underline decoration-[var(--color-primary)]/40 underline-offset-2 transition hover:bg-slate-100 hover:text-[var(--color-primary-hover)] hover:decoration-current dark:hover:bg-gray-700;
+    @apply flex items-center gap-1 px-2.5 text-xs font-medium text-[var(--color-primary)] underline decoration-[var(--color-primary)]/40 underline-offset-2 transition hover:bg-slate-200/80 hover:text-[var(--color-primary-hover)] hover:decoration-current dark:hover:bg-white/10;
   }
 
   .external-icon {

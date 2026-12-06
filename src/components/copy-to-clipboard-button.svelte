@@ -51,6 +51,6 @@
   }
 
   button {
-    @apply relative flex h-8 min-w-32 cursor-pointer items-center justify-center gap-2 rounded-tr-sm bg-inherit px-4 text-center text-sm text-inherit transition hover:bg-slate-100 dark:hover:bg-gray-700;
+    @apply relative flex h-8 min-w-32 cursor-pointer items-center justify-center gap-2 rounded-tr-sm bg-inherit px-4 text-center text-sm text-inherit transition hover:bg-slate-200/80 dark:hover:bg-white/10;
   }
 </style>
