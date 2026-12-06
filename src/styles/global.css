@@ -223,7 +223,7 @@ html {
   }
 
   .snippet-wrapper {
-    @apply overflow-hidden rounded-sm border border-solid border-slate-300 dark:border-white/10 dark:bg-[#14171f];
+    @apply overflow-clip rounded-sm border border-solid border-slate-300 dark:border-white/10 dark:bg-[#14171f];
   }
 }
 

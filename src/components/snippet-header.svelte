@@ -55,7 +55,18 @@
   @reference "@css/global.css";
 
   header {
-    @apply flex items-center justify-between overflow-hidden border-b border-solid border-slate-300 pl-4 dark:border-white/10;
+    @apply relative -mt-px flex items-center justify-between border-y border-solid border-slate-300 bg-stone-100 pl-4 shadow-xs dark:border-white/10 dark:bg-[#14171f];
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 1px);
+    height: 0.75rem;
+    background: var(--surface);
+    pointer-events: none;
   }
 
   .filename {

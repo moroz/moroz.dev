@@ -4,7 +4,7 @@ import SnippetHeader from "@components/snippet-header.svelte";
 function mountSnippets() {
   const snippets = document.querySelectorAll<HTMLPreElement>("pre.astro-code");
   for (const snippet of snippets) {
-    if (snippet.parentElement?.classList.contains("snippet-wrapper")) continue;
+    if (snippet.closest(".snippet-wrapper")) continue;
 
     const content = snippet.textContent?.trim();
     if (!content) continue;
@@ -34,6 +34,7 @@ function mountSnippets() {
     wrapper.className = "snippet-wrapper";
 
     const buttonContainer = document.createElement("div");
+    buttonContainer.className = "sticky top-[4.5rem] z-10";
 
     // Insert wrapper before snippet first
     snippet.parentNode?.insertBefore(wrapper, snippet);

@@ -8,7 +8,9 @@
 
   let success = $state(false);
 
-  function onClick() {
+  function onClick(e: MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
     navigator.clipboard.writeText(code);
     success = true;
 

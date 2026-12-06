@@ -1,0 +1,567 @@
+---
+import { Code } from "astro:components";
+import { Marked } from "marked";
+import CopyToClipboardButton from "@components/copy-to-clipboard-button.svelte";
+
+interface Props {
+  repo: string;
+  path: string;
+  ref?: string;
+  lang?: string;
+  title?: string;
+  open?: boolean;
+  /** Optional 1-based inclusive line or range to embed, e.g. "16-30" or "10". */
+  lines?: string;
+  /** Show line numbers in the code gutter (defaults to true). */
+  lineNumbers?: boolean;
+  /** Render Markdown files as nested formatted content (defaults to true for multi-line Markdown). */
+  render?: boolean;
+  /** Whether the file can be collapsed (defaults to true when longer than 5 lines). */
+  collapsible?: boolean;
+}
+
+const {
+  repo,
+  path,
+  ref = "main",
+  lang,
+  title,
+  open = false,
+  lines,
+  lineNumbers = true,
+  render,
+  collapsible,
+} = Astro.props;
+
+const rawUrl = `https://raw.githubusercontent.com/${repo}/${ref}/${path}`;
+
+// Cache fetches in memory across dev reloads / repeated builds in the same process.
+const cache: Map<string, Promise<string>> =
+  ((globalThis as Record<string, unknown>).__githubFileCache as Map<string, Promise<string>>) ??
+  ((globalThis as Record<string, unknown>).__githubFileCache = new Map());
+
+async function fetchRawFile(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`GitHubFile: failed to fetch ${url} (${res.status} ${res.statusText})`);
+  }
+  const text = await res.text();
+  return text.replace(/\r\n/g, "\n").replace(/\n$/, "");
+}
+
+if (!cache.has(rawUrl)) {
+  cache.set(
+    rawUrl,
+    fetchRawFile(rawUrl).catch((err) => {
+      cache.delete(rawUrl);
+      throw err;
+    }),
+  );
+}
+
+const fullCode = await cache.get(rawUrl)!;
+const allLines = fullCode.length === 0 ? [] : fullCode.split("\n");
+
+let startLine = 1;
+let endLine = allLines.length;
+let code = fullCode;
+
+if (lines) {
+  const match = lines.trim().match(/^(\d+)(?:-(\d+))?$/);
+  if (!match) {
+    throw new Error(`GitHubFile: invalid lines prop "${lines}" (expected "10" or "10-25")`);
+  }
+  startLine = Number(match[1]);
+  endLine = match[2] ? Number(match[2]) : startLine;
+  if (startLine < 1 || endLine < startLine || startLine > allLines.length) {
+    throw new Error(
+      `GitHubFile: lines "${lines}" out of range for ${path} (${allLines.length} lines)`,
+    );
+  }
+  endLine = Math.min(endLine, allLines.length);
+  code = allLines.slice(startLine - 1, endLine).join("\n");
+}
+
+const lineCount = code.length === 0 ? 0 : code.split("\n").length;
+const gutterDigits = Math.max(2, String(Math.max(1, endLine)).length);
+
+const hashFragment = lines
+  ? startLine === endLine
+    ? `#L${startLine}`
+    : `#L${startLine}-L${endLine}`
+  : "";
+const blobUrl = `https://github.com/${repo}/blob/${ref}/${path}${hashFragment}`;
+
+function inferLang(filePath: string): string {
+  const base = filePath.split("/").pop()?.toLowerCase() ?? "";
+  if (base === ".gitignore" || base === ".dockerignore") return "bash";
+  if (base === "dockerfile" || base === "containerfile") return "dockerfile";
+  if (base === "makefile" || base === "justfile") return "makefile";
+
+  const ext = base.includes(".") ? base.split(".").pop()! : "";
+  switch (ext) {
+    case "yml":
+    case "yaml":
+      return "yaml";
+    case "md":
+    case "mdx":
+      return "markdown";
+    case "py":
+      return "python";
+    case "ps1":
+      return "powershell";
+    case "sh":
+      return "bash";
+    case "json":
+    case "toml":
+    case "ini":
+    case "html":
+    case "xml":
+    case "css":
+    case "js":
+    case "ts":
+    case "go":
+    case "rs":
+    case "typ":
+      return ext === "typ" ? "typst" : ext;
+    default:
+      return "plaintext";
+  }
+}
+
+function formatLang(id: string): string {
+  switch (id) {
+    case "plain":
+    case "plaintext":
+    case "text":
+      return "Plaintext";
+    case "powershell":
+      return "PowerShell";
+    case "js":
+      return "JavaScript";
+    case "ts":
+      return "TypeScript";
+    case "bash":
+    case "shell":
+      return "Shell";
+    case "xml":
+    case "html":
+    case "json":
+    case "toml":
+    case "yaml":
+    case "ini":
+      return id.toUpperCase();
+    default:
+      return id.slice(0, 1).toUpperCase() + id.slice(1);
+  }
+}
+
+const resolvedLang = lang ?? inferLang(path);
+const displayLang = formatLang(resolvedLang);
+const displayTitle = title ?? path;
+const rangeLabel = lines
+  ? startLine === endLine
+    ? `line ${startLine}`
+    : `lines ${startLine}–${endLine}`
+  : `${lineCount} ${lineCount === 1 ? "line" : "lines"}`;
+
+const isCollapsible = collapsible ?? lineCount > 5;
+const renderAsMarkdown = resolvedLang === "markdown" && (render ?? lineCount > 1);
+let renderedHtml = "";
+
+if (renderAsMarkdown) {
+  const md = new Marked({
+    gfm: true,
+    renderer: {
+      heading({ tokens, depth }) {
+        const text = this.parser.parseInline(tokens);
+        return `<p class="md-heading md-h${depth}">${text}</p>\n`;
+      },
+      table(token) {
+        const head = token.header
+          .map((cell) => `<th>${this.parser.parseInline(cell.tokens)}</th>`)
+          .join("");
+        const body = token.rows
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${this.parser.parseInline(cell.tokens)}</td>`).join("")}</tr>`,
+          )
+          .join("");
+        return `<div class="md-table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>\n`;
+      },
+    },
+  });
+  renderedHtml = md.parse(code, { async: false }) as string;
+}
+---
+
+{
+  isCollapsible ? (
+    <details class="snippet-wrapper github-file my-6" open={open}>
+      <summary class="github-file-summary text-sm">
+        <span class="github-file-heading">
+          <svg
+            class="chevron"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 3.5L10.5 8L6 12.5" />
+          </svg>
+          <span class="font-mono">{displayTitle}</span>
+          <span class="github-file-meta">({displayLang}, {rangeLabel})</span>
+        </span>
+        <span class="github-file-actions">
+          <a
+            href={blobUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="github-file-link"
+            title={`View ${path} on GitHub`}
+          >
+            <span>GitHub</span>
+            <svg
+              class="external-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 3h6v6" />
+              <path d="M10 14 21 3" />
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            </svg>
+          </a>
+          <CopyToClipboardButton client:visible code={code} isCommands={false} />
+        </span>
+      </summary>
+      {renderAsMarkdown ? (
+        <div class="github-file-markdown not-prose" set:html={renderedHtml} />
+      ) : (
+        <div
+          class:list={["github-file-body", lineNumbers && "has-line-numbers"]}
+          style={`--line-start: ${startLine - 1}; --gutter-digits: ${gutterDigits};`}
+        >
+          <Code
+            code={code}
+            lang={resolvedLang as any}
+            themes={{ light: "github-light", dark: "github-dark" }}
+            wrap
+          />
+        </div>
+      )}
+      <div class="github-file-footer">
+        <button
+          type="button"
+          class="github-file-collapse"
+          data-collapse-github-file
+        >
+          <svg
+            class="collapse-icon"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3.5 10.5L8 6L12.5 10.5" />
+          </svg>
+          <span>Collapse {displayTitle}</span>
+        </button>
+      </div>
+    </details>
+  ) : (
+    <div class="snippet-wrapper github-file my-6">
+      <div class="github-file-summary github-file-static-header text-sm">
+        <span class="github-file-heading">
+          <span class="font-mono">{displayTitle}</span>
+          <span class="github-file-meta">({displayLang}, {rangeLabel})</span>
+        </span>
+        <span class="github-file-actions">
+          <a
+            href={blobUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="github-file-link"
+            title={`View ${path} on GitHub`}
+          >
+            <span>GitHub</span>
+            <svg
+              class="external-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 3h6v6" />
+              <path d="M10 14 21 3" />
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            </svg>
+          </a>
+          <CopyToClipboardButton client:visible code={code} isCommands={false} />
+        </span>
+      </div>
+      {renderAsMarkdown ? (
+        <div class="github-file-markdown not-prose" set:html={renderedHtml} />
+      ) : (
+        <div
+          class:list={["github-file-body", lineNumbers && "has-line-numbers"]}
+          style={`--line-start: ${startLine - 1}; --gutter-digits: ${gutterDigits};`}
+        >
+          <Code
+            code={code}
+            lang={resolvedLang as any}
+            themes={{ light: "github-light", dark: "github-dark" }}
+            wrap
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+<script>
+  const w = window as unknown as Record<string, boolean>;
+  if (!w.__githubFileCollapseBound) {
+    w.__githubFileCollapseBound = true;
+
+    const keepHeaderInView = (details: HTMLDetailsElement) => {
+      const top = details.getBoundingClientRect().top;
+      if (top < 72) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + top - 80),
+          behavior: "instant",
+        });
+      }
+    };
+
+    document.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const collapseBtn = target.closest<HTMLButtonElement>(
+        "[data-collapse-github-file]",
+      );
+      if (collapseBtn) {
+        const details = collapseBtn.closest("details");
+        if (!details) return;
+        details.open = false;
+        keepHeaderInView(details);
+        return;
+      }
+
+      const summary = target.closest<HTMLElement>("summary.github-file-summary");
+      if (summary && !target.closest("a, button")) {
+        const details = summary.parentElement;
+        if (details instanceof HTMLDetailsElement && details.open) {
+          e.preventDefault();
+          details.open = false;
+          keepHeaderInView(details);
+        }
+      }
+    });
+
+    // Fallback for keyboard-triggered collapse (Enter / Space on <summary>).
+    document.addEventListener(
+      "toggle",
+      (e) => {
+        const details = e.target;
+        if (
+          details instanceof HTMLDetailsElement &&
+          details.classList.contains("github-file") &&
+          !details.open
+        ) {
+          keepHeaderInView(details);
+        }
+      },
+      true,
+    );
+  }
+</script>
+
+<style>
+  @reference "@css/global.css";
+
+  .github-file {
+    overflow: clip;
+  }
+
+  .github-file-summary {
+    @apply flex cursor-pointer list-none items-center justify-between gap-2 bg-stone-100 pl-3 select-none dark:bg-[#14171f];
+  }
+
+  .github-file-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .github-file[open] > .github-file-summary {
+    @apply sticky top-[4.5rem] z-10 -mt-px border-y border-solid border-slate-300 shadow-xs dark:border-white/10;
+  }
+
+  /* Mask scrolled content in the gap between the 4rem navbar/progress bar and the stuck header.
+     Clipped by overflow: clip on .github-file when unstuck. */
+  .github-file[open] > .github-file-summary::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 1px);
+    height: 0.75rem;
+    background: var(--surface);
+    pointer-events: none;
+  }
+
+  .github-file-static-header {
+    @apply cursor-default border-b border-solid border-slate-300 pl-4 dark:border-white/10;
+  }
+
+  .github-file-footer {
+    @apply border-t border-solid border-slate-300 bg-stone-100/70 dark:border-white/10 dark:bg-[#14171f];
+  }
+
+  .github-file-collapse {
+    @apply flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition hover:bg-slate-200/70 hover:text-[var(--ink)] dark:hover:bg-white/5;
+  }
+
+  .collapse-icon {
+    @apply h-3.5 w-3.5 shrink-0;
+  }
+
+  .github-file-heading {
+    @apply flex min-w-0 items-center gap-2 py-1.5;
+  }
+
+  .github-file-heading .font-mono {
+    @apply truncate;
+  }
+
+  .github-file-meta {
+    @apply shrink-0 text-xs text-[var(--ink-muted)];
+  }
+
+  .chevron {
+    @apply h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-transform duration-150;
+  }
+
+  .github-file[open] .chevron {
+    transform: rotate(90deg);
+  }
+
+  .github-file-actions {
+    @apply flex shrink-0 items-center;
+  }
+
+  .github-file-link {
+    @apply flex h-8 items-center gap-1 px-2.5 text-xs font-medium text-[var(--color-primary)] underline decoration-[var(--color-primary)]/40 underline-offset-2 transition hover:bg-slate-100 hover:text-[var(--color-primary-hover)] hover:decoration-current dark:hover:bg-gray-700;
+  }
+
+  .external-icon {
+    @apply h-3.5 w-3.5 shrink-0;
+  }
+
+  .github-file-body :global(pre.astro-code) {
+    @apply m-0;
+  }
+
+  .github-file-body.has-line-numbers :global(pre.astro-code code) {
+    display: block;
+    counter-reset: line var(--line-start, 0);
+    padding-left: calc(var(--gutter-digits, 2) * 1ch + 1.5ch);
+  }
+
+  .github-file-body.has-line-numbers :global(pre.astro-code .line) {
+    counter-increment: line;
+  }
+
+  .github-file-body.has-line-numbers :global(pre.astro-code .line::before) {
+    content: counter(line);
+    display: inline-block;
+    width: calc(var(--gutter-digits, 2) * 1ch);
+    margin-left: calc((var(--gutter-digits, 2) * 1ch + 1.5ch) * -1);
+    margin-right: 1.5ch;
+    text-align: right;
+    color: var(--ink-subtle);
+    opacity: 0.55;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .github-file-markdown {
+    @apply bg-[var(--surface-card)] px-5 py-4 text-sm leading-relaxed text-[var(--ink)] dark:text-[#d4d8e0];
+  }
+
+  .github-file-markdown :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .github-file-markdown :global(> :last-child) {
+    margin-bottom: 0;
+  }
+
+  .github-file-markdown :global(.md-heading) {
+    @apply font-semibold tracking-tight text-[var(--ink)];
+  }
+
+  .github-file-markdown :global(.md-h1) {
+    @apply mt-0 mb-3 border-b border-[var(--hairline)] pb-1.5 text-base font-bold;
+  }
+
+  .github-file-markdown :global(.md-h2) {
+    @apply mt-5 mb-2 text-[0.95rem] font-semibold;
+  }
+
+  .github-file-markdown :global(.md-h3),
+  .github-file-markdown :global(.md-h4) {
+    @apply mt-4 mb-1.5 text-sm font-semibold;
+  }
+
+  .github-file-markdown :global(p) {
+    @apply my-2.5;
+  }
+
+  .github-file-markdown :global(ul),
+  .github-file-markdown :global(ol) {
+    @apply my-2.5 space-y-1.5 pl-5;
+  }
+
+  .github-file-markdown :global(ul) {
+    @apply list-disc;
+  }
+
+  .github-file-markdown :global(ol) {
+    @apply list-decimal;
+  }
+
+  .github-file-markdown :global(strong) {
+    @apply font-semibold text-[var(--ink)];
+  }
+
+  .github-file-markdown :global(.md-table-wrap) {
+    @apply my-3 overflow-x-auto;
+  }
+
+  .github-file-markdown :global(table) {
+    @apply w-full border-collapse text-left text-xs;
+  }
+
+  .github-file-markdown :global(th),
+  .github-file-markdown :global(td) {
+    @apply border-b border-[var(--hairline)] px-2.5 py-1.5 align-top;
+  }
+
+  .github-file-markdown :global(th) {
+    @apply font-semibold text-[var(--ink)];
+  }
+</style>
