@@ -30,7 +30,7 @@ const documentTitle = series ? `${title} – ${kicker}` : title;
   if (back) back.href = backHref(location.search);
 </script>
 
-<Layout {title} {kicker} {documentTitle}>
+<Layout {title} {kicker} {documentTitle} noindex={post.data.unlisted}>
   <a
     slot="nav"
     href="/blog/"
@@ -49,6 +49,18 @@ const documentTitle = series ? `${title} – ${kicker}` : title;
   </p>
 
   <div class="content mx-auto my-8" lang={post.data.lang}>
+    {
+      post.data.unlisted && (
+        <aside
+          role="note"
+          class="not-prose mb-8 rounded-sm border border-[var(--hairline-strong)] border-l-4 border-l-amber-500 bg-[var(--surface-elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-muted)]"
+        >
+          <strong class="font-semibold text-[var(--ink)]">Unlisted post:</strong>{" "}
+          This article is a work in progress and isn't listed on the blog or
+          indexed by search engines.
+        </aside>
+      )
+    }
     <Content />
   </div>
 </Layout>
