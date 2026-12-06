@@ -175,25 +175,27 @@ The following PowerShell snippet creates a dissertation project from my template
 ### Talking to the clanker
 
 I recommend you create a GitHub remote as soon as you clone the project.
-If you're not sure how to do it, you can ask your clanker for help.
-Both `claude` and `agy` can be used in a conversational style, or through
+I can't be bothered to explain how to do it in this tutorial. The good news is that explaining things like this is something your clanker is very good at.
+Therefore, it is now that I will teach you how to use Google's AI harness, Antigravity CLI.
 
-Then, inside the project, we will create subdirectories for different types of data and :
-
-```powershell
-> mkdir src/chapters, src/layout, agents, out, scripts/layout, scripts/chapters, .agents/hooks, .claude/hooks
-> New-Item src/chapters/.keep, src/layout/.keep, agents/.keep, out/.keep, scripts/layout/.keep, scripts/chapters/.keep
-> New-Item .gitignore, mise.toml, AGENTS.md, CLAUDE.md
-> New-Item .agents/hooks.json, .agents/hooks/deny-chapters.py, .claude/settings.json, .claude/hooks/deny-chapters.py
-```
-
-Initialize a Git repository:
+In a PowerShell session, type:
 
 ```powershell
-> git init
-> git add .
-> git commit -m "Initial commit"
+> agy
 ```
+
+The program will walk you through the OAuth2 Authorization Code flow, asking you to sign in with your Google account in the browser and to paste an authorization code into the terminal. Afterwards, you can talk to the AI to your heart's content. If you have a Claude subscription, the flow is more or less the same.
+
+Once you are signed in, you can ask the clanker to help you do the initial setup, for instance:
+
+```plain
+How do I create a new GitHub repository for this project I have brazenly plagiarized?
+```
+
+The AI will also happily answer your questions about the agentic workflow itself, check your spelling, and do research.
+One feature of AI harnesses that I find particularly powerful is that you can wire it to [Playwright](https://playwright.dev/) and access things that would normally be accessible only through a Web browser.
+
+TODO: Explain the following files.
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path=".gitignore" />
 
