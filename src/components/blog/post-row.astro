@@ -11,7 +11,17 @@ interface Props {
 }
 
 const { post, page } = Astro.props;
-const { date, datePrecision, lang, series, part, title, summary } = post.data;
+const {
+  date,
+  datePrecision,
+  lang,
+  series,
+  part,
+  title,
+  summary,
+  draft,
+  unlisted,
+} = post.data;
 ---
 
 <article class="row">
@@ -39,6 +49,20 @@ const { date, datePrecision, lang, series, part, title, summary } = post.data;
       <PostDate {date} precision={datePrecision} />
       <span aria-hidden="true">·</span>
       <span>{post.readingMinutes} min read</span>
+      {
+        unlisted && (
+          <span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+            Unlisted
+          </span>
+        )
+      }
+      {
+        draft && (
+          <span class="rounded bg-slate-200 px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-white/10 dark:text-gray-300">
+            Draft
+          </span>
+        )
+      }
     </div>
   </div>
 </article>

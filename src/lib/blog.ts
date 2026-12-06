@@ -10,7 +10,7 @@ export async function getAllPosts(drafts = false) {
     )
     .then((collection) => {
       return collection.filter(
-        (post) => !post.data.unlisted && (drafts || !post.data.draft),
+        (post) => drafts || (!post.data.draft && !post.data.unlisted),
       );
     });
 }
