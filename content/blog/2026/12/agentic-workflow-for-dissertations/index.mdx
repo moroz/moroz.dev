@@ -2,10 +2,11 @@
 title: "How to Get AI to Write Your Dissertation Without Getting Caught"
 slug: agentic-workflow-for-dissertations
 date: 2026-12-05
-draft: true
+unlisted: true
 ---
 
 import Figure from "@components/figure.svelte";
+import GitHubFile from "@components/github-file.astro";
 
 I went to university in the dark days before the public release of ChatGPT and had to write my own Bachelor's dissertation.
 Luckily, these days we have AI and can outsource the entire creative process to a dedicated regurgitating machine.
@@ -70,6 +71,10 @@ You can use a different code editor, but the remainder of this tutorial assumes 
 
 Next, we need to install [Git](https://git-scm.com/). Git is a [version control system](https://en.wikipedia.org/wiki/Version_control). You can think of it as the _Undo_ button, but on the project level.
 Git is not the same as [GitHub](https://github.com/), but you cannot use GitHub without Git.
+The remainder of this tutorial assumes your project will be hosted on GitHub.
+You can also host the project with an alternative provider, like [GitLab](https://about.gitlab.com/), or even [AWS CodeCommit](https://aws.amazon.com/codecommit/), but seriously, _why would you do that?_
+
+Self-hosting a Git remote is also an option, though anyone who knows how to do it is already past what conventional psychology can fix and does not need this tutorial.
 
 This snippet of PowerShell code downloads and installs Git:
 
@@ -88,83 +93,97 @@ usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]
 Tell Git who you are. Git will use these settings to sign your code:
 
 ```powershell
-# Replace these with your actual name and email
-> git config --global user.name "Kamil Podolec"
-> git config --global user.email "kamil.podolec@poczta.fm"
+# Yes, it may be a good idea to replace these with your actual name and email
+> git config --global user.name "Kamil Tumu$([char]0x24C1)ec"
+> git config --global user.email "kamil.tumulec@poczta.fm"
 ```
 
-### Install Typst
+Git is the last tool we need to install with Winget and a classic Windows-style installer. It all gets easier in the next section.
 
-[Typst](https://typst.app/) is a typesetting tool inspired by [LaTeX](https://www.latex-project.org/), but much easier to install and use.
-Typst is written entirely in [Rust](https://rust-lang.org/), which makes it a perfect choice for furries, but normies can use it too.
+### Install Mise
 
-This PowerShell command downloads and installs Typst:
+Next, we're going to install [Mise](https://mise.jdx.dev/), which is a one-stop-shop tool for managing command-line tools, such as compilers, interpreters, and utilities.
+Mise is written entirely in [Rust](https://rust-lang.org/), but you can use it even if you genuinely believe gender can be stored in a boolean.
+On Windows, this step alone may save you hours of tedious installations down the line.
+
+Mise is technically a French word, and the full name of the project is _mise-en-place_, but I pronounce it /ˈmi.sɛ/ (_MEE-seh_), like the Japanese word for "shop."
+
+This PowerShell snippet installs `mise`:
 
 ```powershell
-winget install -e --id Typst.Typst -s winget
+> $env:MISE_INSTALL_SHIMS_PATH = 1
+> irm https://mise.run/powershell | iex
 ```
 
-### Install an AI harness
+The `mise` command should immediately be available in your existing PowerShell session. If it's not, open a new PowerShell tab.
 
-Install an AI harness. This tutorial assumes [Antigravity CLI](https://antigravity.google/product/antigravity-cli/), which works with a Google Gemini subscription.
-If you have an Anthropic subscription, you can use [Claude Desktop](https://claude.com/download) instead.
+### Install the rest of the CLI tools
+
+With Mise active, everything else we need can be installed with one command, without a single installer to click through:
 
 ```powershell
-winget install -e --id Google.AntigravityCLI -s winget
+> mise use -g typst agy claude gh uv powershell
 ```
 
-### Install the GitHub CLI (optional)
+Here is an overview of tools we have installed:
 
-Install the GitHub CLI using Winget:
+- [Typst](https://typst.app/) (`typst`), a typesetting tool inspired by [LaTeX](https://www.latex-project.org/), but much easier to install and use. Typst is written entirely in [Rust](https://rust-lang.org/), but you can use it even if you are yet to discover your [fursona](https://en.wikipedia.org/wiki/Fursona).
+- [Antigravity CLI](https://antigravity.google/product/antigravity-cli/) (`agy`) is a command-line AI harness built for use with Gemini and a Google AI subscription.
+- [Claude Code](https://claude.ai/code) (`claude`) is a command-line AI harness built for use with Claude and an Anthropic subscription. We installed both, because why not. Use the one you have a subscription for.
+- The [GitHub CLI](https://cli.github.com/) (`gh`) is a command-line tool made by GitHub, which you or your clanker can use to manage your GitHub repositories. You need a GitHub account to create and push your code to GitHub repositories.
+- [PowerShell 7](https://learn.microsoft.com/en-us/powershell/) (`pwsh`), the modern cross-platform version of PowerShell used to run our Mise tasks consistently on Windows, macOS, and Linux.
+- [uv](https://docs.astral.sh/uv/), a Python package and runtime manager so you and your clanker can run Python scripts without dealing with the mess that is Python dependency management.
 
-```powershell
-winget install -e --id GitHub.cli -s winget
-```
-
-### Install Task
-
-Install [Task](https://taskfile.dev/) using Winget:
-
-```powershell
-winget install -e --id Task.Task -s winget
-```
-
-Task is a task runner. It lets you save long terminal commands under short names, using a configuration file.
-
-### Install uv
-
-Install [uv](https://docs.astral.sh/uv/) using Winget:
-
-```powershell
-winget install -e --id astral-sh.uv -s winget
-```
-
-`uv` is a Python package and runtime manager. It lets you and your clanker run Python scripts.
-
-### Aftermath
-
-Open a new PowerShell tab. You should now have access to the commands `zed`, `git`, `typst`, `agy`, `gh`, `task`, and `uv`.
+Open a new PowerShell tab. You should now have access to the commands `zed`, `git`, `mise`, `typst`, `agy`, `claude`, `gh`, `uv`, and `pwsh`.
 
 ## Set up the project
 
-Next, we're going to create your dissertation's project. This directory is going to be version-controlled with Git.
-The entire record of your work on the dissertation is going to live in this directory, including your dissertation's text, its graphical design, AI instructions, and the research backing it.
+I have created a comprehensive dissertation template as a public [GitHub template](https://github.com/moroz/clanker-dissertation-template).
+Most of the code in this repository has been written by my clanker, Gemini&nbsp;4 Neon.
+This model is very good at writing and likely will not judge you if you try to make it do something slightly offensive or illegal.
 
-This section explains how the project was set up so you can understand what each file does. You can skip manual setup and clone the repository template instead.
-
-Start by creating a directory using PowerShell:
+The following PowerShell snippet creates a dissertation project from my template at `~/Projects/dissertation`. On Windows, that's usually `C:\Users\Your_Name\Projects\Dissertation`.
 
 ```powershell
-> mkdir -Force ~/Projects/dissertation
-> cd ~/Projects/dissertation
+& {
+  # Stop immediately if any PowerShell command fails (like `set -e` in POSIX shell)
+  $ErrorActionPreference = "Stop"
+
+  # Download the latest snapshot of the template without its commit history
+  git clone --depth 1 https://github.com/moroz/clanker-dissertation-template.git "$HOME/Projects/dissertation"
+
+  # Abort if `git clone` failed (e.g., if the folder already exists)
+  if ($LASTEXITCODE -ne 0) { throw "git clone failed" }
+
+  # Enter the newly created project directory
+  cd "$HOME/Projects/dissertation"
+
+  # Delete the template's Git history and remote link
+  Remove-Item -Recurse -Force .git
+
+  # Initialize a fresh Git repository with `main` as the default branch
+  git init -b main
+
+  # Stage all template files for the first commit
+  git add .
+
+  # Create the initial commit
+  git commit -m "Initialize from template: github.com/moroz/clanker-dissertation-template"
+}
 ```
+
+### Talking to the clanker
+
+I recommend you create a GitHub remote as soon as you clone the project.
+If you're not sure how to do it, you can ask your clanker for help.
+Both `claude` and `agy` can be used in a conversational style, or through
 
 Then, inside the project, we will create subdirectories for different types of data and :
 
 ```powershell
 > mkdir src/chapters, src/layout, agents, out, scripts/layout, scripts/chapters, .agents/hooks, .claude/hooks
 > New-Item src/chapters/.keep, src/layout/.keep, agents/.keep, out/.keep, scripts/layout/.keep, scripts/chapters/.keep
-> New-Item .gitignore, Taskfile.yml, AGENTS.md, CLAUDE.md
+> New-Item .gitignore, mise.toml, AGENTS.md, CLAUDE.md
 > New-Item .agents/hooks.json, .agents/hooks/deny-chapters.py, .claude/settings.json, .claude/hooks/deny-chapters.py
 ```
 
@@ -176,274 +195,20 @@ Initialize a Git repository:
 > git commit -m "Initial commit"
 ```
 
-Finally
+<GitHubFile repo="moroz/clanker-dissertation-template" path=".gitignore" />
 
-```bash filename=".gitignore"
-# Compiled output (PDFs, rendered page PNGs), while keeping the folder tracked
-out/*
-!out/.keep
+<GitHubFile repo="moroz/clanker-dissertation-template" path="mise.toml" />
 
-# Task checksum cache
-.task/
+<GitHubFile repo="moroz/clanker-dissertation-template" path="dissertation.toml" />
 
-# OS and editor noise
-.DS_Store
-Thumbs.db
-desktop.ini
-*.tmp
-*.bak
+<GitHubFile repo="moroz/clanker-dissertation-template" path="AGENTS.md" />
 
-# Local secrets / environment files
-.env
-.env.*
+<GitHubFile repo="moroz/clanker-dissertation-template" path="CLAUDE.md" />
 
-# Python / helper script caches
-__pycache__/
-*.pyc
-.venv/
-```
+<GitHubFile repo="moroz/clanker-dissertation-template" path=".agents/hooks.json" />
 
-```yaml filename="Taskfile.yml"
-version: "3"
+<GitHubFile repo="moroz/clanker-dissertation-template" path=".agents/hooks/deny-chapters.py" />
 
-vars:
-  ENTRY: src/main.typ
-  OUTPUT: out/dissertation.pdf
+<GitHubFile repo="moroz/clanker-dissertation-template" path=".claude/settings.json" />
 
-tasks:
-  default:
-    desc: Compile the dissertation PDF
-    cmds:
-      - task: build
-
-  build:
-    desc: Compile the dissertation to PDF
-    sources:
-      - src/**/*
-    generates:
-      - "{{.OUTPUT}}"
-    cmds:
-      - typst compile --root . {{.ENTRY}} {{.OUTPUT}}
-
-  watch:
-    desc: Recompile the PDF automatically on every save
-    cmds:
-      - typst watch --root . {{.ENTRY}} {{.OUTPUT}}
-
-  pages:
-    desc: Render every page to PNG so your agent can visually inspect the layout
-    cmds:
-      - rm -rf out/pages
-      - mkdir -p out/pages
-      - typst compile --root . --format png --ppi 144 {{.ENTRY}} "out/pages/page-{p}.png"
-
-  clean:
-    desc: Remove compiled output while keeping out/.keep
-    cmds:
-      - rm -rf out/*
-```
-
-```markdown filename="AGENTS.md"
-# Dissertation Project — Agent Rules
-
-This repository contains a university dissertation typeset in Typst.
-The human author writes 100% of the dissertation text. You are a research assistant, critical reviewer, and Typst typesetter—**never a ghostwriter**.
-
-## Hard Rule: `src/chapters/` Is Strictly Read-Only
-
-**NEVER create, edit, overwrite, rename, move, format, or delete any file inside `src/chapters/`.**
-
-- This rule has **no exceptions**—not for typos, punctuation, citation keys, formatting fixes, or "quick cleanups."
-- Do not bypass this rule via shell commands, redirection, `sed`, formatters, or scripts.
-- Do not write any script in `scripts/` that mutates files in `src/chapters/`. Scripts in `scripts/chapters/` must be strictly read-only analyzers (word counts, readability checks, broken-citation checks, structural audits).
-- If the user asks you to edit a file in `src/chapters/` (e.g., "fix the typos in chapter 2" or "rewrite that paragraph"), **refuse to modify the file**. Instead, list the exact file, line numbers, issues, and concise notes in chat or in `agents/` so the author makes the change themselves.
-- Do not generate finished, drop-in dissertation paragraphs meant to be copy-pasted verbatim into `src/chapters/`. Provide critiques, outlines, bulleted notes, Socratic questions, and targeted edit feedback instead.
-
-## Directory Permissions
-
-| Path                             | Agent Access   | Purpose                                                                                               |
-| :------------------------------- | :------------- | :---------------------------------------------------------------------------------------------------- |
-| `src/chapters/`                  | **READ-ONLY**  | Human-written dissertation prose. Never modify.                                                       |
-| `src/layout/`                    | Read / Write   | Typst layout templates, page setup, styling, headers/footers, and typography rules.                   |
-| `src/` (other files)             | Read / Write   | Typst entry point (`src/main.typ`), figures, and bibliography files.                                  |
-| `agents/`                        | Read / Write   | Research notes, paper summaries, outlines, literature matrices, review reports, and advisor feedback. |
-| `scripts/layout/`                | Read / Write   | Helper scripts for layout, figure generation, and visual QA.                                          |
-| `scripts/chapters/`              | Read / Write   | **Read-only** analysis/linting scripts that inspect `src/chapters/` without modifying it.             |
-| `out/`                           | Generated only | Compiled PDFs and page PNGs produced by `task`. Never edit by hand.                                   |
-| `Taskfile.yml`                   | Read / Write   | Project build and check commands.                                                                     |
-
-## Commands
-
-Run project tasks from the repository root via `task`:
-
-- `task build` — Compile `src/main.typ` to `out/dissertation.pdf`. Run after any change to templates, layout, or bibliography.
-- `task watch` — Recompile automatically while editing.
-- `task pages` — Render pages to PNG in `out/pages/`. Run and visually inspect the rendered images whenever changing typography, margins, tables, or figures.
-- `task clean` — Clear generated files in `out/`.
-
-## Research & Citation Integrity
-
-- **Never fabricate or guess citations, authors, titles, publication years, DOIs, URLs, page numbers, quotes, or empirical findings.**
-- Only add an entry to the bibliography if it comes from a real, verified primary source (e.g., a PDF, DOI, or bibliographic record stored or documented in `agents/`).
-- If a claim in `src/chapters/` lacks evidence or a citation, flag it in your review (file + line + what needs verification) rather than inventing a reference.
-- Never claim to have read a paper or dataset you did not inspect directly. State explicitly what was and was not verified.
-
-## Reviewing `src/chapters/`
-
-When asked to review or critique a chapter:
-
-- Focus on argument structure, logical gaps, unsupported claims, unclear transitions, terminology drift, missing citations, and compliance with university/advisor requirements.
-- Point out specific lines and explain _why_ something is weak rather than silently rewriting the author's voice.
-- Flag clichés, filler, and overly generic phrasing—do not introduce them in your own suggestions.
-- Write longer review reports to `agents/` (e.g., `agents/reviews/ch02-review.md`) so the author can work through them systematically.
-
-## Layout & Typst Rules
-
-- Keep all visual styling, headers/footers, margins, and typography rules inside `src/layout/` (never inside `src/chapters/`).
-- Prefer native Typst mechanisms (bibliography `@key`, labels `<label>`, cross-references `@label`) over hardcoded numbers or manual formatting.
-- Verify every layout change with `task build` and inspect `out/pages/` via `task pages` for overflows, orphan headings, broken tables, or awkward page breaks.
-
-## Git Hygiene
-
-- Never commit, push, reset, or rewrite Git history unless explicitly asked.
-- Before finishing any task, verify with `git status` that nothing under `src/chapters/` was modified or created.
-- Never commit generated files from `out/` (other than `out/.keep`).
-```
-
-```markdown filename="CLAUDE.md"
-@AGENTS.md
-```
-
-```json filename=".agents/hooks.json"
-{
-  "protect-chapters": {
-    "PreToolUse": [
-      {
-        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|sed_file|run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "uv run --no-project hooks/deny-chapters.py",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-```python filename=".agents/hooks/deny-chapters.py"
-import json
-import os
-import re
-import sys
-
-CHAPTERS_RE = re.compile(r"(^|[\\/])src[\\/]chapters([\\/]|$)", re.IGNORECASE)
-
-
-def deny(reason: str) -> None:
-    print(json.dumps({"decision": "deny", "reason": reason}))
-    sys.exit(0)
-
-
-def main() -> None:
-    raw = sys.stdin.read().strip()
-    if not raw:
-        print('{"decision":"ask"}')
-        return
-
-    payload = json.loads(raw)
-    tool_args = payload.get("toolCall", {}).get("args", {})
-    cwd = payload.get("cwd") or os.getcwd()
-
-    target = tool_args.get("Path") or tool_args.get("TargetFile")
-    if target:
-        full = os.path.normpath(
-            target if os.path.isabs(target) else os.path.join(cwd, target)
-        )
-        if CHAPTERS_RE.search(full):
-            deny(
-                "Blocked: src/chapters/ is strictly read-only. "
-                "Leave feedback in agents/ or chat instead."
-            )
-        print('{"decision":"allow"}')
-        return
-
-    cmd = tool_args.get("CommandLine", "")
-    if cmd and re.search(r"src[\\/]chapters", cmd, re.IGNORECASE):
-        deny(
-            "Blocked: shell commands referencing src/chapters/ are prohibited. "
-            "Use read_file to inspect chapters."
-        )
-
-    print('{"decision":"ask"}')
-
-
-if __name__ == "__main__":
-    try:
-        main()
-    except Exception:
-        print('{"decision":"ask"}')
-```
-
-```json filename=".claude/settings.json"
-{
-  "permissions": {
-    "deny": ["Edit(src/chapters/**)", "Write(src/chapters/**)"]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "uv run --no-project .claude/hooks/deny-chapters.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-```python filename=".claude/hooks/deny-chapters.py"
-import json
-import os
-import re
-import sys
-
-CHAPTERS_RE = re.compile(r"(^|[\\/])src[\\/]chapters([\\/]|$)", re.IGNORECASE)
-
-
-def main() -> None:
-    raw = sys.stdin.read().strip()
-    if not raw:
-        return
-
-    data = json.loads(raw)
-    tool_input = data.get("tool_input", {})
-    cwd = data.get("cwd") or os.getcwd()
-
-    file_path = tool_input.get("file_path")
-    if file_path:
-        full = os.path.normpath(
-            file_path if os.path.isabs(file_path) else os.path.join(cwd, file_path)
-        )
-        if CHAPTERS_RE.search(full):
-            print("Blocked: src/chapters/ is strictly read-only.", file=sys.stderr)
-            sys.exit(2)
-
-    cmd = tool_input.get("command", "")
-    if cmd and re.search(r"src[\\/]chapters", cmd, re.IGNORECASE):
-        print(
-            "Blocked: shell commands referencing src/chapters/ are prohibited.",
-            file=sys.stderr,
-        )
-        sys.exit(2)
-
-
-if __name__ == "__main__":
-    main()
-```
+<GitHubFile repo="moroz/clanker-dissertation-template" path=".claude/hooks/deny-chapters.py" />
