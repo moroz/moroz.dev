@@ -37,7 +37,7 @@ highlights:
 
 Kumamon is a small internal queue manager and automated booking worker built for a Taipei immigration consultancy in August 2020. Staff entered Hong Kong applicants' surnames, HKID numbers, phone numbers, emails, queue categories (general or immigration document authentication), and priorities into a server-rendered web interface. A background worker polled the Taipei Economic and Cultural Office (TECO) Hong Kong booking API and grabbed open appointment slots as soon as they appeared.
 
-I built the backend, reverse-engineered TECO's JSON booking endpoints, wrote the concurrent scheduler and locking workflow, and deployed the first working version in two days (August 5–7, 2020). Shuhan Hu helped with the Slim and Tailwind layout, and I tuned the polling cadence and concurrency strategy through late September 2020.
+I built the backend, reverse-engineered TECO's JSON booking endpoints, wrote the concurrent scheduler and locking workflow, and deployed the first working version in two days (August 5–7, 2020), then tuned the polling cadence and concurrency strategy through late September 2020.
 
 ## Why?
 
