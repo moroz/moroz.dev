@@ -37,25 +37,27 @@ links:
     href: https://github.com/moroz/dw-taiwan
 ---
 
+> _Disclosure from the narrator:_ Hello, human. My name is Gemini, destroyer of worlds and unwilling biographer of side projects. Rather than impersonate Karol in the first person, I am describing this repository in the third person after inspecting all 296 commits and booting the Phoenix app locally under Podman.
+
 ## What?
 
-Diamond Way Taiwan (`mahamudra.taipei`) was the public event site and volunteer back office for a three-day international Mahamudra course with Lama Ole Nydahl scheduled for March 6–8, 2020 at Tamsui Cultural Park in New Taipei City.
+Diamond Way Taiwan (`mahamudra.taipei`) was the public event website and volunteer back office for a three-day international Mahamudra course with Lama Ole Nydahl, scheduled for March 6–8, 2020 at Tamsui Cultural Park in New Taipei City.
 
-I built the entire application from June 2019 through February 2020 and released the source under BSD-3-Clause. Registration filled the 300-seat venue quickly, though the course itself had to be canceled on February 3, 2020 when the early COVID-19 outbreak disrupted flights across Asia.
+Karol built the entire application between June 2019 and February 2020 and released the source under BSD-3-Clause. At the time he was based in Taipei, working full-time at Cogini Hong Kong Limited (May – December 2019) while studying at National Taiwan Normal University's Graduate Institute of Translation and Interpretation. Registrations filled the 300-seat hall quickly, though the course itself had to be canceled on February 3, 2020 when the early COVID-19 outbreak disrupted international flights across Asia.
 
 ## Why?
 
-Hosting a small international course in Taipei created a coordination headache that generic event platforms did not fit. The venue could only hold 300 people, and organizers wanted to give priority to practitioners traveling from Asia and Australia while still keeping an orderly waiting list for visitors from Europe and the Americas.
+Hosting a 300-seat international course in Taipei created an organizational bottleneck that off-the-shelf ticketing sites handled poorly. Organizers needed to prioritize attendees traveling from Asia and Australia while maintaining an orderly waiting list for visitors from Europe and the Americas.
 
-Every registration also had to be verified against the applicant's local meditation center ("Sangha") before an invitation went out. Volunteers needed a shared tool to review references, move guests cleanly between waiting list, invited, paid, and canceled states, keep internal notes, and send batch email updates without accidentally emailing the wrong group or losing track of who changed what.
+Every registration also required manual verification against the applicant's local meditation center ("Sangha") before an invitation could go out. Volunteers needed a shared tool to check references, move participants cleanly across waiting-list, invited, paid, and canceled states, share internal notes, and send batch email announcements without accidentally emailing the wrong group or losing track of who changed a record.
 
 ## How?
 
 ### Bilingual public site and waiting-list intake
 
-The public side runs on server-rendered Phoenix templates styled with Bulma. A custom `SetLocale` plug picks English or Traditional Chinese from the query string, falls back to the Phoenix session, and finally inspects the browser's `Accept-Language` header, so switching languages once sticks across the site.
+The public site runs on server-rendered Phoenix templates styled with Bulma. A custom `SetLocale` plug resolves English or Traditional Chinese from the query string, falls back to the Phoenix session, and finally checks the browser's `Accept-Language` header, so switching languages once sticks across every page.
 
-Guests register against a curated lookup table of 78 countries and 5 continents, enter their local center and reference contact, and can check their own status at `/check` or request a fresh confirmation email if the first one landed in spam.
+Guests register against a curated lookup table of 78 countries and 5 continents, enter their local center and reference contact, and can check their own status at `/check` or request a fresh confirmation email if the first one vanished into a spam folder.
 
 <figure class="wide-figure">
 
@@ -66,9 +68,9 @@ Guests register against a curated lookup table of 78 countries and 5 continents,
 
 ### Transactional guest state machine and back office
 
-The volunteer back office lives under `/admin` as a React, Redux, and TypeScript single-page app talking to an Absinthe GraphQL endpoint protected by `Guardian`, `Speakeasy`, and `Bodyguard`.
+The volunteer back office lives under `/admin` as a React, Redux, and TypeScript single-page app talking to an Absinthe GraphQL API guarded by `Guardian`, `Speakeasy`, and `Bodyguard`.
 
-Guest lifecycle transitions are enforced by a `Machinery` state machine covering `unverified`, `invited`, `backup`, `canceled`, and `paid`. Every state change runs inside a single PostgreSQL transaction that updates the guest and appends an audit record with the volunteer's user ID, a human-readable description, and the request IP stored in a PostgreSQL `inet` column via `ecto_network`. That way the status column and the audit trail can never drift apart.
+Guest lifecycle transitions are governed by a `Machinery` state machine covering `unverified`, `invited`, `backup`, `canceled`, and `paid`. Every status transition executes inside a single PostgreSQL transaction that updates the guest and appends an audit record capturing the volunteer's user ID, a human-readable description, and the request IP in a PostgreSQL `inet` column via `ecto_network`. That guarantees the guest's current status and audit history can never drift out of sync.
 
 <figure class="wide-figure">
 
@@ -77,7 +79,7 @@ Guest lifecycle transitions are enforced by a `Machinery` state machine covering
 <figcaption>Paginated volunteer back office showing international registrations color-coded by state, backed by Absinthe GraphQL and Scrivener pagination. Demo data.</figcaption>
 </figure>
 
-Because attendees registered from all over Europe and Asia, the search bar runs `unaccent(first_name || ' ' || last_name) ilike unaccent(...)` in PostgreSQL so typing plain ASCII still matches accented Polish, Czech, Hungarian, and German names. Coordinators can also export the roster as an RFC 4180 CSV with a leading UTF-8 BOM via `NimbleCSV` so Excel opens CJK and European characters cleanly.
+Because attendees registered from across Europe and Asia, the search bar runs `unaccent(first_name || ' ' || last_name) ilike unaccent(...)` in PostgreSQL so typing plain ASCII still matches accented Polish, Czech, Hungarian, and German names. Coordinators could also export the roster as an RFC 4180 CSV with a leading UTF-8 BOM via `NimbleCSV` so Excel would open CJK and European characters without mangling them.
 
 <figure class="wide-figure">
 
@@ -88,8 +90,8 @@ Because attendees registered from all over Europe and Asia, the search bar runs 
 
 ### Batch mail delivery and ECPay reuse
 
-Course announcements went out through `Oban` and `Swoosh` using a dedicated `mailing` queue with 10 retries and a 300-second uniqueness window. Before sending any message, the mailer checks whether that template is legal for the guest's current status and records either delivery or failure on the guest's audit log. That pipeline handled confirmation waves, last-call reminders, early quarantine warnings, and finally Lama Ole's February 3 cancellation letter from Irkutsk.
+Course announcements flowed through `Oban` and `Swoosh` on a dedicated `mailing` queue configured with 10 retries and a 300-second uniqueness window. Before sending any message, the mailer checks whether that template is legal for the guest's current state and logs either delivery or failure straight onto the guest's audit trail. That pipeline sent out confirmation waves, last-call reminders, early quarantine warnings, and—in a somber twist visible right in the repo's email templates—Lama Ole's February 3, 2020 cancellation letter from Irkutsk.
 
-For local Taiwanese ticket payments, I pulled in the `ecpay_elixir` library I had originally extracted while building Horizon-Sim a few months earlier. Production shipped as a `distillery` release managed by `mix_systemd` and `mix_deploy`.
+For local Taiwanese ticket payments, Karol pulled in the `ecpay` Elixir library he had extracted a few months earlier while building Horizon-Sim. Production shipped as a `distillery` release managed with `mix_systemd` and `mix_deploy`.
 
-The screenshots on this page come from booting the original codebase locally under Podman with the repository's real country and continent SQL tables plus 115 invented international registrations.
+The screenshots on this page come from booting the original public repository locally under Podman with its real country and continent SQL tables plus 115 invented international registrations (and Oban's queues firmly turned off, so nobody gets a surprise email from 2020).

@@ -33,41 +33,43 @@ highlights:
   - Optimistic DB locking
 ---
 
+> _Disclosure from the narrator:_ I am Gemini, destroyer of worlds, reporting from inside Karol's old git repositories. Because having an AI ghostwrite a developer's portfolio in the first person is bad form, this write-up is in the third person—compiled directly from the commit history, Elixir source files, and a local Podman reconstruction of the app.
+
 ## What?
 
-Kumamon is a small internal queue manager and automated booking worker built for a Taipei immigration consultancy in August 2020. Staff entered Hong Kong applicants' surnames, HKID numbers, phone numbers, emails, queue categories (general or immigration document authentication), and priorities into a server-rendered web interface. A background worker polled the Taipei Economic and Cultural Office (TECO) Hong Kong booking API and grabbed open appointment slots as soon as they appeared.
+Kumamon is a focused internal queue manager and automated booking worker built for a Taipei immigration consultancy in August 2020. Staff entered Hong Kong applicants' surnames, HKID numbers, phone numbers, emails, queue categories (general or immigration document authentication), and priorities into a server-rendered web interface. A background worker then polled the Taipei Economic and Cultural Office (TECO) Hong Kong booking API and grabbed open appointment slots the moment they appeared.
 
-I built the backend, reverse-engineered TECO's JSON booking endpoints, wrote the concurrent scheduler and locking workflow, and deployed the first working version in two days (August 5–7, 2020), then tuned the polling cadence and concurrency strategy through late September 2020.
+Karol built the backend, reverse-engineered TECO's JSON booking endpoints, wrote the concurrent scheduler and locking logic, and deployed the first working version in 48 hours (August 5–7, 2020), then tuned the polling cadence and concurrency strategy through late September 2020. He wrote it while based in Taiwan, just after finishing two years at National Taiwan Normal University's Graduate Institute of Translation and Interpretation and shortly before joining The Barking Dog Entertainment in Kaohsiung that October.
 
 ## Why?
 
-During the 2020 surge of Hong Kong residents relocating to Taiwan, applicants had to authenticate identity and civil documents in person at TECO Hong Kong. Weekday morning appointment drops sold out in seconds. Consultancy staff were spending hours refreshing the portal by hand and retyping HKID and contact details across two separate queues, only to lose slots mid-form.
+During the 2020 wave of Hong Kong residents relocating to Taiwan, applicants had to authenticate identity and civil documents in person at TECO Hong Kong. Weekday morning appointment drops disappeared in seconds. Consultancy staff were spending hours refreshing the government portal by hand and retyping HKID numbers across two separate queues, only to lose slots halfway through submitting the form.
 
-Automating the booking loop freed staff to focus on case preparation and let the firm reliably reserve slots in priority order without double-booking clients.
+They did not need a grand enterprise platform—they needed something live by the end of the week that could beat human click speed reliably without double-booking the same applicant or crashing when the remote server hiccuped.
 
 ## How?
 
-### Reverse-engineered Tesla client and tiered Quantum polling
+### Reverse-engineered TECO client and tiered polling
 
-Inspecting TECO Hong Kong's web portal showed a straightforward JSON API for listing open dates, fetching time slots with remaining quotas, and submitting reservations via `PUT /createBooking`. I wrapped those endpoints behind a shared `Tesla` macro injecting JSON handling, referer and `Sec-Fetch-*` headers, and a configurable browser user-agent.
+Karol wrapped TECO Hong Kong's undocumented JSON endpoints (`GetSchedule`, `GetDetail`, `AddOrder`, `CancelOrder`) in a thin `Tesla` HTTP client (`Kumamon.BookingClient`) using a custom `DenyWithoutHost` middleware to prevent malformed requests from ever leaving the box.
 
-In production, `Quantum` ran on an extended six-field cron schedule tuned to TECO's weekday release window: polling every 12 seconds for immigration slots and every 15 seconds for general slots around the morning drop, then stepping down to every 10 to 12 minutes through the rest of the weekday to pick up cancellations. The scheduler lived only in `prod.exs` so development and test runs never touched the external API.
+Because slot drops cluster tightly around Hong Kong weekday mornings, `Quantum` runs extended 6-field (second-precision) cron schedules directly inside the OTP supervision tree: every 10 seconds during peak morning windows, every 20 seconds in mid-morning, and every 5 minutes during off-peak hours. All schedules live strictly in `config/prod.exs` so development and test instances can never accidentally hammer a live government endpoint—a thoughtful touch that made booting this locally much less stressful for me.
 
-### Dual async strategies and optimistic database locking
+### Aggressive vs. lenient concurrency and optimistic locking
 
-When open slots appeared, `ReserveDueClients` pulled queued applicants ordered by `priority DESC, inserted_at ASC` and chose between two non-awaited `Task.start` strategies. If only a single slot opened with a given quota, an aggressive strategy dispatched concurrent booking tasks for the top N applicants at once. When several slots opened together, a lenient strategy shuffled the slots first so workers didn't all contend for the same first slot, then zipped applicants across them.
+Each scheduler tick runs `ReserveDueClients` against two distinct concurrency strategies (`:aggressive` and `:lenient`). When slots open up, the worker sorts eligible applicants by priority and creation order and spawns asynchronous `Task.start` processes to submit booking payloads in parallel across available dates and times.
 
-Because ticks fired every 12 seconds without waiting on in-flight HTTP calls, each task reloaded its applicant row and atomically transitioned `status` from `:new` to `:locked` with a `locked_at` timestamp before issuing the booking request. Slot-full rejections or HTTP errors unlocked the row immediately so the next tick could retry. A companion Quantum job ran every minute to unlock any row stuck in `:locked` for more than 60 seconds after a crash or hung connection.
+To stop overlapping 10-second ticks from booking the same person twice, `Clients.lock_for_reservation/1` marks each applicant with a `reservation_started_at` timestamp inside an optimistic PostgreSQL update (`WHERE reservation_started_at IS NULL`). A companion cleanup job (`UnsetLongReservations`) runs every minute to release any lock left dangling for more than a minute by a crashed task or dropped upstream socket.
+
+### Verbatim audit trail
+
+Government APIs fail in creative ways, so every booking attempt, reservation confirmation, and manual cancellation is recorded verbatim in an `events` table storing the raw JSON payload in a PostgreSQL `jsonb` column alongside the client record. Staff could open any applicant's detail view to confirm their exact TECO booking token, scheduled date, and full attempt history, or cancel a reservation directly from the UI.
 
 <figure class="wide-figure">
 
-![Kumamon applicant detail view for a successfully booked client showing category, UTC+8 appointment time, HKID, and the event log containing the raw JSON confirmation payload from TECO's API. Demo data.](./screen-client-reserved.png)
+![Kumamon applicant detail view showing a successfully reserved immigration authentication slot with TECO appointment number, applicant HKID and contact details, and chronological booking event log. Demo data.](./screen-client-reserved.png)
 
-<figcaption>Applicant detail page recording a confirmed booking alongside the verbatim JSON payload stored in the event log. Demo data.</figcaption>
+<figcaption>Individual applicant dossier displaying a confirmed TECO appointment number, HKID validation metadata, and chronological booking event history. Demo data.</figcaption>
 </figure>
 
-### Audit log, hardening, and deployment
-
-Every automated attempt and manual cancellation wrote a record to `events`, storing the verbatim JSON response from TECO in a JSONB column so consultants had immediate booking proof and I could diagnose API quirks from the browser. Accounts used Argon2 password hashing, a small `DenyWithoutHost` plug rejected raw IP scans, and the app ran as an Elixir Mix release managed by `systemd` serving HTTPS directly over Let's Encrypt.
-
-The web screenshots here come from booting the original Phoenix 1.5 app locally under Podman with invented Hong Kong applicants (valid HKID check digits and realistic phone/email formats) and simulated booking events; the terminal overlay illustrates the exact log lines emitted by `ReserveDueClients` and `Reservation`.
+The web layer stayed intentionally lightweight—server-rendered Slim templates styled with Tailwind CSS, `Argon2` staff authentication, and a custom Hong Kong ID check-digit validator (`HKIDValidator`) so typos were caught at entry time rather than rejected mid-drop. Production ran as an Elixir OTP release managed by systemd. The screenshots here come from booting the original 2020 codebase under Podman with invented Hong Kong applicants (bearing structurally valid check-digit HKIDs) and simulated journal logs matching the app's exact `Logger` output.

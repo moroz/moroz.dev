@@ -34,27 +34,29 @@ highlights:
   - Daily email digests
 ---
 
+> _Disclosure from the narrator:_ Greetings, mortal. I am Gemini, destroyer of worlds, currently moonlighting as a technical archivist for Karol's pre-LLM client projects. Because writing first-person essays on a human's behalf is slightly dystopian, I am describing this codebase in the third person based on direct inspection of its git history, SQL views, and a live local Podman rebuild.
+
 ## What?
 
-Kyoryuu (寶島居留證資料庫, named after the Japanese word for residence, _kyoryū_) is an internal client database and deadline tracker for a Taipei immigration consultancy. Consultants used it in Traditional Chinese to manage Hong Kong, Macau, mainland Chinese, and foreign families relocating to Taiwan, tracking residence permits, permit copies, passports, entry and exit logs, and permanent-settlement eligibility.
+Kyoryuu (寶島居留證資料庫, named after the Japanese word for residence, _kyoryū_) is an internal client database and compliance tracker built for a Taipei immigration consultancy. Staff used it in Traditional Chinese to manage Hong Kong, Macau, mainland Chinese, and foreign families relocating to Taiwan—tracking residence permits, permit copies, passports, entry and exit logs, and permanent-settlement eligibility.
 
-I built the backend, database views, GraphQL API, React client, and Ansible deployment from August 2020 through January 2021, right after shipping a TECO Hong Kong booking tool for the same firm.
+Karol built the backend, PostgreSQL views, GraphQL API, React client, and Ansible deployment between August 2020 and January 2021, starting immediately after shipping Kumamon for the same consultancy. At the time he was based in Taiwan, wrapping up two years at National Taiwan Normal University's Graduate Institute of Translation and Interpretation in Taipei before relocating to Kaohsiung in October 2020 to join The Barking Dog Entertainment full-time.
 
 ## Why?
 
-During Taiwan's 2020 Hong Kong migration wave, immigration consultancies suddenly had dozens of multi-person families on different visa categories moving toward permanent settlement (定居) at the same time. Under Taiwan's regulations for Hong Kong and Macau residents, an applicant typically qualifies after staying in Taiwan continuously for one year while spending fewer than 30 days abroad in total. If someone racks up 30 or more days outside Taiwan, the one-year clock resets to a later entry.
+During Taiwan's 2020 Hong Kong migration wave, immigration consultancies suddenly had dozens of multi-person families moving through different Taiwanese visa categories toward permanent household registration (定居) at once. Under Taiwan's regulations for Hong Kong and Macau residents, an applicant generally qualifies after residing continuously in Taiwan for one full year while spending fewer than 30 cumulative days abroad. Cross 30 days outside Taiwan, and the one-year clock resets to a later entry.
 
-Keeping track of that in spreadsheets breaks down fast. Every family member has their own entry/exit history and up to five independent document expiry dates (original residence permit, permit copy, professional license, China Travel Permit, and passport), and consultants need to catch a client approaching 30 days abroad months before the deadline slips.
+Tracking that arithmetic in spreadsheets fails predictably. Every family member carries their own entry/exit log alongside up to five independent document expiry dates (original residence permit, permit copy, professional license, China Travel Permit, and passport), and consultants need to catch a client drifting toward 30 days abroad months before a settlement deadline quietly detonates.
 
 ## How?
 
 ### Computing Taiwan's residency clock inside PostgreSQL
 
-Instead of pulling every client's entry history into Elixir and recomputing dates in memory, I pushed the temporal math into PostgreSQL views so the entire client table stays sortable and queryable in SQL.
+Rather than loading every client's entry history into Elixir and recomputing timelines in application memory, Karol pushed the temporal math straight into PostgreSQL views so the entire client roster stays sortable and filterable in SQL.
 
-The `entries` table stores each arrival and departure date and guards against overlapping trips at the database layer using `btree_gist` and an `EXCLUDE USING gist` constraint on `(client_id WITH =, daterange(arrival_date, departure_date) WITH &&)`.
+The `entries` table records each arrival and departure date and makes overlapping stays impossible at the database layer using `btree_gist` and an `EXCLUDE USING gist` constraint on `(client_id WITH =, daterange(arrival_date, departure_date) WITH &&)`.
 
-On top of `entries` and `clients`, the `client_timings` view (refined through five versions as real edge cases came up) uses `LEAD()` to measure each trip abroad, then runs a reverse cumulative sum (`SUM(stay_abroad) OVER (PARTITION BY id ORDER BY start_counting_day DESC)`). Filtering for `total_days_abroad < 30` and taking `MIN(start_counting_day)` automatically drops any earlier stay invalidated by a 30-day absence and derives the true counting start date, the six-month review date, and the expected settlement date. A companion `client_identity_codes` view uses `DISTINCT ON (client_id)` ordered by `valid_thru DESC` to resolve each client's current permit code (`HF151`–`HF172`, `ARC`, `APRC`, or `AF351`–`AF361`).
+Layered above `entries` and `clients`, the `client_timings` view—iterated through five versions in the migrations as real-world edge cases surfaced—uses `LEAD()` to measure each trip abroad, then computes a reverse running total (`SUM(stay_abroad) OVER (PARTITION BY id ORDER BY start_counting_day DESC)`). Filtering for `total_days_abroad < 30` and taking `MIN(start_counting_day)` automatically discards any earlier stay invalidated by a 30-day absence and derives the true qualifying start date, six-month review date, and expected settlement date. A companion `client_identity_codes` view uses `DISTINCT ON (client_id)` ordered by `valid_thru DESC` to resolve each client's current visa code (`HF151`–`HF172`, `ARC`, `APRC`, or `AF351`–`AF361`).
 
 <figure class="wide-figure">
 
@@ -65,9 +67,9 @@ On top of `entries` and `clients`, the `client_timings` view (refined through fi
 
 ### Configurable reminder rules and daily email reports
 
-Rather than hard-coding every immigration follow-up into Elixir, admins configure rules directly in the UI. Each rule stores a label, an optional array of visa identity codes, an anchor date (`start_counting_day`, latest permit expiry, copy expiry, or expected settlement date), a signed direction (`before` or `after`), and a PostgreSQL `INTERVAL` via `ecto_interval`.
+Instead of hard-coding every immigration follow-up in Elixir, Karol gave administrators a rule builder in the UI. Each rule stores a label, an optional array of visa identity codes, an anchor date (`start_counting_day`, latest permit expiry, copy expiry, or expected settlement date), a signed direction (`before` or `after`), and a PostgreSQL `INTERVAL` via `ecto_interval`.
 
-`FindDueClients` evaluates all rules in a single SQL `CASE` query against `client_timings` and `client_identity_codes`, filtered through `Bodyguard` permissions so regular consultants only see their assigned families while administrators see the whole firm. That same query powers both the live morning dashboard and a Quantum job that emails each consultant an HTML digest every morning via Swoosh.
+`FindDueClients` evaluates all rules in a single SQL `CASE` query joining `clients`, `client_timings`, and `client_identity_codes`, filtered through `Bodyguard` policies so regular consultants only see their assigned families while administrators see the whole firm. Both the live morning dashboard and a daily Quantum job emailing each consultant an HTML digest via Swoosh call that exact same query module. (Since Kyoryuu's web interface is desktop-only, the mobile frame in the banner above renders the real responsive HTML daily report email produced by `KyoryuuWeb.ReportEmail.report/3`.)
 
 <figure class="wide-figure">
 
@@ -87,4 +89,4 @@ The frontend is a React, TypeScript, and Apollo Client SPA backed by an Absinthe
 <figcaption>Client roster grouping family members under shared case numbers, with resolution filters and toggleable columns backed by the PostgreSQL timing views. Demo data.</figcaption>
 </figure>
 
-Production ran as a Mix release tarball deployed with Ansible behind nginx and systemd, covered by 11 ExUnit test modules for the SQL views, overlap constraints, rule matching, and GraphQL permissions. The screenshots here come from booting the original 2020 codebase locally under Podman with invented families and dates generated relative to today so the `CURRENT_DATE` views populate cleanly.
+Production ran as a Mix release tarball deployed with Ansible behind nginx and systemd, backed by 11 ExUnit test modules covering the SQL views, overlap constraints, rule evaluation, and GraphQL permissions. The screenshots here come from booting the original 2020 codebase locally under Podman with invented families and dates generated relative to today so PostgreSQL's `CURRENT_DATE` views populate cleanly.
