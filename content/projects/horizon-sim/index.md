@@ -3,7 +3,6 @@ title: Horizon-Sim
 slug: horizon-sim
 tagline: An online travel SIM card store for Horizon WiFi Taiwan, shipped in two weeks ahead of Chinese New Year 2019 alongside my open-source Elixir ECPay payment library.
 started: "2019-01"
-role: Sole full-stack developer, payments library, deployment
 status: Production e-commerce store (2019–2020 client project)
 icon: ./icon.png
 banner:
@@ -62,6 +61,20 @@ In February 2019, I built the internal admin dashboard in React, Redux, and Type
 
 As the client expanded beyond SIM cards into Suica transit cards, airport transfers, and cosmetics, I avoided hard-coding product fields. Products store type-specific attributes in JSONB keyed by `ProductType`, dispatch to per-type storefront template fragments, and render descriptions through Liquid and Markdown. In May 2019, I added an Absinthe GraphQL endpoint for the admin catalog, multipart S3 image uploads, drag-and-drop category sorting, and product statistics.
 
+<figure class="wide-figure">
+
+![Horizon-Sim Japan and Korea category grid displaying 3-day, 5-day, and 8-day unlimited SIM cards alongside ¥500 and ¥1500 Japanese Suica IC transit cards. Reconstructed product photography.](./screen-japan-korea.png)
+
+<figcaption>The Japan and Korea category view mixing travel SIM cards with Suica IC transit cards. Reconstructed product thumbnails.</figcaption>
+</figure>
+
+<figure class="wide-figure">
+
+![Horizon-Sim React shopping cart showing the Japan 8-day SIM card with quantity controls, NT$35 postal delivery option, discount code field, and live NT$734 checkout total.](./screen-cart.png)
+
+<figcaption>The multi-item React shopping cart backed by sessionStorage, live delivery-fee calculation, and bank or campaign promo codes.</figcaption>
+</figure>
+
 ### ECPay checkout and the `ecpay` Hex package
 
 Two weeks after launch, I replaced manual payment links with direct ECPay All-In-One (AIO) checkout by extracting and publishing [`ecpay`](https://hex.pm/packages/ecpay) on Hex under a BSD-3 license.
@@ -82,6 +95,13 @@ On the Horizon-Sim side, order totals are never trusted from the browser. `Price
 Staff used the React admin SPA to search orders by date, departure date, phone, or payment status, toggle payment flags with a full audit trail, and export CSVs with `NimbleCSV` for fulfillment and accounting.
 
 Rather than relying purely on third-party analytics, two small plugs filter out bots, deduplicate UTM landing visits in the session, and record visit and conversion counts straight into PostgreSQL alongside daily product view counts. That fed the campaign attribution and product performance tables directly inside `/admin`.
+
+<figure class="wide-figure">
+
+![Horizon-Sim admin campaign statistics page breaking down visits, converted orders, and conversion rates by UTM campaign, medium, and source across Google, Facebook, LINE, Instagram, and partner channels. Demo data.](./screen-stats.png)
+
+<figcaption>First-party UTM campaign attribution built directly into the admin dashboard from session-deduplicated PostgreSQL counters. Demo data.</figcaption>
+</figure>
 
 <figure class="wide-figure">
 

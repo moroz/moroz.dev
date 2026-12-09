@@ -3,7 +3,6 @@ title: InJobs.pl
 slug: injobs
 tagline: A bilingual Polish and European job board built with Ruby on Rails, featuring PostgreSQL salary-range search, EU cross-border VAT checkout via Dotpay, and XML syndication to Jooble and Trovit.
 started: "2017-04"
-role: Lead full-stack developer
 status: Production job board (2017–2018 client project)
 banner:
   kind: web-responsive
@@ -38,7 +37,7 @@ highlights:
 
 InJobs.pl (internally `hatarake`) was a bilingual Polish and English recruitment marketplace connecting Polish candidates with employers inside Poland and across Western and Northern Europe. Candidates could browse offers without signing up, maintain a structured online CV with work history, education, skills, and uploaded resumes, and apply in one click. Employers published free listings and paid for optional 30-day promotions.
 
-I built the application from April 2017 through April 2018 as the lead developer, writing 1,074 of the repository's 1,086 commits before handing it off.
+I built the application from April 2017 through April 2018, writing 1,074 of the repository's 1,086 commits before handing it off.
 
 ## Why?
 

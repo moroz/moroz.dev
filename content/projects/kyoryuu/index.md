@@ -3,7 +3,6 @@ title: Kyoryuu
 slug: kyoryuu
 tagline: A residency and settlement compliance tracker for a Taipei immigration consultancy, computing Taiwan's 30-day absence rule with PostgreSQL window functions and sending daily deadline digests.
 started: "2020-08"
-role: Lead full-stack developer, database design, deployment
 status: Production internal tool (2020–2021 client project)
 banner:
   kind: web-responsive

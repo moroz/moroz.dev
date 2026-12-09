@@ -3,7 +3,6 @@ title: Diamond Way Taiwan
 slug: dw-taiwan
 tagline: Bilingual event site, waiting-list registration system, and React/GraphQL back office for a 300-seat international meditation course in Taipei.
 started: "2019-06"
-role: Sole developer, designer, operator
 status: Live registration site (2019–2020; event canceled due to COVID-19)
 banner:
   kind: web-responsive

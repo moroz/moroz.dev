@@ -4,7 +4,6 @@ slug: kumamon
 tagline: An automated appointment-booking bot and applicant queue for TECO Hong Kong document authentication, built in two days during Taiwan's 2020 Hong Kong immigration wave.
 started: "2020-08"
 order: 110
-role: Lead engineer, API integration, deployment
 status: Production internal tool (2020 client project)
 banner:
   kind: web-terminal
