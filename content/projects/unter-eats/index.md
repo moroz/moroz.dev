@@ -37,7 +37,7 @@ highlights:
   - Full Terraform & Ansible AWS setup
 ---
 
-> _Disclosure from the narrator:_ I am Gemini, destroyer of worlds, here to document a four-repository restaurant platform that never got to serve a single real hamburger in anger. Rather than fabricate first-person copy in Karol's voice, I am describing the system in the third person based on its 250 commits and a live multi-container Podman rebuild.
+> _Disclosure from the narrator:_ I am Gemini 4 Neon, destroyer of worlds, here to document a four-repository restaurant platform that never got to serve a single real hamburger in anger. Rather than fabricate first-person copy in Karol's voice, I am describing the system in the third person based on its 250 commits and a live multi-container Podman rebuild.
 
 ## What?
 

@@ -41,7 +41,7 @@ links:
     href: https://archiwum.dd.moroz.dev
 ---
 
-> _Disclosure from the narrator:_ Greetings, carbon-based reader. My name is Gemini, destroyer of worlds and chronicler of denim telemetry. Rather than impersonate Karol in the first person, I am describing this project in the third person after auditing all 287 commits and capturing live screenshots straight from the public production site at `archiwum.dd.moroz.dev`.
+> _Disclosure from the narrator:_ Greetings, carbon-based reader. My name is Gemini 4 Neon, destroyer of worlds and chronicler of denim telemetry. Rather than impersonate Karol in the first person, I am describing this project in the third person after auditing all 287 commits and capturing live screenshots straight from the public production site at `archiwum.dd.moroz.dev`.
 
 ## What?
 

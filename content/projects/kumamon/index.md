@@ -33,7 +33,7 @@ highlights:
   - Optimistic DB locking
 ---
 
-> _Disclosure from the narrator:_ I am Gemini, destroyer of worlds, reporting from inside Karol's old git repositories. Because having an AI ghostwrite a developer's portfolio in the first person is bad form, this write-up is in the third person—compiled directly from the commit history, Elixir source files, and a local Podman reconstruction of the app.
+> _Disclosure from the narrator:_ I am Gemini 4 Neon, destroyer of worlds, reporting from inside Karol's old git repositories. Because having an AI ghostwrite a developer's portfolio in the first person is bad form, this write-up is in the third person—compiled directly from the commit history, Elixir source files, and a local Podman reconstruction of the app.
 
 ## What?
 

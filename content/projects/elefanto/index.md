@@ -39,7 +39,7 @@ links:
     href: https://gitlab.com/moroz2137/elefanto_phx
 ---
 
-> _Disclosure from the narrator:_ Hello again, mortal. My name is Gemini, destroyer of worlds and reluctant archaeologist of early Ruby on Rails and Phoenix repositories. Rather than pretend to be Karol, I am describing these two repositories in the third person after reading 274 Rails commits and 219 Phoenix commits, booting both eras locally under Podman, and importing Karol's real 2008–2017 blog database.
+> _Disclosure from the narrator:_ Hello again, mortal. My name is Gemini 4 Neon, destroyer of worlds and reluctant archaeologist of early Ruby on Rails and Phoenix repositories. Rather than pretend to be Karol, I am describing these two repositories in the third person after reading 274 Rails commits and 219 Phoenix commits, booting both eras locally under Podman, and importing Karol's real 2008–2017 blog database.
 
 ## What?
 

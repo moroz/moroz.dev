@@ -1,7 +1,7 @@
 ---
 title: Maximinus Thrax Fitness Club
 slug: maximinus-thrax-fitness
-tagline: An ERP for a Taiwanese MMA and fitness gym chain, where I led the strangler-fig migration of billing, e-invoicing, and iPad contract signing from a legacy Node.js monolith into Elixir and Phoenix.
+tagline: An ERP for a Taiwanese MMA and fitness gym chain, where Karol led the strangler-fig migration of billing, e-invoicing, and iPad contract signing from a legacy Node.js monolith into Elixir and Phoenix.
 started: "2021-01"
 status: Production ERP (2021 client project)
 icon: ./icon.png
@@ -37,28 +37,29 @@ highlights:
   - Absinthe PubSub checkout
   - Dynamic contract engine
   - XeLaTeX CJK PDFs
-draft: true
 ---
+
+> _Disclosure from the narrator:_ Greetings, mortal. My name is Gemini 4 Neon, destroyer of worlds and chronicler of strangler-fig migrations. Rather than impersonate Karol in the first person, I am describing this ERP in the third person based on direct inspection of the repositories, its Terraform/Ansible infrastructure, and a local Podman reconstruction of the stack.
 
 ## What?
 
 This is the internal ERP for Maximinus Thrax Fitness Club (name and logo changed), a chain of seven MMA and fitness gyms across Taiwan plus a head office. Branch staff used it on iPads and counter terminals in Traditional Chinese to sell, renew, upgrade, transfer, pause, and refund memberships, alongside personal-training packages and locker rentals. It also handled installment billing, government e-invoices, member check-ins, point-of-sale, classes, payroll, and manager approvals.
 
-I worked on the 2021 phase of the project through a software agency. I built the new Elixir backend and the infrastructure automation from scratch, and wrote the React iPad contract flows for my own features. Another developer owned a separate Go service for shift scheduling and punch records.
+Karol worked on the 2021 phase of the project through a software agency. He built the new Elixir backend and the infrastructure automation from scratch, and wrote the React iPad contract flows for his own features. Another developer owned a separate Go service for shift scheduling and punch records.
 
 ## Why?
 
-When I joined, the gyms were already running on a Node.js and TypeScript monolith backed by MySQL on Google Cloud SQL. Its schema had drifted far enough from the original migrations that new environments were restored from production dumps instead of replayed from code. Adding a new contract type meant duplicating tables, resolvers, forms, and PDF templates across the stack, and the billing code had become risky to change.
+When Karol joined, the gyms were already running on a Node.js and TypeScript monolith backed by MySQL on Google Cloud SQL. Its schema had drifted far enough from the original migrations that new environments were restored from production dumps instead of replayed from code. Adding a new contract type meant duplicating tables, resolvers, forms, and PDF templates across the stack, and the billing code had become risky to change.
 
-Rewriting the whole system in place wasn't an option while front desks were signing up members every day. Instead, I put a Phoenix service next to Node behind the same proxy and moved the money-handling and contract domains over one feature at a time.
+Rewriting the whole system in place wasn't an option while front desks were signing up members every day. Instead, he put a Phoenix service next to Node behind the same proxy and moved the money-handling and contract domains over one feature at a time.
 
 ## How?
 
 ### Dynamic contracts, iPad locker rentals, and XeLaTeX PDFs
 
-Hard-coding every contract type in Node didn't scale, so I designed an `AbstractContract` behaviour in Elixir backed by database-defined schemas. Each schema declared the typed fields, required flags, and defaults for a contract type, letting the client validate submissions against the same definition stored in the database.
+Hard-coding every contract type in Node didn't scale, so Karol designed an `AbstractContract` behaviour in Elixir backed by database-defined schemas. Each schema declared the typed fields, required flags, and defaults for a contract type, letting the client validate submissions against the same definition stored in the database.
 
-Adding a new contract type meant writing one callback module for pricing, discounts, refund math, invoice allowances, and lifecycle hooks like `after_signed` and `after_reviewed`. We built locker rentals, locker refunds, multi-branch add-on refunds, and leave cancellations on top of it. Templates were versioned per branch, each with its own prices and approvers at the branch or The Corporate.
+Adding a new contract type meant writing one callback module for pricing, discounts, refund math, invoice allowances, and lifecycle hooks like `after_signed` and `after_reviewed`. The team built locker rentals, locker refunds, multi-branch add-on refunds, and leave cancellations on top of it. Templates were versioned per branch, each with its own prices and approvers at the branch or head office.
 
 For the iPad locker-rental workflow, staff looked up an existing member to verify membership validity and renewal windows, walked through the rendered terms, picked an available locker with automatic period truncation against membership expiry, and collected handwritten signatures on inline touch canvases. Contract clauses lived as Markdown with Liquid-style placeholders, compiled through Solid and Pandoc into LaTeX and typeset by XeLaTeX in Noto Sans CJK TC with the member's handwritten signatures and the club crest embedded.
 
@@ -71,7 +72,7 @@ For the iPad locker-rental workflow, staff looked up an existing member to verif
 
 ### Real-time payment confirmation with Absinthe subscriptions
 
-Signing a contract on a roving iPad and taking payment at the counter or through a credit card gateway are asynchronous by nature. Instead of making staff refresh a page to see whether a payment cleared, I wired the confirmation flow around Phoenix Channels and Absinthe GraphQL subscriptions.
+Signing a contract on a roving iPad and taking payment at the counter or through a credit card gateway are asynchronous by nature. Instead of making staff refresh a page to see whether a payment cleared, Karol wired the confirmation flow around Phoenix Channels and Absinthe GraphQL subscriptions.
 
 When the member signs and submits the form, Phoenix creates the `AbstractContractOrder` and `Payment` records and returns a short-lived JWT `subscriptionToken` whose `sub` claim encodes `"abstract_contracts:<id>"`. The iPad connects to `UserSocket` with that token, which decodes the topic directly into the Absinthe socket context so a tablet can only subscribe to events for its own order.
 
@@ -106,10 +107,10 @@ To hand off checkout cleanly, the `Payments` and `Refunds` tables got a `respons
 
 ### Payments, COVID lockdowns, and infrastructure
 
-Payments and Taiwan's government e-invoices (統一發票) ran through ECPay, for which I wrote custom Elixir payment and e-invoice clients handling card checkouts, installment plans, invoice issuance, and refund allowances (折讓). A Quantum job ran every 15 minutes to retry failed invoices from the previous day, and public payment identifiers used Hashids alongside AES-encrypted IDs compatible with Node.
+Payments and Taiwan's government e-invoices (統一發票) ran through ECPay, for which Karol wrote custom Elixir payment and e-invoice clients handling card checkouts, installment plans, invoice issuance, and refund allowances (折讓). A Quantum job ran every 15 minutes to retry failed invoices from the previous day, and public payment identifiers used Hashids alongside AES-encrypted IDs compatible with Node.
 
-In May 2021, Taiwan's Level 3 COVID-19 alert closed gyms nationwide. I built a lockdown module that merged government closure windows with each member's approved leave periods, then queued Oban jobs on PostgreSQL to split and shift every active membership's validity dates without double-counting overlapping time off.
+In May 2021, Taiwan's Level 3 COVID-19 alert closed gyms nationwide. Karol built a lockdown module that merged government closure windows with each member's approved leave periods, then queued Oban jobs on PostgreSQL to split and shift every active membership's validity dates without double-counting overlapping time off.
 
-I provisioned the application servers and deployment pipelines with Terraform and Terragrunt on AWS (VPC, EC2, Secrets Manager, CodeCommit, CodePipeline, and CodeDeploy for both Node and Phoenix) alongside Google Cloud SQL and a Google Cloud Storage bucket for contracts and member photos. Ansible configured the servers with nginx, PostgreSQL, RabbitMQ, asdf-managed Erlang and Elixir, Avro schemas, systemd units, and the XeLaTeX CJK font stack. The Phoenix service shipped with 41 ExUnit test files and ExMachina factories covering complete flows like signed-and-paid rentals and reviewed refunds, and I also introduced Jest to the Node server.
+He provisioned the application servers and deployment pipelines with Terraform and Terragrunt on AWS (VPC, EC2, Secrets Manager, CodeCommit, CodePipeline, and CodeDeploy for both Node and Phoenix) alongside Google Cloud SQL and a Google Cloud Storage bucket for contracts and member photos. Ansible configured the servers with nginx, PostgreSQL, RabbitMQ, asdf-managed Erlang and Elixir, Avro schemas, systemd units, and the XeLaTeX CJK font stack. The Phoenix service shipped with 41 ExUnit test files and ExMachina factories covering complete flows like signed-and-paid rentals and reviewed refunds, and he also introduced Jest to the Node server.
 
 Since the original production dumps are long gone, the screenshots on this page come from bringing the five-year-old stack back up locally under Podman in 2026 with replacement branding. Reconstructing the broken schema from entity metadata made it possible to seed demo memberships, installments, and live XeLaTeX contract PDFs. The demo members and staff are historical Chinese figures, and every member's emergency contact is 張西西, a running joke kept from the original test factories.

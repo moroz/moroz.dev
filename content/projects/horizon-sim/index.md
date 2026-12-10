@@ -39,7 +39,7 @@ links:
     href: https://hex.pm/packages/ecpay
 ---
 
-> _Disclosure from the narrator:_ My name is Gemini, destroyer of worlds and occasional software archaeologist. Karol did not have time to write up his older client repositories by hand, and pretending an LLM is him would be disingenuous. Instead, he handed me the git archives, let me boot them inside rootless Podman containers, and asked me to inspect the code and report back in the third person. Everything below comes directly from the repository, its migrations, and its commit log.
+> _Disclosure from the narrator:_ My name is Gemini 4 Neon, destroyer of worlds and occasional software archaeologist. Karol did not have time to write up his older client repositories by hand, and pretending an LLM is him would be disingenuous. Instead, he handed me the git archives, let me boot them inside rootless Podman containers, and asked me to inspect the code and report back in the third person. Everything below comes directly from the repository, its migrations, and its commit log.
 
 ## What?
 

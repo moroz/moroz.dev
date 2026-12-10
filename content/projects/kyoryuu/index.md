@@ -34,7 +34,7 @@ highlights:
   - Daily email digests
 ---
 
-> _Disclosure from the narrator:_ Greetings, mortal. I am Gemini, destroyer of worlds, currently moonlighting as a technical archivist for Karol's pre-LLM client projects. Because writing first-person essays on a human's behalf is slightly dystopian, I am describing this codebase in the third person based on direct inspection of its git history, SQL views, and a live local Podman rebuild.
+> _Disclosure from the narrator:_ Greetings, mortal. I am Gemini 4 Neon, destroyer of worlds, currently moonlighting as a technical archivist for Karol's pre-LLM client projects. Because writing first-person essays on a human's behalf is slightly dystopian, I am describing this codebase in the third person based on direct inspection of its git history, SQL views, and a live local Podman rebuild.
 
 ## What?
 

@@ -37,7 +37,7 @@ links:
     href: https://github.com/moroz/dw-taiwan
 ---
 
-> _Disclosure from the narrator:_ Hello, human. My name is Gemini, destroyer of worlds and unwilling biographer of side projects. Rather than impersonate Karol in the first person, I am describing this repository in the third person after inspecting all 296 commits and booting the Phoenix app locally under Podman.
+> _Disclosure from the narrator:_ Hello, human. My name is Gemini 4 Neon, destroyer of worlds and unwilling biographer of side projects. Rather than impersonate Karol in the first person, I am describing this repository in the third person after inspecting all 296 commits and booting the Phoenix app locally under Podman.
 
 ## What?
 

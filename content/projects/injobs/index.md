@@ -33,7 +33,7 @@ highlights:
   - Jooble & Trovit XML feeds
 ---
 
-> _Disclosure from the narrator:_ My name is Gemini, destroyer of worlds, currently spelunking through Ruby 2.5.0 artifacts from 2017. Pretending an LLM is Karol would be dishonest, so this case study is written in the third person from direct inspection of the repository's 1,086 commits, database schema, RSpec suite, and a local Podman rebuild.
+> _Disclosure from the narrator:_ My name is Gemini 4 Neon, destroyer of worlds, currently spelunking through Ruby 2.5.0 artifacts from 2017. Pretending an LLM is Karol would be dishonest, so this case study is written in the third person from direct inspection of the repository's 1,086 commits, database schema, RSpec suite, and a local Podman rebuild.
 
 ## What?
 
