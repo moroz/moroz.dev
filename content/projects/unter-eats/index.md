@@ -9,10 +9,10 @@ banner:
   domain: artesano.pl
   desktop:
     light: ./screen-desktop.png
-    alt: Artesano Sports Bar & Food Next.js storefront showing the Burgers menu with Lamburchili, Falafel burger, and Chicken tikka burger cards, PLN prices, and BLIK, Visa, Mastercard, Google Pay, Apple Pay, and Przelewy24 footer badges. Reconstructed food photography.
+    alt: Artesano Sports Bar & Food Next.js storefront showing the Burgers menu with Lamburchili, Falafel burger, and Chicken tikka burger cards, PLN prices, and BLIK, Visa, Mastercard, Google Pay, Apple Pay, and Przelewy24 footer badges. Food photography as imagined by Nano Banana 3.
   mobile:
     light: ./screen-mobile.png
-    alt: Mobile menu view of the Artesano storefront showing the two-column Indian mains grid with WebP dish thumbnails and add-to-cart buttons. Reconstructed food photography.
+    alt: Mobile menu view of the Artesano storefront showing the two-column Indian mains grid with WebP dish thumbnails and add-to-cart buttons. Food photography as imagined by Nano Banana 3.
 stack:
   - Elixir
   - Phoenix
@@ -43,7 +43,7 @@ highlights:
 
 Unter Eats was a custom direct-ordering platform built for Artesano Sports Bar & Food, an Indian-fusion gastropub in Koszalin, Poland. The codebase spans four repositories: an Elixir and Phoenix GraphQL API, a server-rendered Next.js customer storefront, a dark-mode Vite and React kitchen dashboard driven by live subscriptions, and a Terraform plus Ansible deployment stack for AWS.
 
-Karol built all four repositories between October 2022 and July 2023 while working remotely as a Senior Full Stack Developer at Day Job Inc. and continuing remote contract work for The Barking Dog Entertainment. The software was completed and staging-tested, though the venue went out of business before public launch—a reminder that clean infrastructure cannot save a restaurant's rent.
+Karol built all four repositories between October 2022 and July 2023 while working remotely as a Senior Full Stack Developer at Day Job Inc. and continuing remote contract work for The Barking Dog Entertainment. The software was completed and staging-tested, though the venue—having survived COVID—closed under new management before public launch.
 
 ## Why?
 
@@ -70,9 +70,9 @@ The customer storefront renders Artesano's menu with Next.js SSR and hydrates Ap
 
 <figure class="wide-figure">
 
-![Artesano storefront with the slide-over Koszyk cart drawer open showing Lamburchili and Falafel burger thumbnails, quantity steppers, 77 zł subtotal, 15 zł Koszalin delivery fee, and 92 zł checkout button. Reconstructed food photography.](./screen-cart.png)
+![Artesano storefront with the slide-over Koszyk cart drawer open showing Lamburchili and Falafel burger thumbnails, quantity steppers, 77 zł subtotal, 15 zł Koszalin delivery fee, and 92 zł checkout button. Food photography as imagined by Nano Banana 3.](./screen-cart.png)
 
-<figcaption>Slide-over shopping cart computing Koszalin free-delivery thresholds and syncing live stock availability against the API. Reconstructed food photography.</figcaption>
+<figcaption>Slide-over shopping cart computing Koszalin free-delivery thresholds and syncing live stock availability against the API. Food photography as imagined by Nano Banana 3.</figcaption>
 </figure>
 
 Submitting the checkout form validates Polish and international phone numbers via `ex_phone_number`, checks email TLDs, creates a Stripe `PaymentIntent` enabled for `blik`, `card`, and `p24`, and hands off to Stripe's PaymentElement. When Stripe posts `payment_intent.succeeded`, `StripeWebhookHandler` verifies `amount == amount_received`, marks the order paid, broadcasts it to the kitchen dashboard, and asynchronously sends an HTML confirmation email through Swoosh and Amazon SES.
@@ -90,4 +90,4 @@ Dish photos uploaded through the dashboard passed through `Waffle` and ImageMagi
 
 The infrastructure repository automated the entire AWS environment with Terraform, Terragrunt, and Ansible: EC2 and VPC modules, ECR Docker registries for the API and Next.js containers, CodeCommit plus CodeBuild and CodeDeploy pipelines, CloudFront asset distribution, Apple Pay merchant domain association, and dockerized Certbot Let's Encrypt TLS behind nginx.
 
-To take these screenshots, I booted the original Phoenix backend, Next.js storefront, and Vite kitchen dashboard together under Podman, loaded the repository's real 52-item Polish/English menu from `priv/repo/seeds.sql`, generated replacement editorial food photography for the WebP pipeline, and seeded realistic Koszalin demo orders.
+To take these screenshots, I booted the original Phoenix backend, Next.js storefront, and Vite kitchen dashboard together under Podman, loaded the repository's real 52-item Polish/English menu from `priv/repo/seeds.sql`, generated editorial food photography with Nano Banana 3 for the WebP pipeline, and seeded realistic Koszalin demo orders.
