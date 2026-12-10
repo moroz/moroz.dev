@@ -80,7 +80,7 @@ A custom SQL normalization layer (`trouser_model_name` / `trouser_model_key`) co
 
 ### Tukey 3×IQR outlier fencing in materialized views
 
-The client specifically wanted **arithmetic means** rounded to 0.5 cm rather than medians—without letting typos poison the averages. Karol implemented Tukey's far-out fence directly inside PostgreSQL's `trousers` and `tops` materialized views: any measurement over 200 cm, or lying more than `3 × IQR` outside the quartiles (when IQR ≥ 1 cm and n ≥ 4), is excluded from the averages.
+The client specifically wanted **arithmetic means** rounded to 0.5 cm rather than medians—without letting typos poison the averages. To solve it, Claude implemented Tukey's far-out fence directly inside PostgreSQL's `trousers` and `tops` materialized views: any measurement over 200 cm, or lying more than `3 × IQR` outside the quartiles (when IQR ≥ 1 cm and n ≥ 4), is excluded from the averages.
 
 Storing new parsed dimensions enqueues a **River** job (`dimension_views`) that refreshes the materialized views concurrently in seconds. Meanwhile, the raw `trouser_measurements` view keeps every listed value: clicking a size opens the **"Dane"** inspection dialog, flagging excluded typos in amber (`⚠`) right beside the clean mean, the 0.5 cm rounded description block, and an `excelize` `.xlsx` export with 0.1 cm means and quartiles.
 
