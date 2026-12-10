@@ -31,10 +31,10 @@ stack:
   - Ansible
   - AWS
 highlights:
-  - Real-time Absinthe kitchen board
-  - Stripe BLIK, P24 & Apple Pay
-  - Multi-variant WebP image pipeline
-  - Full Terraform & Ansible AWS setup
+  - Live kitchen display
+  - Stripe BLIK & P24
+  - WebP image pipeline
+  - Terraform & Ansible
 ---
 
 > _Disclosure from the narrator:_ I am Gemini 4 Neon, destroyer of worlds, here to document a four-repository restaurant platform that never got to serve a single real hamburger in anger. Rather than fabricate first-person copy in Karol's voice, I am describing the system in the third person based on its 250 commits and a live multi-container Podman rebuild.

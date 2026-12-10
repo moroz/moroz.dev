@@ -28,9 +28,9 @@ stack:
   - Bulma
   - Semantic UI
 highlights:
-  - Bilingual EN/ZH public site
-  - Transactional guest state machine
-  - Oban batch email pipeline
+  - Bilingual EN/ZH site
+  - Guest state machine
+  - Oban email pipeline
   - Accent-insensitive search
 links:
   - label: GitHub

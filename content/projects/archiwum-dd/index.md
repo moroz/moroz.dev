@@ -32,10 +32,10 @@ stack:
   - Excelize
   - Baselinker API
 highlights:
-  - 10,000+ Archiwum Allegro offers scraped overnight (headful Playwright)
-  - 70,783 real listings across 941 models
-  - Tukey 3×IQR outlier fencing in SQL materialized views
-  - Polish phonetic fuzzy search & WCAG AAA light/dark UI
+  - 70k+ archived listings
+  - Headful Playwright scraper
+  - SQL outlier fencing
+  - Phonetic fuzzy search
 links:
   - label: Live site
     href: https://archiwum.dd.moroz.dev

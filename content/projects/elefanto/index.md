@@ -28,10 +28,10 @@ stack:
   - Amazon S3
   - RSpec
 highlights:
-  - 197 real posts across PL / EN / ZH / RU
-  - Rails 4→5 engine & 2018 Phoenix + React rewrite
-  - Cross-language post linking & Pinyin slugs
-  - Multi-engine markup (Textile, Markdown, Legacy)
+  - Rails → Phoenix rewrite
+  - Multilingual (PL/EN/ZH/RU)
+  - Pinyin slugs
+  - Multi-engine markup
 links:
   - label: GitHub (Rails)
     href: https://github.com/moroz/elefanto
