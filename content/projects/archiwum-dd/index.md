@@ -45,7 +45,7 @@ links:
 
 ## What?
 
-Archiwum DD is a live production web application Karol built for **Dziki Dżins**, a Polish retailer selling Wrangler, Lee, Mustang, and Levi's jeans and denim tops on Allegro and through Baselinker. Today the archive indexes **70,783 real listings across 941 models** (including 21,325 Wrangler pairs and 17,517 Lee pairs) and is publicly browsable at [`archiwum.dd.moroz.dev`](https://archiwum.dd.moroz.dev).
+Archiwum DD is a live production web application Karol built for **Dziki Dżins**, a Polish retailer selling Wrangler, Lee, Mustang, and Levi's jeans and denim tops on Allegro and through Baselinker. As of this writing, the archive indexes **70,783 real listings across 941 models** (including 21,325 Wrangler pairs and 17,517 Lee pairs) and is publicly browsable at [`archiwum.dd.moroz.dev`](https://archiwum.dd.moroz.dev).
 
 Karol built and has evolved the platform across 287 commits from December 2024 into late 2026 while based in The Hague alongside his full-time role at Day Job Inc. Its day-to-day job is delightfully specific: when staff list a new pair of jeans, they type a model and size, verify the averaged garment dimensions, and copy a ready-to-paste description block straight into Baselinker or Allegro.
 
