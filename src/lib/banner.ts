@@ -33,6 +33,12 @@ export type ResolvedBanner =
       domain: string;
       desktop: ResolvedScreen;
       mobile: ResolvedScreen;
+    }
+  | {
+      kind: "web-document";
+      domain: string;
+      desktop: ResolvedScreen;
+      document: ResolvedScreen;
     };
 
 type ProjectBannerData = CollectionEntry<"projects">["data"]["banner"];
@@ -103,6 +109,18 @@ export async function resolveBanner(
         domain: banner.domain,
         desktop,
         mobile,
+      };
+    }
+    case "web-document": {
+      const [desktop, document] = await Promise.all([
+        resolveScreen(banner.desktop, [640, 1024, 1596]),
+        resolveScreen(banner.document, [320, 480, 640]),
+      ]);
+      return {
+        kind: "web-document",
+        domain: banner.domain,
+        desktop,
+        document,
       };
     }
   }

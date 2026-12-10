@@ -83,6 +83,14 @@
   </div>
 {/snippet}
 
+{#snippet paperFrame(screen: ResolvedScreen, sizes: string)}
+  <div
+    class="overflow-hidden rounded-sm border border-black/15 bg-white shadow-[0_24px_48px_-14px_rgba(3,5,12,0.48),0_8px_18px_-6px_rgba(3,5,12,0.28)] dark:border-white/15"
+  >
+    {@render screenImage(screen, sizes)}
+  </div>
+{/snippet}
+
 {#if banner.kind === "mobile-pair"}
   {#if variant === "hero"}
     <div
@@ -257,6 +265,65 @@
           "(min-width: 65rem) 10rem, 24vw",
           isWebMobile,
         )}
+      </div>
+    </div>
+  {/if}
+{:else if banner.kind === "web-document"}
+  {#if variant === "hero"}
+    <div
+      class="flex items-center justify-center gap-4 px-5 py-7 desktop:gap-8 desktop:px-10 desktop:py-10"
+    >
+      <div
+        class="w-[70%] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+      >
+        {@render browserFrame(
+          banner.desktop,
+          banner.domain,
+          "(min-width: 65rem) 46rem, 70vw",
+        )}
+      </div>
+      <div
+        class="w-[27%] translate-y-2 transition-transform duration-500 ease-out group-hover:-translate-y-1"
+      >
+        {@render paperFrame(banner.document, "(min-width: 65rem) 18rem, 27vw")}
+      </div>
+    </div>
+  {:else if variant === "compact"}
+    <div
+      class="flex h-64 items-center justify-center gap-3 overflow-hidden px-4 py-5 desktop:h-72 desktop:px-5"
+    >
+      <div
+        class="w-[72%] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+      >
+        {@render browserFrame(
+          banner.desktop,
+          banner.domain,
+          "(min-width: 50rem) 24rem, 72vw",
+        )}
+      </div>
+      <div
+        class="w-[26%] translate-y-2 transition-transform duration-500 ease-out group-hover:-translate-y-0.5"
+      >
+        {@render paperFrame(banner.document, "(min-width: 50rem) 10rem, 26vw")}
+      </div>
+    </div>
+  {:else}
+    <div
+      class="flex h-full items-center justify-center px-5 py-6 desktop:px-7 desktop:py-8"
+    >
+      <div
+        class="w-[80%] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+      >
+        {@render browserFrame(
+          banner.desktop,
+          banner.domain,
+          "(min-width: 65rem) 32rem, 80vw",
+        )}
+      </div>
+      <div
+        class="-ml-[11%] w-[30%] translate-y-5 transition-transform duration-500 ease-out group-hover:translate-y-3"
+      >
+        {@render paperFrame(banner.document, "(min-width: 65rem) 12rem, 30vw")}
       </div>
     </div>
   {/if}
