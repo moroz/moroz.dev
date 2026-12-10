@@ -60,7 +60,7 @@ const projects = defineCollection({
       started: z
         .string()
         .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "started must be YYYY-MM"),
-      role: z.string(),
+      role: z.string().optional(),
       status: z.string(),
       icon: image().optional(),
       banner: z.discriminatedUnion("kind", [
@@ -81,6 +81,12 @@ const projects = defineCollection({
           domain: z.string(),
           desktop: themedScreen,
           mobile: themedScreen,
+        }),
+        z.object({
+          kind: z.literal("web-document"),
+          domain: z.string(),
+          desktop: themedScreen,
+          document: themedScreen,
         }),
       ]),
       stack: z.array(z.string()),

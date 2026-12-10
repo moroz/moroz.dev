@@ -14,3 +14,59 @@
   from = "/portfolio/holy-shit-dutch/*"
   to = "/portfolio/indutch/"
   status = 301
+
+# Paper-friendly short URLs for CV / portfolio links
+[[redirects]]
+  from = "/u/thrax"
+  to = "/portfolio/maximinus-thrax-fitness/"
+  status = 301
+
+[[redirects]]
+  from = "/u/hsim"
+  to = "/portfolio/horizon-sim/"
+  status = 301
+
+[[redirects]]
+  from = "/u/archdd"
+  to = "/portfolio/archiwum-dd/"
+  status = 301
+
+[[redirects]]
+  from = "/u/kyor"
+  to = "/portfolio/kyoryuu/"
+  status = 301
+
+[[redirects]]
+  from = "/u/kuma"
+  to = "/portfolio/kumamon/"
+  status = 301
+
+[[redirects]]
+  from = "/u/duong"
+  to = "/portfolio/duongondro/"
+  status = 301
+
+[[redirects]]
+  from = "/u/pind"
+  to = "/portfolio/pindakaas/"
+  status = 301
+
+[[redirects]]
+  from = "/u/dwtw"
+  to = "/portfolio/dw-taiwan/"
+  status = 301
+
+[[redirects]]
+  from = "/u/eats"
+  to = "/portfolio/unter-eats/"
+  status = 301
+
+[[redirects]]
+  from = "/u/elef"
+  to = "/portfolio/elefanto/"
+  status = 301
+
+[[redirects]]
+  from = "/u/injob"
+  to = "/portfolio/injobs/"
+  status = 301
