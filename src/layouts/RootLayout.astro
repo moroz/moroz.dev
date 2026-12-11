@@ -4,6 +4,7 @@ import "temml/dist/Temml-Local.css";
 import "../styles/global.css";
 import Header from "@components/header.svelte";
 import Footer from "@components/footer.astro";
+import ImageLightbox from "@components/image-lightbox.svelte";
 import "@fontsource-variable/fraunces/opsz.css";
 import "@fontsource-variable/fraunces/opsz-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -56,6 +57,7 @@ const currentPath = Astro.url.pathname;
     <Header client:load currentPath={currentPath} />
     <slot />
     <Footer />
+    <ImageLightbox client:idle />
     <script is:inline>
       function initEditorialInteractions() {
         // Scroll-triggered reveals

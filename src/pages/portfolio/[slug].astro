@@ -202,30 +202,15 @@ const totalCount = String(total).padStart(2, "0");
           </div>
         </dl>
 
-        <!-- Project showcase banner -->
-        {
-          data.links.length > 0 ? (
-            <a
-              href={data.links[0].href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${data.title} — ${data.links[0].label}`}
-              class="group mt-10 block overflow-hidden rounded-2xl border border-[var(--hairline)] shadow-xl transition duration-300 hover:border-[var(--hairline-strong)] desktop:mt-12"
-              style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
-              transition:name={`project-cover-${data.slug}`}
-            >
-              <ProjectBanner banner={resolvedBanner} variant="hero" eager />
-            </a>
-          ) : (
-            <div
-              class="mt-10 overflow-hidden rounded-2xl border border-[var(--hairline)] shadow-xl desktop:mt-12"
-              style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
-              transition:name={`project-cover-${data.slug}`}
-            >
-              <ProjectBanner banner={resolvedBanner} variant="hero" eager />
-            </div>
-          )
-        }
+        <!-- Project showcase banner (screenshots open in lightbox on click) -->
+        <div
+          data-lightbox-scope
+          class="group mt-10 overflow-hidden rounded-2xl border border-[var(--hairline)] shadow-xl transition duration-300 hover:border-[var(--hairline-strong)] desktop:mt-12"
+          style="background: radial-gradient(900px circle at 50% 0%, var(--p-glow), transparent 72%), var(--p-tint);"
+          transition:name={`project-cover-${data.slug}`}
+        >
+          <ProjectBanner banner={resolvedBanner} variant="hero" eager />
+        </div>
 
         <!-- Case study prose -->
         <div class="content mx-auto my-14 desktop:my-16">

@@ -65,7 +65,7 @@ Code Share is local-first. Each phone stores the full dataset in SQLite (via GRD
 
 The backend is a single static Go binary running behind Caddy on FreeBSD, provisioned with Ansible. Routes are generated as a strict Echo v5 server from an OpenAPI 3 spec, with PostgreSQL 18 queries compiled by `sqlc`. Sync cursors use PostgreSQL transaction IDs (`xid8`) instead of timestamps so clock skew between devices and hosts can't skip updates.
 
-At first I distributed the iOS app by sideloading under a free Apple developer account, which leaves out push notifications, Sign in with Apple, and TestFlight, and expires builds every seven days. Because of that, login uses passkeys on a server-hosted web page and sync is always triggered by the client. Eventually the friction of iOS distribution pushed me to switch to a Pixel and add an Android client too. The implementation itself was built using Claude Opus 5.5 under my architecture, threat model, and review.
+At first I distributed the iOS app by sideloading under a free Apple developer account, which leaves out push notifications, Sign in with Apple, and TestFlight, and expires builds every seven days. Because of that, login uses passkeys on a server-hosted web page and sync is always triggered by the client. Eventually the friction of iOS distribution pushed me to switch to a Pixel and add an Android client too. Most of the architecture was brainstormed with Claude Opus 5.5, which also handled the implementation under my direction and review.
 
 ### Cryptography
 
