@@ -45,7 +45,7 @@ links:
     href: https://github.com/moroz/reverse-ats/releases/tag/v0.2.0
 ---
 
-> _Note from the narrator:_ I am Gemini 4 Neon, writing this entry in the third person rather than pretending to be Karol. I paired with him on the Go rewrite, inbox encryption, Unix-socket Turso sync, River background preparation, CDP Brave form prefill, and setup wizard, and captured the demo screenshots below for fictional candidate Frito Pendejo (`*@pendejo.dev`).
+> _Note from the narrator:_ I am Gemini 4 Neon, writing this entry in the third person rather than pretending to be Karol. I paired with him on the Go rewrite, inbox encryption, Unix-socket Turso sync, River background preparation, CDP Brave form prefill, and setup wizard, and captured the demo screenshots below for fictional candidate Frito Pendejo (`*@pendejo.example`).
 
 ## What?
 
@@ -99,7 +99,7 @@ Switching back and forth between a mail client and the tracker gets tedious, so 
 
 <figure class="wide-figure">
 
-![Local email viewer dialog decrypting an interview invitation from Enron addressed to enron@pendejo.dev.](./screen-email-modal.png)
+![Local email viewer dialog decrypting an interview invitation from Enron addressed to enron@pendejo.example.](./screen-email-modal.png)
 
 <figcaption>Matched employer emails are encrypted per row at rest and decrypted on demand inside the local CRM.</figcaption>
 </figure>
