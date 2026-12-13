@@ -87,7 +87,7 @@ Hard rules in `config/profile.toml` run first to drop internships, excluded loca
 
 ### Private inbox scan and encrypted storage
 
-The inbox scanner uses a three-stage JMAP or IMAP flow so unrelated personal email is never read. Stage 1 fetches routing headers only: `From`, plus recipient headers when per-company aliases (`company@domain.dev`) or plus-addressing are configured. Stage 2 fetches subjects, dates, and message IDs only for Stage 1 hits. Stage 3 fetches up to 150 KB of body text only for plausible application mail. Tests spin up fake IMAP and JMAP servers with canary strings planted in personal messages and fail if a canary is ever requested past Stage 1 or shows up in output or the database.
+The inbox scanner uses a three-stage JMAP or IMAP flow so unrelated personal email is never read. Stage 1 fetches routing headers only: `From`, plus recipient headers when per-company aliases (`company@domain.example`) or plus-addressing are configured. Stage 2 fetches subjects, dates, and message IDs only for Stage 1 hits. Stage 3 fetches up to 150 KB of body text only for plausible application mail. Tests spin up fake IMAP and JMAP servers with canary strings planted in personal messages and fail if a canary is ever requested past Stage 1 or shows up in output or the database.
 
 <figure class="wide-figure">
 
@@ -96,7 +96,9 @@ The inbox scanner uses a three-stage JMAP or IMAP flow so unrelated personal ema
 <figcaption>The dashboard groups interview invites, hiring-manager questions, and stale 14-day applications, while keeping auto-archived confirmations and rejections in a separate log.</figcaption>
 </figure>
 
-Switching back and forth between a mail client and the tracker gets tedious, so matched emails are gzip-compressed and encrypted per row in `inbox_items.encrypted_email`. Each row derives its own key and 96-bit nonce with BLAKE3 from `JOBHUNT_SECRET_KEY_BASE`, a random 16-byte salt, and `message_hash`, authenticated with ChaCha20-Poly1305. Clicking **Read email** in the local CRM decrypts the message on demand.
+Switching back and forth between a mail client and the tracker gets tedious, so matched emails are JSON-encoded, gzip-compressed, and encrypted per row in `inbox_items.encrypted_email`. On startup, `JOBHUNT_SECRET_KEY_BASE` is passed through BLAKE3 key derivation with a fixed application context string to produce a 32-byte master key. Whenever an email is stored, the tracker draws a random 16-byte salt from `crypto/rand` and runs keyed BLAKE3 over a versioned domain separator, the salt, and the row's `message_hash`. Reading 44 bytes from the resulting XOF stream yields a single-use 32-byte encryption key and a 12-byte nonce. With unique per-row keys an all-zero nonce would already be safe, since the salt and `message_hash` guarantee key uniqueness, but pulling the extra 12 bytes from the same XOF costs nothing and adds zero bytes on the wire.
+
+The compressed email is then sealed with standard IETF ChaCha20-Poly1305, binding `version || salt || message_hash` as additional authenticated data so a ciphertext cannot be transplanted onto another row. The database stores only `[version:1][salt:16][ciphertext+tag]`. Clicking **Read email** in the local CRM re-derives the row material from the stored salt, verifies the Poly1305 tag before touching the gzip stream, and caps decompression at 4 MiB to guard against decompression bombs.
 
 <figure class="wide-figure">
 
