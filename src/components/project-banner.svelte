@@ -60,24 +60,56 @@
 {/snippet}
 
 {#snippet browserFrame(screen: ResolvedScreen, domain: string, sizes: string)}
+  <!-- Linux Mint Cinnamon (Mint-Y / Mint-Y-Dark) window chrome with left-aligned controls -->
   <div
-    class="overflow-hidden rounded-xl border border-black/15 bg-[#f4f5f7] shadow-[0_24px_50px_-14px_rgba(3,5,12,0.42),0_8px_18px_-6px_rgba(3,5,12,0.24)] dark:border-white/15 dark:bg-[#191d26]"
+    class="overflow-hidden rounded-t-[7px] rounded-b-[4px] border border-black/20 bg-[#f0f0f0] shadow-[0_24px_50px_-14px_rgba(3,5,12,0.42),0_8px_18px_-6px_rgba(3,5,12,0.24)] dark:border-[#181818] dark:bg-[#2f2f2f]"
   >
     <div
-      class="relative flex h-7 items-center border-b border-black/10 px-3 desktop:h-8 dark:border-white/10"
+      class="relative flex h-7 items-center border-b border-black/15 bg-gradient-to-b from-[#e8e8e8] to-[#dcdcdc] px-2.5 desktop:h-8 dark:border-[#1b1b1b] dark:from-[#3a3a3a] dark:to-[#2f2f2f]"
       aria-hidden="true"
     >
-      <div class="flex items-center gap-1.5">
-        <span class="h-2 w-2 rounded-full bg-black/15 dark:bg-white/20"></span>
-        <span class="h-2 w-2 rounded-full bg-black/15 dark:bg-white/20"></span>
-        <span class="h-2 w-2 rounded-full bg-black/15 dark:bg-white/20"></span>
+      <div class="flex w-16 items-center gap-1.5">
+        <span
+          class="flex h-4 w-4 items-center justify-center rounded-full bg-[#35A854] text-white"
+        >
+          <svg width="8" height="8" viewBox="0 0 10 10"
+            ><path
+              d="M2.2 2.2 L7.8 7.8 M7.8 2.2 L2.2 7.8"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            /></svg
+          >
+        </span>
+        <span
+          class="flex h-4 w-4 items-center justify-center text-[#4a4a4a] dark:text-[#dadada]"
+        >
+          <svg width="8" height="8" viewBox="0 0 10 10"
+            ><rect x="1.5" y="6.5" width="7" height="1.5" fill="currentColor" /></svg
+          >
+        </span>
+        <span
+          class="flex h-4 w-4 items-center justify-center text-[#4a4a4a] dark:text-[#dadada]"
+        >
+          <svg width="8" height="8" viewBox="0 0 10 10"
+            ><rect
+              x="2"
+              y="2"
+              width="6"
+              height="6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            /></svg
+          >
+        </span>
       </div>
       <span
-        class="mx-auto rounded-full bg-black/[0.05] px-3 py-0.5 font-mono text-[10px] leading-none text-slate-600 desktop:text-[11px] dark:bg-white/[0.07] dark:text-slate-300"
+        class="mx-auto rounded-[4px] border border-black/10 bg-white/85 px-2.5 py-0.5 font-mono text-[10px] leading-none text-slate-700 desktop:text-[11px] dark:border-white/10 dark:bg-[#1e1e1e] dark:text-slate-200"
       >
         {domain}
       </span>
-      <div class="w-9"></div>
+      <div class="w-16"></div>
     </div>
     {@render screenImage(screen, sizes)}
   </div>
@@ -152,7 +184,7 @@
         )}
       </div>
       <div
-        class="-mt-4 w-[84%] max-w-3xl self-end overflow-hidden rounded-xl ring-1 ring-white/15 shadow-[0_24px_48px_-12px_rgba(3,5,12,0.62)] transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-8"
+        class="-mt-4 w-[84%] max-w-3xl self-end overflow-hidden rounded-t-[7px] rounded-b-[4px] ring-1 ring-black/45 shadow-[0_24px_48px_-12px_rgba(3,5,12,0.62)] transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-8 dark:ring-white/12"
       >
         {@render screenImage(banner.terminal, "(min-width: 65rem) 48rem, 84vw")}
       </div>
@@ -171,7 +203,7 @@
         )}
       </div>
       <div
-        class="-mt-3 w-[86%] self-end overflow-hidden rounded-lg ring-1 ring-white/15 shadow-[0_18px_36px_-10px_rgba(3,5,12,0.6)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
+        class="-mt-3 w-[86%] self-end overflow-hidden rounded-t-[7px] rounded-b-[4px] ring-1 ring-black/45 shadow-[0_18px_36px_-10px_rgba(3,5,12,0.6)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 dark:ring-white/12"
       >
         {@render screenImage(banner.terminal, "(min-width: 50rem) 28rem, 84vw")}
       </div>
@@ -190,7 +222,7 @@
         )}
       </div>
       <div
-        class="-mt-3 w-[88%] self-end overflow-hidden rounded-xl ring-1 ring-white/15 shadow-[0_24px_48px_-12px_rgba(3,5,12,0.62)] transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-5"
+        class="-mt-3 w-[88%] self-end overflow-hidden rounded-t-[7px] rounded-b-[4px] ring-1 ring-black/45 shadow-[0_24px_48px_-12px_rgba(3,5,12,0.62)] transition-transform duration-500 ease-out group-hover:-translate-y-2 desktop:-mt-5 dark:ring-white/12"
       >
         {@render screenImage(banner.terminal, "(min-width: 65rem) 32rem, 84vw")}
       </div>
