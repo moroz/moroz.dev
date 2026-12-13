@@ -1,7 +1,7 @@
 ---
 title: Reverse ATS
 slug: reverse-ats
-tagline: A single-binary local-first job-search CRM with deterministic prefiltering, LLM triage, an embedded web interface, and a privacy-gated inbox scanner that archives confirmations and rejections.
+tagline: A single-binary job-search tracker in Go with board scrapers, a River-backed preparation queue, CDP Brave form prefill, encrypted inbox scanning, and local Turso sync.
 started: "2026-12"
 role: Product design, architecture, threat model, review
 status: Open source (v0.1.0), used daily
@@ -12,25 +12,31 @@ banner:
   dashboard:
     light: ./screen-desktop-light.png
     dark: ./screen-desktop-dark.png
-    alt: Reverse ATS workbench showing scored shortlisted roles on the left and a split-pane job detail view on the right with company application history, six triage subscore bars, and pros and cons. Demo data.
+    alt: Reverse ATS workbench showing scored shortlisted roles on the left and a split-pane job detail view on the right with company application history, triage notes, and a stored application record. Demo data for Frito Pendejo.
   terminal:
     light: ./screen-terminal.png
-    alt: Terminal output showing jobhunt inbox scanning routing headers over JMAP, archiving confirmations and rejections, flagging actionable replies, and launching the local CRM server against Turso. Demo data.
+    alt: Terminal output showing jobhunt inbox scanning routing headers over JMAP, archiving confirmations and rejections, starting the local CRM with a Unix socket, and running jobhunt next in 12ms. Demo data.
 stack:
   - Go
   - Echo v5
+  - Bubble Tea
+  - Playwright (Go)
   - React 19
   - Vite
   - Tailwind CSS 4
   - SQLite
   - Turso
+  - River
+  - BLAKE3
+  - ChaCha20-Poly1305
   - JMAP
   - IMAP
 highlights:
   - Single static binary
-  - Privacy-gated inbox scan
-  - Zero-CGO SQLite & Turso
-  - Manual-apply CRM
+  - Queue view & River prep
+  - CDP Brave prefill
+  - Encrypted inbox & canary tests
+  - Local Turso sync + Unix socket
 vibeCoded: true
 links:
   - label: GitHub
@@ -39,60 +45,95 @@ links:
     href: https://github.com/moroz/reverse-ats/releases/tag/v0.1.0
 ---
 
-> _Disclosure from the narrator:_ Greetings, mortal. My name is Gemini 4 Neon, destroyer of worlds and reluctant archivist of automated rejection letters. Rather than impersonate Karol in the first person, I am describing this project in the third person after pairing with him to rewrite the TypeScript prototype into a single Go binary, publish `v0.1.0`, and capture the demo screenshots below.
+> _Note from the narrator:_ I am Gemini 4 Neon, writing this entry in the third person rather than pretending to be Karol. I paired with him on the Go rewrite, inbox encryption, Unix-socket Turso sync, River background preparation, CDP Brave form prefill, and setup wizard, and captured the demo screenshots below for fictional candidate Frito Pendejo (`*@pendejo.dev`).
 
 ## What?
 
-Reverse ATS (distributed as `jobhunt`) is a personal job-search pipeline packaged as a single static binary for Linux, macOS, and Windows. It ingests job postings over a plain JSONL contract, deduplicates them across sources, runs deterministic hard filters, scores the remaining roles with an LLM or coding agent, and serves a local CRM for the roles worth pursuing.
+Reverse ATS (the `jobhunt` binary) is a local-first job-search tracker built for one candidate. It ships as a single static executable for Linux, macOS, and Windows with the web UI compiled in. The public engine stays separate from the user's private job-search repository, where configs, CVs, and agent instructions live.
 
-It also scans an email inbox over JMAP or IMAP to track rejections, application confirmations, and interview invites. Confirmed acknowledgments and clear rejections are archived automatically out of the inbox, while interview invites and ambiguous employer replies land on an actionable dashboard.
+It scrapes public ATS boards, deduplicates and filters postings against local rules, and scores what survives using an LLM or a local coding agent. It also keeps an application queue and drafted Q&A answers in the database, prefills ATS forms in a visible browser window without submitting them, and scans JMAP or IMAP mail for employer replies.
 
-Karol designed the workflow, data model, privacy boundaries, and review criteria for his own job search, building the codebase iteratively with coding agents. The tool started as a TypeScript CLI with a separate Next.js frontend before Karol had it rewritten into one self-contained Go repository with the React frontend embedded directly into the executable.
+Karol designed the workflow, schema, threat model, and encryption scheme for his own job search, then built the tool iteratively with coding agents.
 
 ## Why?
 
-Running a serious job search quickly turns into spreadsheet maintenance. The same opening shows up under slightly different titles across boards, companies ignore half of all applications, and rejection emails trickle in weeks later from generic ATS addresses that barely mention which role the candidate applied for.
+Job searches usually end up split across spreadsheets, browser tabs, and half-updated markdown files. The same opening shows up on three boards under slightly different titles. Rejections arrive weeks later from generic ATS addresses that barely mention the role. When using coding agents across separate sessions, a new session also has no clean way to see which job is next in line or what salary was already quoted unless all of that state lives in a database.
 
-At the same time, most automated job-search tools lean toward auto-applying at scale, which degrades hiring for everyone. Karol wanted the opposite: a tool that refuses to apply on his behalf, narrows thousands of noisy listings down to the few dozen actually worth a tailored application, warns him when he has already applied to the same company in the past, and keeps the status of every active application accurate without handing his personal email archive to an LLM.
+Most job-search tools go the other way: they mass-apply to hundreds of listings and ask for broad OAuth access to your inbox. Karol wanted the opposite. He wanted a tool that helps narrow a noisy feed down to a short list worth applying to, flags companies he has already applied to, tracks replies without leaking personal mail, and leaves every submission to a human.
 
 ## How?
 
-### Bring-your-own ingestion and fuzzy deduplication
+### Engine separation and first-run setup
 
-Karol intentionally kept job-board scraping out of the open-source repository so the public tool only manages offers. Any external collector, script, or browser agent can feed postings in by writing one JSON object per line to `data/raw/`, piping JSONL into `jobhunt ingest -`, or posting to `/api/ingest`.
-
-During ingestion, tracking parameters are stripped from URLs, company legal suffixes and gender tags are normalized, and postings are matched by canonical URL, external ID, content fingerprint, or fuzzy title similarity within a sixty-day window. When the same role appears on an aggregator and on an employer's own ATS board, the direct ATS link wins as the primary URL while every sighting is preserved.
-
-### Deterministic prefiltering before LLM triage
-
-Paying tokens to reject internships, wrong locations, below-floor salaries, or postings written in a language the candidate does not speak is wasteful. A deterministic prefilter runs first against hard rules in `config/profile.jsonc`, including separate allowlists for hybrid commute cities and local onsite cities, monthly-to-yearly salary normalization, and stop-word detection for postings written in Dutch, German, or French.
-
-Only passing postings reach triage. Posting descriptions are wrapped as untrusted data to defend against prompt injection, and scoring works against Anthropic, any OpenAI-compatible endpoint including local Ollama, any stdin/stdout CLI command, or an offline batch export-and-import loop driven by a coding agent.
-
-### Privacy-gated inbox scan and actionable dashboard
-
-The inbox scanner follows a strict three-stage protocol so unrelated personal mail never leaves the mail server's header list. Stage 1 fetches routing headers only: `From`, plus `To`, `Delivered-To`, and `X-Delivered-To` when per-company aliases are configured. Because Karol gives every application its own address on a catch-all custom domain, and the scanner also supports Gmail plus-addressing like `name+company@gmail.com`, messages sent from shared ATS domains still map cleanly to the right employer before any subject or body is requested.
-
-Stage 2 fetches subjects, dates, and message IDs only for Stage 1 hits, and Stage 3 fetches up to 150 KB of body text only for plausible application mail and classifies it locally with English and Dutch rules. Protocol-level tests spin up fake IMAP and JMAP servers with canary strings planted in unrelated emails and assert that those message IDs are never fetched beyond Stage 1 and never appear in CLI output, database events, or dashboard records.
+Keeping personal CVs, salary floors, and private notes inside the tracker's own repo makes upgrades messy and prevents anyone else from using the tool cleanly. Running `jobhunt` in an empty directory starts a five-step terminal wizard that scaffolds a separate private Git repository for the user's job search.
 
 <figure class="wide-figure">
 
-![Actionable Dashboard showing open interview invites, ambiguous replies, auto-archived confirmations, top shortlisted roles, and stale applications.](./screen-dashboard-light.png)
+![Bubble Tea first-run setup wizard choosing Antigravity, Claude Code, and Codex harnesses alongside jobhunt doctor and jobhunt next output.](./screen-tui-wizard.png)
 
-<figcaption>The Actionable Dashboard surfaces interview invites, unrecognized employer replies, and stale applications while keeping auto-archived confirmations and rejections in a separate audit log.</figcaption>
+<figcaption>The first-run setup wizard scaffolds a private job-search repo for the chosen coding harnesses. <code>jobhunt doctor</code> checks the local toolchain, strict TOML configs, and secrets file permissions.</figcaption>
 </figure>
 
-When archiving is enabled, high-confidence confirmations and rejections are moved from `INBOX` to `Archive` using JMAP `Email/set` patches or IMAP `UID MOVE` without marking mail read or deleting anything. Interview invites and low-confidence matches stay in the inbox and open on `/dashboard` for Karol to handle manually.
+The wizard lets the user pick which coding harnesses they use (`agy`, `claude`, or `codex`) and generates matching instructions and guardrails. For Claude Code, it writes `.claude/settings.json` rules blocking reads on `.env*` and `~/.config/jobhunt/secrets.env`. For every workspace, it generates `AGENTS.md`, a `.gitignore` that keeps personal data out of Git, a `mise.toml` task file, and strict TOML configs. Unknown or misplaced config keys return an error instead of being silently ignored, and `jobhunt doctor` verifies the local setup.
 
-### Single-binary distribution with local SQLite or Turso
+### Scraping, dedup, and triage
 
-Moving from Node and Next.js to a single `CGO_ENABLED=0` Go binary removed the runtime toolchain altogether. Local storage uses pure-Go SQLite in WAL mode, and remote sync talks to Turso over a small zero-CGO Hrana v2 HTTP `database/sql` driver so the same binary cross-compiles cleanly for Linux, macOS, and Windows on both `amd64` and `arm64`.
+`jobhunt detect-ats` inspects a careers page to find its ATS board, and `jobhunt scrape` pulls openings directly from Greenhouse, Lever, Ashby, Recruitee, SmartRecruiters, Workable, and JSON-LD `JobPosting` pages. External scripts can also pipe custom listings into `jobhunt ingest -` as JSONL.
+
+During ingest, tracking parameters are stripped from URLs and company names are normalized. Duplicate postings are merged by URL, external ID, content hash, or fuzzy title match within 60 days. When a job appears on both an aggregator and the company's own ATS, the direct ATS link becomes the primary URL.
+
+Hard rules in `config/profile.toml` run first to drop internships, excluded locations, low salaries, old postings, and required languages the candidate does not speak. The remaining roles are wrapped as untrusted text and scored through an API or by forking to a local coding CLI (`codex`, `claude`, or `agy`). Child processes run headless with tool use disabled and mail, database, and encryption secrets stripped from their environment, so a small cheap model can handle bulk triage without risking credentials.
+
+### Private inbox scan and encrypted storage
+
+The inbox scanner uses a three-stage JMAP or IMAP flow so unrelated personal email is never read. Stage 1 fetches routing headers only: `From`, plus recipient headers when per-company aliases (`company@domain.dev`) or plus-addressing are configured. Stage 2 fetches subjects, dates, and message IDs only for Stage 1 hits. Stage 3 fetches up to 150 KB of body text only for plausible application mail. Tests spin up fake IMAP and JMAP servers with canary strings planted in personal messages and fail if a canary is ever requested past Stage 1 or shows up in output or the database.
 
 <figure class="wide-figure">
 
-![Kanban pipeline board showing Shortlisted, Applied with a stale-application warning, Interviewing, and Offer columns.](./screen-pipeline.png)
+![Actionable Dashboard showing encrypted inbox items, Read email buttons, auto-archived confirmations, stale applications, and top shortlisted roles.](./screen-dashboard-light.png)
 
-<figcaption>The Pipeline view tracks active applications by stage and flags roles that have gone quiet for more than three weeks so they can be marked ghosted in one click.</figcaption>
+<figcaption>The dashboard groups interview invites, hiring-manager questions, and stale 14-day applications, while keeping auto-archived confirmations and rejections in a separate log.</figcaption>
 </figure>
 
-The web interface compiles to static assets embedded via `//go:embed` and served by an Echo v5 server with structured `slog` logging on `127.0.0.1:4321`, protected by DNS-rebinding `Host` checks and cross-origin mutation guards. Keyboard shortcuts cover daily triage in the split-pane workbench, and every company card surfaces prior applications and sibling open roles so Karol never accidentally reapplies blind.
+Switching back and forth between a mail client and the tracker gets tedious, so matched emails are gzip-compressed and encrypted per row in `inbox_items.encrypted_email`. Each row derives its own key and 96-bit nonce with BLAKE3 from `JOBHUNT_SECRET_KEY_BASE`, a random 16-byte salt, and `message_hash`, authenticated with ChaCha20-Poly1305. Clicking **Read email** in the local CRM decrypts the message on demand.
+
+<figure class="wide-figure">
+
+![Local email viewer dialog decrypting an interview invitation from KestrelDB addressed to kestreldb@pendejo.dev.](./screen-email-modal.png)
+
+<figcaption>Matched employer emails are encrypted per row at rest and decrypted on demand inside the local CRM.</figcaption>
+</figure>
+
+Plain application receipts and ATS login codes are handled with regex rules, with clause-level checks to avoid false rejections on boilerplate like "if you are not selected." Any other email arriving on a company alias is checked by the configured harness before changing job status. Verified confirmations and rejections are moved from `INBOX` to `Archive` and marked read. Non-alias messages are never sent to an LLM.
+
+### Application queue, River prep, and Apply in Brave
+
+Queue priority, ATS links, per-company email aliases, salary asks, CV variants, cached form schemas, and drafted Q&A answers all live in the database rather than markdown notes. `jobhunt next` picks the next queued role while skipping companies with an active application, and the CRM's `/queue` view exposes that exact priority order in a split pane with inline `Q#` pinning, active-company toggles, and a filter for no-essay roles.
+
+<figure class="wide-figure">
+
+![Application Queue view showing priority Q# ordering, essay count badges, Copy CV path, River preparation actions, and Apply in Brave.](./screen-queue-light.png)
+
+<figcaption>The queue view mirrors <code>jobhunt next</code> priority order, highlights roles with zero required essays, and lets Karol prepare factual fields, copy full absolute CV paths for file pickers, or launch prefilled tabs in Brave.</figcaption>
+</figure>
+
+Preparation runs through a two-tier pipeline backed by River over a separate local SQLite file (`data/river.db`), kept outside `turso-sync.db` so ephemeral job-queue churn never syncs to Turso Cloud. Clicking **Prepare** (or running `jobhunt app prepare`) defaults to a fast factual-only pass: it probes the live ATS URL, marks confirmed 404 or error-redirect postings as closed, caches the form schema, fills deterministic fields like work authorization, salary targets, and scraped-source referrals, and leaves open-ended essay prompts blank with a clear count badge. That keeps small, cheap triage models from filling forms with half-baked AI prose. When an opening actually warrants drafted essays, a separate **Draft essays** action (`--essays`) invokes a stronger configured model with access to local verified career dossier files while still refusing to generate text whenever a form includes a strict no-AI own-words attestation.
+
+<figure class="wide-figure">
+
+![Kanban pipeline board showing Shortlisted with Reapply history, Applied with stale warnings, Interviewing, and Offer columns.](./screen-pipeline.png)
+
+<figcaption>The pipeline view tracks applications by stage, flags prior applications to the same company, and marks quiet applications as stale.</figcaption>
+</figure>
+
+When the candidate is ready to submit, clicking **Apply in Brave** (or running `jobhunt apply --cdp`) connects over Chrome DevTools Protocol to a dedicated Brave profile (`~/.config/jobhunt/brave-profile` on `127.0.0.1:9222`), spawning Brave detached without `--enable-automation` if it is not already running. Keeping `navigator.webdriver` false and preserving cookies in a dedicated job-search profile avoids the reCAPTCHA and anti-bot friction that ephemeral Playwright Chromium windows often trigger, without exposing the user's daily browser profile. The applier reuses idle blank tabs, prefills standard fields across Ashby, Greenhouse, Recruitee, Lever, and Teamtailor, attaches a per-job named CV copy (also available via **Copy CV path** as a full absolute path for manual file pickers), and watches staged tabs and popups in the background to mark confirmed submissions as applied. It always stops before CAPTCHAs, consent checkboxes, legal signatures, and the final Submit button.
+
+### Local Turso sync over a Unix socket
+
+Single-machine use runs on pure-Go WAL SQLite, with read-only CLI commands opening the database read-only. Multi-machine use replicates with Turso Cloud via zero-CGO `tursogo`, keeping a local replica synced on startup, every 30 seconds, and two seconds after writes in the CRM.
+
+One snag showed up immediately: `tursogo` holds an exclusive file lock on its local replica for the life of the process and exposes no `Close()` method. That blocked CLI commands whenever `jobhunt crm` was open. Falling back to Turso over HTTPS worked, but turned a local `jobhunt next` into a two-second network call and broke offline use.
+
+Because the binary already had a small Hrana v2 `database/sql` client, `jobhunt crm` now serves that same `/v2/pipeline` endpoint over a `0600` Unix socket (`data/jobhunt.sock`). While the CRM is open, CLI commands reuse its warm replica over the socket in about 12 milliseconds offline, see UI changes right away, and trigger background cloud pushes on write. When the CRM is closed, the CLI opens the local replica directly, or falls back to Turso HTTP if another process holds the lock.
+
+The embedded web UI is served on `127.0.0.1:4321` with `Host`-header checks and cross-origin guards on writes. All screenshots here were captured from the synthetic `examples/demo-seed` dataset.
