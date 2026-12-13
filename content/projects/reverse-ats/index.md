@@ -9,6 +9,7 @@ banner:
   kind: web-terminal
   domain: 127.0.0.1:4321
   command: jobhunt inbox
+  nativeChrome: true
   dashboard:
     light: ./screen-desktop-light.png
     dark: ./screen-desktop-dark.png

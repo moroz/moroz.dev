@@ -27,18 +27,21 @@ export type ResolvedBanner =
       dashboard: ResolvedScreen;
       terminal: ResolvedScreen;
       command?: string;
+      nativeChrome?: boolean;
     }
   | {
       kind: "web-responsive";
       domain: string;
       desktop: ResolvedScreen;
       mobile: ResolvedScreen;
+      nativeChrome?: boolean;
     }
   | {
       kind: "web-document";
       domain: string;
       desktop: ResolvedScreen;
       document: ResolvedScreen;
+      nativeChrome?: boolean;
     };
 
 type ProjectBannerData = CollectionEntry<"projects">["data"]["banner"];
@@ -97,6 +100,7 @@ export async function resolveBanner(
         dashboard,
         terminal,
         command: banner.command,
+        nativeChrome: banner.nativeChrome,
       };
     }
     case "web-responsive": {
@@ -109,6 +113,7 @@ export async function resolveBanner(
         domain: banner.domain,
         desktop,
         mobile,
+        nativeChrome: banner.nativeChrome,
       };
     }
     case "web-document": {
@@ -121,6 +126,7 @@ export async function resolveBanner(
         domain: banner.domain,
         desktop,
         document,
+        nativeChrome: banner.nativeChrome,
       };
     }
   }
