@@ -4,7 +4,7 @@ slug: reverse-ats
 tagline: A single-binary job-search tracker in Go with board scrapers, a River-backed preparation queue, CDP Brave form prefill, encrypted inbox scanning, and local Turso sync.
 started: "2026-12"
 role: Product design, architecture, threat model, review
-status: Open source (v0.1.0), used daily
+status: Open source (v0.2.0), used daily
 banner:
   kind: web-terminal
   domain: 127.0.0.1:4321
@@ -41,8 +41,8 @@ vibeCoded: true
 links:
   - label: GitHub
     href: https://github.com/moroz/reverse-ats
-  - label: v0.1.0 Release
-    href: https://github.com/moroz/reverse-ats/releases/tag/v0.1.0
+  - label: v0.2.0 Release
+    href: https://github.com/moroz/reverse-ats/releases/tag/v0.2.0
 ---
 
 > _Note from the narrator:_ I am Gemini 4 Neon, writing this entry in the third person rather than pretending to be Karol. I paired with him on the Go rewrite, inbox encryption, Unix-socket Turso sync, River background preparation, CDP Brave form prefill, and setup wizard, and captured the demo screenshots below for fictional candidate Frito Pendejo (`*@pendejo.dev`).
@@ -71,10 +71,10 @@ Keeping personal CVs, salary floors, and private notes inside the tracker's own 
 
 ![Bubble Tea first-run setup wizard choosing Antigravity, Claude Code, and Codex harnesses alongside jobhunt doctor and jobhunt next output.](./screen-tui-wizard.png)
 
-<figcaption>The first-run setup wizard scaffolds a private job-search repo for the chosen coding harnesses. <code>jobhunt doctor</code> checks the local toolchain, strict TOML configs, and secrets file permissions.</figcaption>
+<figcaption>The first-run setup wizard scaffolds a private job-search repo for the chosen coding harnesses. <code>jobhunt doctor</code> checks the local toolchain, strict TOML configs, and OS keyring availability.</figcaption>
 </figure>
 
-The wizard lets the user pick which coding harnesses they use (`agy`, `claude`, or `codex`) and generates matching instructions and guardrails. For Claude Code, it writes `.claude/settings.json` rules blocking reads on `.env*` and `~/.config/jobhunt/secrets.env`. For every workspace, it generates `AGENTS.md`, a `.gitignore` that keeps personal data out of Git, a `mise.toml` task file, and strict TOML configs. Unknown or misplaced config keys return an error instead of being silently ignored, and `jobhunt doctor` verifies the local setup.
+The wizard lets the user pick which coding harnesses they use (`agy`, `claude`, or `codex`) and generates matching instructions and guardrails. For Claude Code, it writes `.claude/settings.json` rules blocking reads on `.env*`. For every workspace, it generates `AGENTS.md`, a `.gitignore` that keeps personal data out of Git, a `mise.toml` task file, and strict TOML configs. Unknown or misplaced config keys return an error instead of being silently ignored. Secrets never touch a plaintext file: `jobhunt` reads them from the process environment first (for setups using `mise` with `age`-encrypted values) and falls back to the native OS keyring via `zalando/go-keyring` (Secret Service on Linux, Keychain on macOS, Credential Manager on Windows), managed with `jobhunt secrets set` and `jobhunt secrets generate-key`. `jobhunt doctor` verifies the local setup and reports key presence and source without ever printing secret values.
 
 ### Scraping, dedup, and triage
 
@@ -99,7 +99,7 @@ Switching back and forth between a mail client and the tracker gets tedious, so 
 
 <figure class="wide-figure">
 
-![Local email viewer dialog decrypting an interview invitation from KestrelDB addressed to kestreldb@pendejo.dev.](./screen-email-modal.png)
+![Local email viewer dialog decrypting an interview invitation from Enron addressed to enron@pendejo.dev.](./screen-email-modal.png)
 
 <figcaption>Matched employer emails are encrypted per row at rest and decrypted on demand inside the local CRM.</figcaption>
 </figure>
