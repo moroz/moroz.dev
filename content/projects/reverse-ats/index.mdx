@@ -1,0 +1,59 @@
+---
+title: Reverse ATS
+slug: reverse-ats
+tagline: A single-binary job-search tracker in Go with board scrapers, a River-backed preparation queue, Brave browser form prefill, encrypted inbox scanning, and local Turso sync.
+started: "2026-12"
+role: Product design, architecture, threat model, review
+status: Open source (v0.2.0), used daily
+banner:
+  kind: web-terminal
+  domain: 127.0.0.1:4321
+  command: jobhunt inbox
+  nativeChrome: true
+  dashboard:
+    light: ./screen-desktop-light.png
+    dark: ./screen-desktop-dark.png
+    alt: Reverse ATS workbench showing scored shortlisted roles on the left and a split-pane job detail view on the right with company application history, triage notes, and a stored application record. Demo data for Frito Pendejo.
+  terminal:
+    light: ./screen-terminal.png
+    alt: Terminal output showing jobhunt inbox scanning routing headers over JMAP, archiving confirmations and rejections, starting the local CRM with a Unix socket, and running jobhunt next in 12ms. Demo data.
+stack:
+  - Go
+  - Echo v5
+  - Bubble Tea
+  - Playwright (Go)
+  - React 19
+  - Vite
+  - Tailwind CSS 4
+  - SQLite
+  - Turso
+  - River
+  - BLAKE3
+  - ChaCha20-Poly1305
+  - JMAP
+  - IMAP
+highlights:
+  - Single static binary
+  - Queue view & River prep
+  - Brave form prefill
+  - Encrypted inbox & canary tests
+  - Local Turso sync + Unix socket
+vibeCoded: true
+links:
+  - label: GitHub
+    href: https://github.com/moroz/reverse-ats
+  - label: v0.2.0 Release
+    href: https://github.com/moroz/reverse-ats/releases/tag/v0.2.0
+---
+
+import Countdown from "./countdown.svelte";
+
+The existence of this portfolio entry is a recession indicator. Let me elaborate.
+
+In case you have been living under the rock for the past <a href="https://en.wikipedia.org/wiki/ChatGPT" target="_blank" rel="noopener noreferrer"><Countdown client:load since="2022-11-30" /></a>, looking for a job is an absolute shitshow in 2026.
+The only reason this project exists is because these days, finding a new job is much harder for me than it ever has been.
+I found my first job after applying to three companies. I found the second one after applying to some 25 companies. When I moved to Kaohsiung, I started a new job the same week I started looking for one.
+
+When finding a job is as easy as sending a few emails, there is no need to keep track of your applications. Unfortunately, this year the job market has been anything but good for me, and I had to start maintaining a Google Sheet of all the rejected applications.
+
+The idea behind a "reverse ATS"
