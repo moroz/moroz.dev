@@ -70,3 +70,8 @@
   from = "/u/injob"
   to = "/portfolio/injobs/"
   status = 301
+
+[[redirects]]
+  from = "/u/rats"
+  to = "/portfolio/reverse-ats/"
+  status = 301
