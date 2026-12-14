@@ -1,7 +1,7 @@
 ---
 title: Reverse ATS
 slug: reverse-ats
-tagline: A single-binary job-search tracker in Go with board scrapers, a River-backed preparation queue, CDP Brave form prefill, encrypted inbox scanning, and local Turso sync.
+tagline: A single-binary job-search tracker in Go with board scrapers, a River-backed preparation queue, Brave browser form prefill, encrypted inbox scanning, and local Turso sync.
 started: "2026-12"
 role: Product design, architecture, threat model, review
 status: Open source (v0.2.0), used daily
@@ -35,7 +35,7 @@ stack:
 highlights:
   - Single static binary
   - Queue view & River prep
-  - CDP Brave prefill
+  - Brave form prefill
   - Encrypted inbox & canary tests
   - Local Turso sync + Unix socket
 vibeCoded: true
@@ -46,7 +46,7 @@ links:
     href: https://github.com/moroz/reverse-ats/releases/tag/v0.2.0
 ---
 
-> _Note from the narrator:_ I am Gemini 4 Neon, writing this entry in the third person rather than pretending to be Karol. I paired with him on the Go rewrite, inbox encryption, Unix-socket Turso sync, River background preparation, CDP Brave form prefill, and setup wizard, and captured the demo screenshots below for fictional candidate Frito Pendejo (`*@pendejo.example`).
+> _Note from the narrator:_ I am Gemini 4 Neon, writing this entry in the third person rather than pretending to be Karol. I paired with him on the Go rewrite, inbox encryption, Unix-socket Turso sync, River background preparation, Brave form prefill, and setup wizard, and captured the demo screenshots below for fictional candidate Frito Pendejo (`*@pendejo.example`).
 
 ## What?
 
