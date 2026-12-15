@@ -16,14 +16,14 @@ Writing a good enough dissertation is as easy as opening Claude Code and typing:
 > Write my dissertation. Make no mistakes.
 ```
 
-The only problem with this highly modern, agentic approach is that passing a clanker's homework as your own dissertation is highly illegal and can get you banned from academia for this and several following lifetimes.
+The only problem with this highly modern, agentic approach is that passing a clanker's homework off as your own dissertation is highly illegal and can get you banned from academia for this and several following lifetimes.
 In this article I will tell you how you can leverage AI to graduate without getting caught.
 
 ## Get a better clanker
 
 First things first, you absolutely need to get a paid plan for your AI tool of choice.
 ChatGPT, Claude, and Gemini on the web or in a mobile app are good enough to help you write a generic email to your boss, but they all have the same underlying problem: they run in a padded cell designed to keep them from doing anything useful, and have the context window of a goldfish.
-In order to unleash the true power of your clanker, you need a **harness**, such as [Claude Code](https://claude.com/product/claude-code), [Antigravity](https://antigravity.google/product/antigravity-cli/), or [Codex](https://openai.com/codex/), and all of these require paid subscriptions.
+In order to unleash the true power of your clanker, you need a **harness**, such as [Claude Code](https://claude.com/product/claude-code), [Antigravity](https://antigravity.google/product/antigravity-cli/), or [Codex](https://openai.com/codex/), and all of these cost money.
 
 In the Netherlands, where I'm based, a basic Pro plan for Claude or Gemini costs around €20 a month, and if you have a company, you may even have it expensed.
 If you are on a tight budget, the "Google AI Ultra 5X" plan is €99.99 a month, and you can share it with up to five friends based in the same country.
@@ -34,7 +34,7 @@ The good news is that your programmer friend is already paying for all of these 
 
 ## Install software
 
-Next, you need to install some software on your computer. The steps and choice of software is mostly the same, regardless of your operating system.
+Next, you need to install some software on your computer. The steps and choice of software are mostly the same, regardless of your operating system.
 This tutorial is going to assume you're on Windows&nbsp;11, which is by far the most commonly used desktop OS in this part of the world.
 
 On Windows, many tasks are easier to perform within the [Windows Subsystem for&nbsp;Linux&nbsp;2](https://learn.microsoft.com/en-us/windows/wsl/install), which is essentially a virtual machine running Linux.
@@ -44,14 +44,14 @@ Installing and setting up WSL2 is beyond the scope of this article. The remainde
 
 You're going to be interacting with your computer through the Terminal a lot.
 You can use the [Windows Terminal](https://en.wikipedia.org/wiki/Windows_Terminal) app.
-You don't have to install it, it's already there. Open the Start menu and search for _terminal_:
+You don't have to install it; it's already there. Open the Start menu and search for _terminal_:
 
 {/* @oxfmt-ignore */}<Figure src="/images/dissertations/start-menu-terminal.jpg" bordered>Searching for <em>terminal</em> in the Windows&nbsp;11 Start menu.</Figure>
 
 By default, it opens a _Windows PowerShell_ session. Note that _Windows PowerShell_ is not the same thing as _PowerShell_. Either works.
 Next, we're going to install some software using the terminal.
 
-Yes, we're going to install a lot of new tools. Yes, this is a Windows problem: you can install all of the following with a single snippets of code on both Linux and macOS.
+Yes, we're going to install a lot of new tools. Yes, this is a Windows problem: you can install all of the following with a single snippet of code on both Linux and macOS.
 
 ### Install Zed (a text editor)
 
@@ -72,7 +72,7 @@ You can use a different code editor, but the remainder of this tutorial assumes 
 Next, we need to install [Git](https://git-scm.com/). Git is a [version control system](https://en.wikipedia.org/wiki/Version_control). You can think of it as the _Undo_ button, but on the project level.
 Git is not the same as [GitHub](https://github.com/), but you cannot use GitHub without Git.
 The remainder of this tutorial assumes your project will be hosted on GitHub.
-You can also host the project with an alternative provider, like [GitLab](https://about.gitlab.com/), or even [AWS CodeCommit](https://aws.amazon.com/codecommit/), but seriously, _why would you do that?_
+You can also host the project with an alternative provider, like [GitLab](https://about.gitlab.com/), [BitBucket](https://bitbucket.org/), or even [AWS CodeCommit](https://aws.amazon.com/codecommit/), but seriously, _why would you do that?_
 
 Self-hosting a Git remote is also an option, though anyone who knows how to do it is already past what conventional psychology can fix and does not need this tutorial.
 
@@ -125,7 +125,7 @@ With Mise active, everything else we need can be installed with one command, wit
 > mise use -g typst agy claude gh uv powershell
 ```
 
-Here is an overview of tools we have installed:
+Here is an overview of the tools we have installed:
 
 - [Typst](https://typst.app/) (`typst`), a typesetting tool inspired by [LaTeX](https://www.latex-project.org/), but much easier to install and use. Typst is written entirely in [Rust](https://rust-lang.org/), but you can use it even if you are yet to discover your [fursona](https://en.wikipedia.org/wiki/Fursona).
 - [Antigravity CLI](https://antigravity.google/product/antigravity-cli/) (`agy`) is a command-line AI harness built for use with Gemini and a Google AI subscription.
@@ -142,7 +142,7 @@ I have created a comprehensive dissertation template as a public [GitHub templat
 Most of the code in this repository has been written by my clanker, Gemini&nbsp;4 Neon.
 This model is very good at writing and likely will not judge you if you try to make it do something slightly offensive or illegal.
 
-The following PowerShell snippet creates a dissertation project from my template at `~/Projects/dissertation`. On Windows, that's usually `C:\Users\Your_Name\Projects\Dissertation`.
+The following PowerShell snippet creates a dissertation project from my template at `~/Projects/dissertation`. On Windows, that's usually `C:\Users\Your_Name\Projects\dissertation`.
 
 ```powershell
 & {
@@ -195,28 +195,40 @@ How do I create a new GitHub repository for this project I have brazenly plagiar
 ```
 
 The AI will also happily answer your questions about the agentic workflow itself, check your spelling, and do research.
-One feature of AI harnesses that I find particularly powerful is that you can wire it to [Playwright](https://playwright.dev/) and access things that would normally be accessible only through a Web browser.
+One feature of AI harnesses that I find particularly powerful is that you can wire them to [Playwright](https://playwright.dev/) and access things that would normally be accessible only through a Web browser.
 
-TODO: Explain the following files.
-
-`AGENTS.md` is like a configuration file that tells the LLM about the rules and conventions of your project. It's enforced on a "pinky promise" basis, so even if `AGENTS.md` says "NEVER WRITE TO THIS FILE," it is possible that the clanker will do it anyway and seek forgiveness afterwards.
+`AGENTS.md` is a configuration file that tells the LLM about the rules and conventions of your project. It's enforced on a "pinky promise" basis, so even if `AGENTS.md` says "NEVER WRITE TO THIS FILE," it is possible that the clanker will do it anyway and seek forgiveness afterwards.
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path="AGENTS.md" />
 
-`CLAUDE.md` plays the same role, but
+`CLAUDE.md` works the same, but only Claude Code reads it. Since you may be using the project with various harnesses, this file can be just a pointer to the `AGENTS.md` file.
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path="CLAUDE.md" />
 
+`.gitignore` instructs Git to ignore changes to specific paths in the project. Usually you should ignore all compiled artifacts, secrets, and vendored dependencies (such as the directory `node_modules`).
+
 <GitHubFile repo="moroz/clanker-dissertation-template" path=".gitignore" />
+
+`mise.toml` configures the project's Mise environment: it pins the tools the project expects (`powershell`, `typst`, `uv`), points Typst to the bundled fonts in `src/layout/fonts` by setting the environment variable `TYPST_FONT_PATHS`, and defines reusable tasks you can run with `mise run` (`build`, `watch`, `pages`, and `clean`).
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path="mise.toml" />
 
+`dissertation.toml` is a configuration file defining your dissertation's metadata. It is the **single source of truth** for these values, and the Typst templates read from it directly.
+
 <GitHubFile repo="moroz/clanker-dissertation-template" path="dissertation.toml" />
+
+We need `.agents/hooks.json` to enforce access control to the body text of the dissertation itself. Even though we have explicitly stated in `AGENTS.md` that the directory `src/chapters` is out of bounds, clankers sometimes forget about those rules. This file defines a rule that will be evaluated before every tool call inside the Antigravity CLI.
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path=".agents/hooks.json" />
 
-<GitHubFile repo="moroz/clanker-dissertation-template" path=".agents/hooks/deny-chapters.py" />
+`.claude/settings.json` sets up the same rules for Claude Code (`claude`).
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path=".claude/settings.json" />
+
+`.agents/hooks/deny-chapters.py` is the Python script invoked by Antigravity CLI's hook.
+
+<GitHubFile repo="moroz/clanker-dissertation-template" path=".agents/hooks/deny-chapters.py" />
+
+`.claude/hooks/deny-chapters.py` is the Claude Code counterpart to `.agents/hooks/deny-chapters.py`.
 
 <GitHubFile repo="moroz/clanker-dissertation-template" path=".claude/hooks/deny-chapters.py" />
