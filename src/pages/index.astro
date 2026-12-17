@@ -395,17 +395,17 @@ const projects = (await getProjects()).filter(
     pointer-events: none;
     background: linear-gradient(
       90deg,
-      rgba(251, 249, 243, 0.58) 0%,
-      rgba(251, 249, 243, 0.36) 52%,
-      rgba(251, 249, 243, 0.22) 100%
+      rgba(251, 249, 243, 0.44) 0%,
+      rgba(251, 249, 243, 0.26) 54%,
+      rgba(251, 249, 243, 0.14) 100%
     );
   }
   :global(.dark) .intro::after {
     background: linear-gradient(
       90deg,
-      rgba(20, 19, 17, 0.64) 0%,
-      rgba(20, 19, 17, 0.42) 52%,
-      rgba(20, 19, 17, 0.28) 100%
+      rgba(20, 19, 17, 0.5) 0%,
+      rgba(20, 19, 17, 0.3) 54%,
+      rgba(20, 19, 17, 0.16) 100%
     );
   }
   .landscape-dark {
@@ -418,8 +418,33 @@ const projects = (await getProjects()).filter(
     display: block;
   }
   .introduction {
+    position: relative;
+    isolation: isolate;
     container-type: inline-size;
     padding-block: 2rem;
+  }
+  .introduction::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -5.5rem -7.5rem -5.5rem -7.5rem;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 48% 48% at 48% 49%,
+      rgba(251, 249, 243, 0.72) 0%,
+      rgba(251, 249, 243, 0.56) 46%,
+      rgba(251, 249, 243, 0.22) 76%,
+      rgba(251, 249, 243, 0) 100%
+    );
+  }
+  :global(.dark) .introduction::before {
+    background: radial-gradient(
+      ellipse 48% 48% at 48% 49%,
+      rgba(20, 19, 17, 0.76) 0%,
+      rgba(20, 19, 17, 0.58) 46%,
+      rgba(20, 19, 17, 0.24) 76%,
+      rgba(20, 19, 17, 0) 100%
+    );
   }
   .figure {
     position: relative;
@@ -455,12 +480,15 @@ const projects = (await getProjects()).filter(
     font-weight: 600;
     white-space: nowrap;
     position: relative;
+    isolation: isolate;
   }
   .bio svg {
     position: absolute;
+    z-index: -1;
     left: -3%;
     width: 106%;
-    bottom: -4px;
+    bottom: -5px;
+    pointer-events: none;
   }
 
   .columns {
@@ -594,6 +622,9 @@ const projects = (await getProjects()).filter(
     }
     .introduction {
       padding-block: 1.75rem 2rem;
+    }
+    .introduction::before {
+      display: none;
     }
     .greeting {
       font-size: 1.125rem;
