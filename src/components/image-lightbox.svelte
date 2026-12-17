@@ -215,7 +215,7 @@
     >
       <!-- Top bar -->
       <div class="flex shrink-0 items-center justify-between gap-4 px-4 py-3 desktop:px-6">
-        <div class="flex items-center gap-3 font-mono text-xs text-white/70">
+        <div class="flex items-center gap-3 text-xs tabular-nums text-white/70">
           {#if items.length > 1}
             <span class="tabular-nums">{activeIndex + 1} / {items.length}</span>
           {/if}
