@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import landscapeLight from "@/assets/floating-pyramid-light.webp";
-import landscapeDark from "@/assets/floating-pyramid-dark.webp";
+import landscapeLight from "@/assets/surreal-beach-light.webp";
+import landscapeDark from "@/assets/surreal-beach-dark.webp";
 import RootLayout from "@layouts/RootLayout.astro";
 import Portrait from "@components/home/portrait.astro";
 import Contact from "@components/home/contact.astro";
@@ -134,7 +134,7 @@ const projects = (await getProjects()).filter(
     >
   </main>
   <footer slot="footer">
-    <p>© 2020–{new Date().getFullYear()} Karol Moroz</p>
+    <p>© 2008–{new Date().getFullYear()} Karol Moroz</p>
     <a href="#top">Back to top ↑</a>
   </footer>
 </RootLayout>
@@ -174,15 +174,33 @@ const projects = (await getProjects()).filter(
   }
   .landscape {
     position: absolute;
-    z-index: -1;
-    top: 0;
-    right: 0;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    width: auto;
-    max-width: none;
     object-fit: cover;
-    object-position: right bottom;
-    mask-image: linear-gradient(90deg, transparent 0%, #000b 28%, #000 50%);
+    object-position: center 36%;
+  }
+  .intro::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(251, 249, 243, 0.58) 0%,
+      rgba(251, 249, 243, 0.36) 52%,
+      rgba(251, 249, 243, 0.22) 100%
+    );
+  }
+  :global(.dark) .intro::after {
+    background: linear-gradient(
+      90deg,
+      rgba(20, 19, 17, 0.64) 0%,
+      rgba(20, 19, 17, 0.42) 52%,
+      rgba(20, 19, 17, 0.28) 100%
+    );
   }
   .landscape-dark {
     display: none;
@@ -192,11 +210,10 @@ const projects = (await getProjects()).filter(
   }
   :global(.dark) .landscape-dark {
     display: block;
-    mask-image: linear-gradient(90deg, transparent 0%, #0009 24%, #000 48%);
   }
   .introduction {
     container-type: inline-size;
-    padding-block: 2rem 3.75rem;
+    padding-block: 2rem;
   }
   .figure {
     position: relative;
@@ -220,10 +237,10 @@ const projects = (await getProjects()).filter(
     margin-left: -0.035em;
   }
   .bio {
-    margin: 1.125rem 0 2rem;
-    max-width: min(95%, 32rem);
-    font-size: clamp(1.125rem, 1.65vw, 1.375rem);
-    line-height: 1.54;
+    margin: 1rem 0 1.65rem;
+    max-width: min(92%, 27.5rem);
+    font-size: clamp(1.125rem, 1.55vw, 1.3125rem);
+    line-height: 1.52;
     letter-spacing: -0.02em;
     text-wrap: pretty;
   }
@@ -339,23 +356,30 @@ const projects = (await getProjects()).filter(
       border-bottom: 1px solid var(--hairline);
     }
     .landscape,
-    .figure {
+    .figure,
+    .intro::after {
       grid-row: 1;
       grid-column: 1;
       width: calc(100% / 0.88);
       max-width: none;
       margin-inline: calc(-6% / 0.88);
     }
+    .intro::after {
+      position: relative;
+      height: 100%;
+      background: rgba(251, 249, 243, 0.22);
+    }
+    :global(.dark) .intro::after {
+      background: rgba(20, 19, 17, 0.28);
+    }
     .landscape,
     :global(.dark) .landscape-dark {
       position: relative;
-      top: auto;
-      right: auto;
+      inset: auto;
       min-height: 0;
       height: 100%;
       width: calc(100% / 0.88);
-      object-position: right bottom;
-      mask-image: none;
+      object-position: 56% 58%;
     }
     .figure {
       min-height: 7rem;
