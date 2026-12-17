@@ -5,29 +5,36 @@ const projects = await getProjects();
 ---
 
 <footer
-  class="relative mt-auto border-t border-[var(--hairline-strong)] bg-[var(--surface-elevated)]"
+  class="relative mt-auto border-t border-[var(--hairline)] bg-[var(--surface-elevated)]"
 >
-  <div
-    class="desktop:px-8 desktop:pt-20 relative mx-auto max-w-6xl px-4 pt-16 pb-12"
-  >
+  <div class="site-footer-inner mx-auto pt-14 pb-10 desktop:pt-16">
     <div
-      class="desktop:grid-cols-[1.4fr_1fr_1fr] grid gap-12 border-b border-[var(--hairline)] pb-14"
+      class="grid gap-10 border-b border-[var(--hairline)] pb-12 desktop:grid-cols-[1.4fr_1fr_1fr] desktop:gap-12"
     >
       <div>
-        <h2 class="font-display desktop:text-5xl text-4xl leading-[1.02]">
+        <h2 class="font-display text-4xl leading-[1.02] text-[var(--ink)] desktop:text-5xl">
           Building something <em class="text-primary italic">worthwhile?</em>
         </h2>
-        <p
-          class="mt-4 max-w-md text-base leading-relaxed text-slate-700 dark:text-slate-200"
-        >
-          I am a Senior Full Stack Developer based in The Hague. I have worn
-          many hats over the course of my career. These days, I work mostly with
-          Go, TypeScript, and React.
+        <p class="mt-4 max-w-md text-base leading-relaxed text-[var(--ink-muted)]">
+          I’m a senior full-stack developer based in The Hague, Netherlands.
+          These days, I work mostly with Go, TypeScript, React, and PostgreSQL.
         </p>
         <a
           href="mailto:karol@moroz.dev"
-          class="group hover:border-primary hover:text-primary mt-6 inline-flex items-center gap-3 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-card)] px-6 py-3 text-base font-semibold text-[var(--ink)] transition"
+          class="group mt-6 inline-flex items-center gap-2.5 rounded-lg bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-[var(--surface)] transition hover:bg-[var(--color-primary)]"
         >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            class="h-4.5 w-4.5 shrink-0"
+          >
+            <rect x="2" y="4.5" width="20" height="15" rx="2.5"></rect>
+            <path d="m3 6 9 7 9-7"></path>
+          </svg>
           <span>karol@moroz.dev</span>
           <span
             aria-hidden="true"
@@ -38,14 +45,16 @@ const projects = await getProjects();
       </div>
 
       <div>
-        <p class="mb-4 text-base font-semibold text-[var(--ink)]">Portfolio</p>
-        <ul class="space-y-3 text-base font-medium">
+        <p class="mb-4 text-sm font-semibold tracking-tight text-[var(--ink)]">
+          Portfolio
+        </p>
+        <ul class="space-y-2.5 text-base font-medium">
           {
             projects.map((p) => (
               <li>
                 <a
                   href={`/portfolio/${p.data.slug}/`}
-                  class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+                  class="text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
                 >
                   {p.data.title}
                 </a>
@@ -56,26 +65,35 @@ const projects = await getProjects();
       </div>
 
       <div>
-        <p class="mb-4 text-base font-semibold text-[var(--ink)]">Elsewhere</p>
-        <ul class="space-y-3 text-base font-medium">
+        <p class="mb-4 text-sm font-semibold tracking-tight text-[var(--ink)]">
+          Elsewhere
+        </p>
+        <ul class="space-y-2.5 text-base font-medium">
+          <li>
+            <a
+              href="/"
+              class="text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
+              >Home</a
+            >
+          </li>
           <li>
             <a
               href="/portfolio/"
-              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              class="text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
               >Portfolio</a
             >
           </li>
           <li>
             <a
               href="/blog/"
-              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              class="text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
               >Blog</a
             >
           </li>
           <li>
             <a
               href="/videos/"
-              class="text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
+              class="text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
               >Videos</a
             >
           </li>
@@ -84,8 +102,20 @@ const projects = await getProjects();
               href="https://github.com/moroz"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
-              ><span>GitHub</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a
+              class="inline-flex items-center gap-1 text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
+              ><span>GitHub</span><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5 shrink-0"
+                ><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path
+                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                ></path></svg
+              ></a
             >
           </li>
           <li>
@@ -93,8 +123,20 @@ const projects = await getProjects();
               href="https://www.youtube.com/@KarolMoroz"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-slate-800 transition hover:text-primary dark:text-slate-200 dark:hover:text-primary"
-              ><span>YouTube</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a
+              class="inline-flex items-center gap-1 text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
+              ><span>YouTube</span><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5 shrink-0"
+                ><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path
+                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                ></path></svg
+              ></a
             >
           </li>
         </ul>
@@ -102,10 +144,20 @@ const projects = await getProjects();
     </div>
 
     <div
-      class="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-700 dark:text-slate-300"
+      class="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-[var(--ink-muted)]"
     >
       <p>&copy; 2008&ndash;{new Date().getFullYear()} Karol Moroz</p>
-      <p>Built with Astro</p>
+      <a
+        href="#top"
+        class="transition hover:text-[var(--color-primary)]"
+        >Back to top ↑</a
+      >
     </div>
   </div>
 </footer>
+
+<style>
+  .site-footer-inner {
+    width: var(--home-width);
+  }
+</style>

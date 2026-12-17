@@ -22,52 +22,69 @@ const yearCounts = new Map(years.map((y) => [y.year, y.count]));
 ---
 
 <RootLayout title="Blog">
-  <main class="desktop:pt-28 flex-1 pt-24 pb-16">
-    <div
-      class="desktop:px-5 mx-auto flex max-w-295 flex-col gap-14 px-4 xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start"
-    >
-      <div class="flex min-w-0 flex-col gap-8">
-        <h1
-          class="font-display desktop:pb-5 desktop:text-7xl border-b border-[var(--hairline-strong)] pb-4 text-5xl leading-none"
-        >
+  <main id="top" class="blog-main flex-1 pb-20">
+    <div class="blog-inner mx-auto">
+      <header
+        class="mb-12 border-b border-[var(--hairline)] pb-8 desktop:mb-14 desktop:flex desktop:items-end desktop:justify-between desktop:gap-10"
+      >
+        <h1 class="font-display text-5xl leading-[0.95] text-[var(--ink)] desktop:text-7xl">
           Blog
         </h1>
+        <p class="mt-4 max-w-md text-base leading-relaxed text-[var(--ink-muted)] desktop:mt-0 desktop:text-lg">
+          Notes on cryptography, Go, TypeScript, systems engineering, and building software.
+        </p>
+      </header>
 
-        {
-          currentSeries && (
-            <SeriesBox
-              series={currentSeries}
-              collapsible
-              {page}
-              class="desktop:hidden"
-            />
-          )
-        }
-
-        {
-          groupByYear(posts).map(({ year, posts }) => (
-            <YearSection {year} count={yearCounts.get(year)!} {posts} {page} />
-          ))
-        }
-
-        <Pagination totalPages={totalPageCount} {page} />
-
-        <MoreSeries
-          series={moreSeries}
-          variant="ruled"
-          {page}
-          class="desktop:hidden"
-        />
-      </div>
-
-      <aside
-        aria-label="Blog navigation"
-        class="mobile:hidden flex flex-col gap-7"
+      <div
+        class="flex flex-col gap-12 xl:grid xl:grid-cols-[minmax(0,1fr)_18.5rem] xl:items-start xl:gap-14"
       >
-        {currentSeries && <SeriesBox series={currentSeries} {page} />}
-        <MoreSeries series={moreSeries} variant="box" {page} />
-        <YearArchive {years} />
-      </aside>
+        <div class="flex min-w-0 flex-col gap-10">
+          {
+            currentSeries && (
+              <SeriesBox
+                series={currentSeries}
+                collapsible
+                {page}
+                class="desktop:hidden"
+              />
+            )
+          }
+
+          {
+            groupByYear(posts).map(({ year, posts }) => (
+              <YearSection {year} count={yearCounts.get(year)!} {posts} {page} />
+            ))
+          }
+
+          <Pagination totalPages={totalPageCount} {page} />
+
+          <MoreSeries
+            series={moreSeries}
+            variant="ruled"
+            {page}
+            class="desktop:hidden"
+          />
+        </div>
+
+        <aside
+          aria-label="Blog navigation"
+          class="mobile:hidden flex flex-col gap-7"
+        >
+          {currentSeries && <SeriesBox series={currentSeries} {page} />}
+          <MoreSeries series={moreSeries} variant="box" {page} />
+          <YearArchive {years} />
+        </aside>
+      </div>
     </div>
   </main>
 </RootLayout>
+
+<style>
+  .blog-main {
+    padding-top: calc(var(--header-height) + 2.25rem);
+  }
+
+  .blog-inner {
+    width: var(--home-width);
+  }
+</style>

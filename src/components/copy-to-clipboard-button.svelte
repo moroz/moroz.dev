@@ -33,11 +33,15 @@
   onclick={onClick}
   aria-label={success ? "Copied!" : `Copy ${label}`}
   title={`Copy ${label}`}
+  class="copy-btn relative flex h-8 min-w-32 cursor-pointer items-center justify-center gap-2 rounded-tr-sm bg-inherit px-4 text-center text-sm text-inherit transition hover:bg-black/6 dark:hover:bg-white/10"
 >
   {#if success}
-    <span class="success" aria-live="polite">
+    <span
+      class="absolute inset-0 flex items-center justify-center bg-inherit"
+      aria-live="polite"
+    >
       <svg
-        class="check-icon"
+        class="copy-check-icon hidden h-4 w-4"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -48,49 +52,14 @@
       >
         <path d="M20 6 9 17l-5-5" />
       </svg>
-      <span class="label">Copied!</span>
+      <span class="copy-label">Copied!</span>
     </span>
   {/if}
   <!-- Hide the original contents using visibility: hidden; to maintain the original width -->
   <div class={["contents", success && "invisible"]}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <use xlink:href="/icons/copy.svg" />
     </svg>
-    <span class="label">Copy {label}</span>
+    <span class="copy-label">Copy {label}</span>
   </div>
 </button>
-
-<style type="postcss">
-  @reference "@css/global.css";
-
-  .success {
-    @apply absolute inset-0 flex items-center justify-center bg-inherit;
-  }
-
-  svg {
-    @apply h-4;
-  }
-
-  .check-icon {
-    display: none;
-  }
-
-  button {
-    @apply relative flex h-8 min-w-32 cursor-pointer items-center justify-center gap-2 rounded-tr-sm bg-inherit px-4 text-center text-sm text-inherit transition hover:bg-slate-200/80 dark:hover:bg-white/10;
-  }
-
-  @media (max-width: 36rem) {
-    button.compact-mobile {
-      min-width: 2.25rem;
-      padding-inline: 0.625rem;
-    }
-
-    button.compact-mobile .label {
-      display: none;
-    }
-
-    button.compact-mobile .check-icon {
-      display: block;
-    }
-  }
-</style>

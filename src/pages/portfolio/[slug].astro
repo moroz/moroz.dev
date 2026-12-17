@@ -55,8 +55,8 @@ const totalCount = String(total).padStart(2, "0");
     >
     </div>
 
-    <main class="relative pt-24 pb-24 desktop:pt-28">
-      <div class="mx-auto max-w-6xl px-4 desktop:px-8">
+    <main id="top" class="case-main relative pb-24">
+      <div class="case-inner mx-auto">
         <nav class="mb-8 flex items-center justify-between text-sm font-medium">
           <a
             href="/portfolio/"
@@ -136,9 +136,9 @@ const totalCount = String(total).padStart(2, "0");
                       target="_blank"
                       rel="noopener noreferrer"
                       class:list={[
-                        "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition",
+                        "inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition",
                         i === 0
-                          ? "text-white hover:opacity-90 dark:text-black"
+                          ? "text-[#fbf9f3] hover:opacity-90 dark:text-[#191917]"
                           : "border border-[var(--hairline-strong)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--p-accent)] hover:text-[var(--p-accent)]",
                       ]}
                       style={
@@ -235,7 +235,7 @@ const totalCount = String(total).padStart(2, "0");
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition hover:opacity-85"
+                      class="inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-semibold transition hover:opacity-85"
                       style="border-color: color-mix(in srgb, var(--p-accent) 40%, transparent); color: var(--p-accent);"
                     >
                       <span>{link.label}</span>
@@ -296,3 +296,13 @@ const totalCount = String(total).padStart(2, "0");
     </main>
   </div>
 </RootLayout>
+
+<style>
+  .case-main {
+    padding-top: calc(var(--header-height) + 2rem);
+  }
+
+  .case-inner {
+    width: var(--home-width);
+  }
+</style>

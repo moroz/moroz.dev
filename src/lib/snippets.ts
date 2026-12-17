@@ -34,7 +34,8 @@ function mountSnippets() {
     wrapper.className = "snippet-wrapper";
 
     const buttonContainer = document.createElement("div");
-    buttonContainer.className = "sticky top-[4.5rem] z-10";
+    buttonContainer.className = "sticky z-10";
+    buttonContainer.style.top = "calc(var(--header-height) + 0.5rem)";
 
     // Insert wrapper before snippet first
     snippet.parentNode?.insertBefore(wrapper, snippet);

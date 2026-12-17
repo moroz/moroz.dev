@@ -35,12 +35,17 @@ const documentTitle = series ? `${title} – ${kicker}` : title;
     slot="nav"
     href="/blog/"
     data-back
-    class="not-prose text-primary hover:text-primary-hover text-sm font-semibold"
+    class="not-prose group inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
   >
-  <span aria-hidden="true">«</span> Back to the blog
+    <span
+      aria-hidden="true"
+      class="inline-block transition-transform duration-200 group-hover:-translate-x-1"
+      >←</span
+    >
+    <span>Back to the blog</span>
   </a>
-  <p class="text-center">
-    <strong>Karol Moroz</strong>{
+  <p class="text-center text-sm text-[var(--ink-muted)]">
+    <strong class="font-semibold text-[var(--ink)]">Karol Moroz</strong>{
       post.data.datePrecision === "month" ? ", " : " on "
     }<PostDate
       date={post.data.date}
@@ -48,12 +53,12 @@ const documentTitle = series ? `${title} – ${kicker}` : title;
     />
   </p>
 
-  <div class="content mx-auto my-8" lang={post.data.lang}>
+  <div class="content mx-auto my-10" lang={post.data.lang}>
     {
       post.data.unlisted && (
         <aside
           role="note"
-          class="not-prose mb-8 rounded-sm border border-[var(--hairline-strong)] border-l-4 border-l-amber-500 bg-[var(--surface-elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-muted)]"
+          class="not-prose mb-8 rounded-sm border border-[var(--hairline-strong)] border-l-4 border-l-[var(--accent)] bg-[var(--surface-elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-muted)]"
         >
           <strong class="font-semibold text-[var(--ink)]">Unlisted post:</strong>{" "}
           This article is a work in progress and isn't listed on the blog or

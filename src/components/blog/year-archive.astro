@@ -9,16 +9,19 @@ interface Props {
 const { years } = Astro.props;
 ---
 
-<section class="flex flex-col gap-2">
+<section class="flex flex-col gap-2.5">
   <SectionLabel>Archive</SectionLabel>
   <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm tabular-nums">
     {
       years.map((y) => (
         <li>
-          <a href={yearHref(y)} class="text-primary hover:text-primary-hover">
+          <a
+            href={yearHref(y)}
+            class="text-primary hover:text-primary-hover font-medium transition-colors"
+          >
             {y.year}
           </a>{" "}
-          <span class="text-slate-600 dark:text-gray-400">{y.count}</span>
+          <span class="text-[var(--ink-muted)]">{y.count}</span>
         </li>
       ))
     }

@@ -34,8 +34,8 @@ html {
     "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono",
     "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
 
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
+  --color-primary: #b5350e;
+  --color-primary-hover: #8f2809;
 }
 
 @custom-variant mobile {
@@ -45,30 +45,45 @@ html {
 }
 
 :root {
-  --surface: #ffffff;
-  --surface-elevated: #f5f6f8;
-  --surface-card: #ffffff;
-  --ink: #0d0f14;
-  --ink-muted: #4b5563;
-  --ink-subtle: #525b6b;
-  --hairline: rgba(13, 15, 20, 0.1);
-  --hairline-strong: rgba(13, 15, 20, 0.2);
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --accent-glow: rgba(29, 78, 216, 0.1);
+  --surface: #fbf9f3;
+  --surface-elevated: #f3efe5;
+  --surface-card: #fffdf8;
+  --ink: #191917;
+  --ink-muted: #595950;
+  --ink-subtle: #6e6d63;
+  --hairline: #d1cfc7;
+  --hairline-strong: #b9b6ac;
+  --accent: #ff5325;
+  --color-primary: #b5350e;
+  --color-primary-hover: #8f2809;
+  --accent-glow: rgba(255, 83, 37, 0.11);
+  --header-height: clamp(4.5rem, 10svh, 5.625rem);
+  --home-width: min(88%, 70rem);
 
   @variant dark {
-    --surface: #06070a;
-    --surface-elevated: #0f1117;
-    --surface-card: #0c0e14;
-    --ink: #f3f4f6;
-    --ink-muted: #b0b7c3;
-    --ink-subtle: #97a0ae;
-    --hairline: rgba(243, 244, 246, 0.1);
-    --hairline-strong: rgba(243, 244, 246, 0.2);
-    --color-primary: #f59e0b;
-    --color-primary-hover: #fbbf24;
-    --accent-glow: rgba(245, 158, 11, 0.15);
+    --surface: #1c1b19;
+    --surface-elevated: #252420;
+    --surface-card: #22211e;
+    --ink: #fbf9f3;
+    --ink-muted: #ccc9c2;
+    --ink-subtle: #a3a098;
+    --hairline: #494741;
+    --hairline-strong: #625f58;
+    --color-primary: #ff906c;
+    --color-primary-hover: #ffb299;
+    --accent-glow: rgba(255, 144, 108, 0.16);
+  }
+}
+
+@media (max-width: 49.999rem) {
+  :root {
+    --header-height: 4.375rem;
+  }
+}
+
+@media (max-width: 49.999rem) and (max-height: 46rem) {
+  :root {
+    --header-height: 3.75rem;
   }
 }
 
@@ -190,13 +205,13 @@ html {
 /* Reading progress bar on case studies */
 .reading-progress {
   position: fixed;
-  top: 4rem;
+  top: var(--header-height);
   left: 0;
   height: 2px;
   width: 100%;
   transform-origin: 0 50%;
   transform: scaleX(0);
-  background: var(--p-accent, var(--color-primary));
+  background: var(--p-accent, var(--accent));
   z-index: 30;
   pointer-events: none;
 }
@@ -205,7 +220,7 @@ html {
 :not(pre) > code,
 .prose :not(pre) > code,
 .content :not(pre) > code {
-  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] break-words text-blue-900 dark:bg-white/10 dark:text-amber-200;
+  @apply rounded bg-[#efebe0] px-1.5 py-0.5 font-mono text-[0.9em] break-words text-[#8f2809] dark:bg-white/10 dark:text-[#ffb89e];
 
   &:after,
   &:before {
@@ -223,7 +238,7 @@ html {
   }
 
   .snippet-wrapper {
-    @apply overflow-clip rounded-sm border border-solid border-slate-300 dark:border-white/10 dark:bg-[#14171f];
+    @apply overflow-clip rounded-sm border border-solid border-[var(--hairline-strong)] bg-[var(--surface-elevated)] dark:border-white/12 dark:bg-[#161513];
   }
 }
 
@@ -240,7 +255,7 @@ html {
   --tw-prose-quotes: var(--ink);
   --tw-prose-quote-borders: var(--p-accent, var(--color-primary));
 
-  --tw-prose-invert-body: #d4d8e0;
+  --tw-prose-invert-body: #e4e1d8;
   --tw-prose-invert-headings: var(--ink);
   --tw-prose-invert-links: var(--p-accent, var(--color-primary));
   --tw-prose-invert-bold: var(--ink);
@@ -281,7 +296,7 @@ html {
 
 .snippet-wrapper {
   @variant not-dark {
-    @apply bg-stone-100/70;
+    background-color: var(--surface-elevated);
   }
 }
 
@@ -291,10 +306,30 @@ html {
     @apply transition;
 
     color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
     font-style: var(--shiki-dark-font-style) !important;
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+}
+
+.astro-code {
+  @variant dark {
+    background-color: #1f1e1b !important;
+  }
+}
+
+@media (max-width: 36rem) {
+  .copy-btn.compact-mobile {
+    min-width: 2.25rem;
+    padding-inline: 0.625rem;
+  }
+
+  .copy-btn.compact-mobile .copy-label {
+    display: none;
+  }
+
+  .copy-btn.compact-mobile .copy-check-icon {
+    display: block;
   }
 }
 

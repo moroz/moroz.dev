@@ -15,25 +15,25 @@ const { title, kicker, documentTitle = title, noindex = false } = Astro.props;
 
 <RootLayout title={documentTitle} {noindex}>
   <div class="reading-progress" aria-hidden="true"></div>
-  <main class="flex-1 pt-24 pb-20 desktop:pt-28">
-    <div class="mobile:px-4">
+  <main id="top" class="page-main flex-1 pb-20">
+    <div class="page-inner mx-auto">
       {
         Astro.slots.has("nav") && (
-          <nav class="prose xl:prose-lg mx-auto mt-2 mb-6">
+          <nav class="prose xl:prose-lg mx-auto mb-6">
             <slot name="nav" />
           </nav>
         )
       }
       {
         kicker && (
-          <p class="container mx-auto mt-4 max-w-180 text-center text-sm font-medium text-[var(--ink-muted)]">
+          <p class="mx-auto mt-4 max-w-180 text-center text-sm font-medium text-[var(--ink-muted)]">
             {kicker}
           </p>
         )
       }
       <h1
         class:list={[
-          "font-display container mx-auto mb-8 max-w-220 text-center text-4xl leading-[1.02] desktop:text-6xl",
+          "font-display mx-auto mb-6 max-w-220 text-center text-4xl leading-[1.02] text-[var(--ink)] desktop:text-6xl",
           kicker ? "mt-3" : "mt-4",
         ]}
       >
@@ -43,3 +43,13 @@ const { title, kicker, documentTitle = title, noindex = false } = Astro.props;
     </div>
   </main>
 </RootLayout>
+
+<style>
+  .page-main {
+    padding-top: calc(var(--header-height) + 2.25rem);
+  }
+
+  .page-inner {
+    width: var(--home-width);
+  }
+</style>

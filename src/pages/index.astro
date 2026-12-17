@@ -334,23 +334,6 @@ const projects = (await getProjects()).filter(
   });
 </script>
 <style>
-  :global(body.home) {
-    --surface: #fbf9f3;
-    --ink: #191917;
-    --ink-muted: #595950;
-    --hairline: #d1cfc7;
-    --accent: #ff5325;
-    --color-primary: #b5350e;
-    --header-height: clamp(4.5rem, 10svh, 5.625rem);
-    --home-width: min(88%, 70rem);
-  }
-  :global(.dark body.home) {
-    --surface: #1c1b19;
-    --ink: #fbf9f3;
-    --ink-muted: #ccc9c2;
-    --hairline: #494741;
-    --color-primary: #ff906c;
-  }
   .columns,
   footer {
     width: var(--home-width);
@@ -581,9 +564,6 @@ const projects = (await getProjects()).filter(
     }
   }
   @media (max-width: 49.999rem) {
-    :global(body.home) {
-      --header-height: 4.375rem;
-    }
     .intro {
       grid-template-columns: 100%;
       align-content: center;
@@ -654,9 +634,6 @@ const projects = (await getProjects()).filter(
     }
   }
   @media (max-width: 49.999rem) and (max-height: 46rem) {
-    :global(body.home) {
-      --header-height: 3.75rem;
-    }
     .introduction {
       padding-block: 1rem 1.25rem;
     }

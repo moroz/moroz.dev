@@ -20,8 +20,10 @@ const { series, variant, class: className, page } = Astro.props;
   series.length > 0 && (
     <section
       class:list={[
-        "flex flex-col gap-2 border-slate-200 dark:border-gray-800",
-        variant === "box" ? "rounded-xl border p-5" : "border-t pt-5",
+        "flex flex-col gap-2 border-[var(--hairline)]",
+        variant === "box"
+          ? "rounded-xl border bg-[var(--surface-card)] p-5"
+          : "border-t pt-5",
         className,
       ]}
     >
@@ -29,7 +31,7 @@ const { series, variant, class: className, page } = Astro.props;
       {series.map((s) => (
         <a
           href={postHref(s.parts[0].id, page)}
-          class="text-primary hover:text-primary-hover flex min-h-8 items-center font-semibold"
+          class="text-primary hover:text-primary-hover flex min-h-8 items-center text-sm font-semibold transition-colors"
         >
           {s.name} — {plural(s.parts.length, "part")}
         </a>

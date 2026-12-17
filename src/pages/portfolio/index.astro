@@ -10,19 +10,19 @@ const projects = await getProjects();
   title="Portfolio"
   description="Selected projects by Karol Moroz: end-to-end encrypted mobile apps, Go backends, developer tools, and client migrations."
 >
-  <main class="relative flex-1 overflow-x-clip pt-24 pb-24 desktop:pt-32">
+  <main id="top" class="portfolio-main relative flex-1 overflow-x-clip pb-24">
     <div
-      class="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full opacity-50 blur-3xl dark:opacity-100"
+      class="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full opacity-55 blur-3xl dark:opacity-100"
       style="background: radial-gradient(circle, var(--accent-glow), transparent 70%);"
       aria-hidden="true"
     >
     </div>
 
-    <div class="relative mx-auto max-w-6xl px-4 desktop:px-8">
+    <div class="portfolio-inner relative mx-auto">
       <header
-        class="mb-14 border-b border-[var(--hairline)] pb-10 desktop:mb-16 desktop:flex desktop:items-end desktop:justify-between desktop:gap-10"
+        class="mb-12 border-b border-[var(--hairline)] pb-8 desktop:mb-14 desktop:flex desktop:items-end desktop:justify-between desktop:gap-10"
       >
-        <h1 class="font-display text-5xl leading-[0.95] desktop:text-7xl">
+        <h1 class="font-display text-5xl leading-[0.95] text-[var(--ink)] desktop:text-7xl">
           Portfolio
         </h1>
         <p class="mt-4 max-w-md text-base leading-relaxed text-[var(--ink-muted)] desktop:mt-0 desktop:text-lg">
@@ -40,3 +40,13 @@ const projects = await getProjects();
     </div>
   </main>
 </RootLayout>
+
+<style>
+  .portfolio-main {
+    padding-top: calc(var(--header-height) + 2.25rem);
+  }
+
+  .portfolio-inner {
+    width: var(--home-width);
+  }
+</style>

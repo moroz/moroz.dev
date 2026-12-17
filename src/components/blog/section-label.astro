@@ -1,5 +1,5 @@
 ---
-// Small monospace heading for sidebar boxes.
+// Small heading for sidebar boxes.
 interface Props {
   class?: string;
 }
@@ -8,8 +8,8 @@ const { class: className } = Astro.props;
 
 <h2
   class:list={[
-    "text-sm font-semibold",
-    className ?? "text-slate-700 dark:text-gray-300",
+    "text-xs font-semibold tracking-wider uppercase",
+    className ?? "text-[var(--ink-muted)]",
   ]}
 >
   <slot />

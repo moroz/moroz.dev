@@ -23,10 +23,10 @@ const { series, collapsible = false, class: className, page } = Astro.props;
           <span class="label">
             Series · {plural(series.parts.length, "part")}
           </span>
-          <span class="leading-snug font-bold">{series.name}</span>
+          <span class="font-display text-lg leading-snug">{series.name}</span>
         </span>
         <svg
-          class="chevron shrink-0 text-amber-400"
+          class="chevron shrink-0"
           aria-hidden="true"
           width="20"
           height="20"
@@ -51,7 +51,7 @@ const { series, collapsible = false, class: className, page } = Astro.props;
   ) : (
     <section class:list={["box flex flex-col gap-3 p-5", className]}>
       <h2 class="label">Series</h2>
-      <p class="text-lg leading-snug font-bold">{series.name}</p>
+      <p class="font-display text-xl leading-snug">{series.name}</p>
       <ol class="parts pl-5">
         {series.parts.map((p) => (
           <li>
@@ -67,11 +67,25 @@ const { series, collapsible = false, class: className, page } = Astro.props;
   @reference "@css/global.css";
 
   .box {
-    @apply rounded-xl bg-slate-900 text-slate-50 dark:border dark:border-gray-700 dark:bg-gray-900;
+    border-radius: 0.75rem;
+    background: #191917;
+    color: #fbf9f3;
+    border: 1px solid #35332e;
+  }
+
+  :global(.dark) .box {
+    background: var(--surface-elevated);
+    border-color: var(--hairline);
   }
 
   .label {
-    @apply text-sm font-semibold text-amber-400;
+    @apply text-xs font-semibold tracking-wider uppercase;
+    color: #ff906c;
+  }
+
+  .chevron {
+    color: #ff906c;
+    transition: transform 150ms ease;
   }
 
   summary {
@@ -87,10 +101,15 @@ const { series, collapsible = false, class: className, page } = Astro.props;
   }
 
   .parts {
-    @apply flex list-decimal flex-col gap-1.5 leading-snug;
+    @apply flex list-decimal flex-col gap-2 text-sm leading-snug;
 
     a {
-      @apply text-slate-200 transition hover:text-amber-300 dark:text-gray-300;
+      color: #e4e1d8;
+      transition: color 150ms ease;
+    }
+
+    a:hover {
+      color: #ff906c;
     }
   }
 </style>

@@ -34,11 +34,9 @@
 
 <header
   class:home
-  class="fixed inset-x-0 top-0 z-20 flex h-16 items-center border-b border-[var(--hairline)] bg-[var(--surface)]/80 backdrop-blur-xl transition-colors"
+  class="fixed inset-x-0 top-0 z-20 flex items-center bg-[var(--surface)] transition-colors"
 >
-  <div
-    class="desktop:px-8 mx-auto flex h-full w-full max-w-6xl items-center justify-between px-4"
-  >
+  <div class="header-inner mx-auto flex h-full items-center justify-between">
     <Logo />
     <div class="hamburger-wrapper desktop:hidden">
       <Hamburger bind:open />
@@ -61,74 +59,48 @@
             </a>
           </li>
         {/each}
-        {#if !home}
-          <li
-            class="desktop:ml-2 desktop:border-l desktop:border-[var(--hairline)] desktop:pl-2"
-          >
-            <DarkModeToggle />
-          </li>
-        {/if}
       </ul>
     </nav>
     {#if home}
       <Unicorn />
-      <div class="mobile:ml-auto h-11"><DarkModeToggle /></div>
     {/if}
+    <div class="mobile:ml-auto h-11"><DarkModeToggle /></div>
   </div>
 </header>
 
 <style>
   @reference "@css/global.css";
 
+  header {
+    height: var(--header-height);
+  }
+
+  .header-inner {
+    width: var(--home-width);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
   li {
     @apply h-full;
   }
 
   nav a {
-    @apply relative inline-flex h-full items-center gap-2 px-4 text-sm font-medium tracking-wide text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)];
-  }
-
-  nav a.active {
-    @apply text-[var(--ink)];
-  }
-
-  .active-dot {
-    @apply mobile:hidden bg-primary absolute right-4 bottom-0 left-4 h-[2px] rounded-full;
-  }
-
-  .hamburger-wrapper {
-    --color: var(--ink);
-  }
-
-  header.home {
-    height: var(--header-height);
-    border: 0;
-    background: var(--surface);
-    backdrop-filter: none;
-  }
-
-  .home > div {
-    width: var(--home-width);
-    padding: 0;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .home nav {
-    margin-left: auto;
-  }
-
-  .home nav a {
+    @apply relative inline-flex h-full items-center gap-2 px-4 transition-colors;
     color: var(--ink);
     font-size: 1rem;
-    letter-spacing: normal;
     font-weight: 550;
   }
 
-  .home nav a:hover {
+  nav a:hover {
     color: var(--color-primary);
   }
 
-  .home .active-dot {
+  .active-dot {
+    @apply mobile:hidden absolute;
     bottom: calc(50% - 1.3rem);
     left: 0.75rem;
     right: 0.75rem;
@@ -139,8 +111,12 @@
     rotate: -3deg;
   }
 
+  .hamburger-wrapper {
+    --color: var(--ink);
+  }
+
   @media (max-width: calc(50rem - 1px)) {
-    .home .hamburger-wrapper {
+    .hamburger-wrapper {
       --layer-height: 2px;
       --layer-width: 22px;
       --layer-spacing: 5px;
@@ -150,21 +126,23 @@
       order: 1;
     }
 
-    .home nav {
+    nav {
       top: var(--header-height);
       height: auto;
     }
   }
 
   nav:not(.open) {
-    @apply mobile:fixed mobile:hidden inset-0 top-16 z-20;
+    @apply mobile:fixed mobile:hidden inset-0 z-20;
+    top: var(--header-height);
   }
 
   nav.open {
-    @apply mobile:fixed inset-0 top-16 z-20 bg-[var(--surface)];
+    @apply mobile:fixed inset-0 z-20 bg-[var(--surface)];
+    top: var(--header-height);
 
     ul {
-      @apply flex-col items-start px-4 py-4;
+      @apply flex-col items-start px-6 py-4;
     }
 
     li {

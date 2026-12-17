@@ -11,7 +11,7 @@ const { page: currentPage, totalPages } = Astro.props;
 {
   totalPages > 1 && (
     <nav aria-label="Pagination">
-      <ul class="mobile:hidden mx-auto flex w-min gap-4">
+      <ul class="mobile:hidden mx-auto flex w-min gap-3">
         {Array.from({ length: totalPages }).map((_, page) => (
           <li>
             <a
@@ -32,7 +32,7 @@ const { page: currentPage, totalPages } = Astro.props;
         ) : (
           <span />
         )}
-        <span class="text-sm text-slate-600 dark:text-gray-400">
+        <span class="text-sm tabular-nums text-[var(--ink-muted)]">
           Page {currentPage} of {totalPages}
         </span>
         {currentPage < totalPages ? (
@@ -51,14 +51,14 @@ const { page: currentPage, totalPages } = Astro.props;
   @reference "@css/global.css";
 
   .number {
-    @apply inline-flex h-12 w-12 items-center justify-center rounded bg-slate-200 text-center text-lg font-bold transition hover:bg-slate-300 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--hairline)] bg-[var(--surface-card)] text-center text-base font-semibold tabular-nums text-[var(--ink)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)];
   }
 
   .active {
-    @apply bg-primary hover:bg-primary-hover text-white dark:text-black;
+    @apply border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--surface)];
   }
 
   .step {
-    @apply inline-flex min-h-11 items-center rounded-md border-2 border-slate-900 px-4 font-bold dark:border-gray-300;
+    @apply inline-flex min-h-11 items-center rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface-card)] px-4 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)];
   }
 </style>

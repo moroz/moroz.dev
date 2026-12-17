@@ -38,15 +38,23 @@ export interface ProjectTheme {
 }
 
 const DEFAULT_THEME: ProjectTheme = {
-  accentLight: "#1e3a8a",
-  accentDark: "#fbbf24",
-  tintLight: "#eef2ff",
-  tintDark: "#0c101d",
-  glowLight: "rgba(30, 58, 138, 0.14)",
-  glowDark: "rgba(251, 191, 36, 0.20)",
+  accentLight: "#b5350e",
+  accentDark: "#ff906c",
+  tintLight: "#f6efe9",
+  tintDark: "#241d19",
+  glowLight: "rgba(255, 83, 37, 0.12)",
+  glowDark: "rgba(255, 144, 108, 0.18)",
 };
 
 const PROJECT_THEMES: Record<string, ProjectTheme> = {
+  "reverse-ats": {
+    accentLight: "#3b3f44",
+    accentDark: "#d8d6cf",
+    tintLight: "#efeee9",
+    tintDark: "#21211f",
+    glowLight: "rgba(59, 63, 68, 0.13)",
+    glowDark: "rgba(216, 214, 207, 0.16)",
+  },
   duongondro: {
     accentLight: "#7a1f2e",
     accentDark: "#f0a0ab",

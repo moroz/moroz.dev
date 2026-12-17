@@ -55,7 +55,7 @@
   @reference "@css/global.css";
 
   header {
-    @apply relative -mt-px flex items-center justify-between border-y border-solid border-slate-300 bg-stone-100 pl-4 shadow-xs dark:border-white/10 dark:bg-[#14171f];
+    @apply relative -mt-px flex items-center justify-between border-y border-solid border-[var(--hairline-strong)] bg-[var(--surface-elevated)] pl-4 shadow-xs dark:border-white/12 dark:bg-[#161513];
   }
 
   header::before {
