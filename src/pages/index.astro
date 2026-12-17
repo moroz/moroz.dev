@@ -1,7 +1,6 @@
 ---
-import "@fontsource/caveat/latin-700.css";
-import Lettering from "@/assets/karol-moroz.svg";
-import landscape from "@/assets/floating-pyramid.webp";
+import landscapeLight from "@/assets/floating-pyramid-light.webp";
+import landscapeDark from "@/assets/floating-pyramid-dark.webp";
 import RootLayout from "@layouts/RootLayout.astro";
 import Portrait from "@components/home/portrait.astro";
 import Contact from "@components/home/contact.astro";
@@ -32,19 +31,24 @@ const projects = (await getProjects()).filter(
   <main id="top">
     <section class="intro" aria-labelledby="name">
       <img
-        class="landscape"
-        src={landscape.src}
-        width={landscape.width}
-        height={landscape.height}
+        class="landscape landscape-light"
+        src={landscapeLight.src}
+        width={landscapeLight.width}
+        height={landscapeLight.height}
+        alt=""
+        fetchpriority="high"
+      />
+      <img
+        class="landscape landscape-dark"
+        src={landscapeDark.src}
+        width={landscapeDark.width}
+        height={landscapeDark.height}
         alt=""
         fetchpriority="high"
       />
       <div class="introduction">
         <p class="greeting">Hello World! My name is</p>
-        <h1 id="name">
-          <span class="sr-only">Karol Moroz</span>
-          <Lettering class="h-auto w-full" aria-hidden="true" />
-        </h1>
+        <h1 id="name">Karol Moroz.</h1>
         <p class="bio">
           I’m a senior full-stack developer based in <b
             >The Hague<svg aria-hidden="true" viewBox="0 0 68 6"
@@ -162,33 +166,49 @@ const projects = (await getProjects()).filter(
   .landscape {
     position: absolute;
     z-index: -1;
-    width: 100%;
+    top: 0;
+    right: 0;
     height: 100%;
+    width: auto;
+    max-width: none;
     object-fit: cover;
-    object-position: 89% 35%;
-    mask-image: linear-gradient(90deg, #0009 30%, #000 65%);
+    object-position: right bottom;
+    mask-image: linear-gradient(90deg, transparent 0%, #000b 28%, #000 50%);
   }
-  :global(.dark) .landscape {
-    filter: brightness(0.68);
-    mask-image: linear-gradient(90deg, #0001 10%, #0003 42%, #000 75%);
+  .landscape-dark {
+    display: none;
+  }
+  :global(.dark) .landscape-light {
+    display: none;
+  }
+  :global(.dark) .landscape-dark {
+    display: block;
+    mask-image: linear-gradient(90deg, transparent 0%, #0009 24%, #000 48%);
   }
   .introduction {
+    container-type: inline-size;
     padding-block: 2rem 3.75rem;
   }
   .figure {
     position: relative;
     align-self: stretch;
   }
+  /* Temporary typographic greeting until replaced with Karol's handwriting graphic. */
   .greeting {
-    font:
-      700 clamp(1.75rem, 2.7vw, 2.375rem) / 1.2 Caveat,
-      cursive;
+    font: italic 400 clamp(1.125rem, 1.8vw, 1.5rem) / 1.3 var(--font-mono);
+    letter-spacing: -0.03em;
     transform-origin: left;
-    rotate: -4deg;
-    margin-bottom: 1.25rem;
+    rotate: -2.5deg;
+    margin-bottom: 0.95rem;
   }
   h1 {
-    width: 90%;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 88%;
+    font-size: min(17cqw, 6.8rem);
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+    margin-left: -0.035em;
   }
   .bio {
     margin: 1.125rem 0 2rem;
@@ -199,7 +219,7 @@ const projects = (await getProjects()).filter(
     text-wrap: pretty;
   }
   .bio b {
-    font-weight: 580;
+    font-weight: 600;
     white-space: nowrap;
     position: relative;
   }
@@ -240,7 +260,7 @@ const projects = (await getProjects()).filter(
   .section-title a {
     gap: 0.4rem;
     letter-spacing: -0.03em;
-    font-weight: 580;
+    font-weight: 600;
   }
   .columns a > svg:last-child {
     width: 1.2rem;
@@ -309,25 +329,28 @@ const projects = (await getProjects()).filter(
       margin-inline: calc(-6% / 0.88);
     }
     .landscape,
-    :global(.dark) .landscape {
+    :global(.dark) .landscape-dark {
       position: relative;
+      top: auto;
+      right: auto;
       min-height: 0;
       height: 100%;
-      object-position: right center;
+      width: calc(100% / 0.88);
+      object-position: right bottom;
       mask-image: none;
     }
     .figure {
-      min-height: clamp(8rem, 70svh - 19rem, 18rem);
+      min-height: 7rem;
     }
     .introduction {
       padding-block: 1.75rem 2rem;
     }
     .greeting {
-      font-size: 1.625rem;
-      margin-bottom: 0.625rem;
+      font-size: 1.125rem;
+      margin-bottom: 0.5rem;
     }
     h1 {
-      width: min(100%, 28rem);
+      font-size: min(17.5cqw, 5rem);
     }
     .bio {
       max-width: 100%;
@@ -357,7 +380,7 @@ const projects = (await getProjects()).filter(
       padding-block: 1rem 1.25rem;
     }
     .greeting {
-      font-size: 1.5rem;
+      font-size: 1.0625rem;
     }
     .bio {
       margin: 0.5rem 0 1rem;
