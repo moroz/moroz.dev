@@ -1,0 +1,63 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class="size-11 shrink-0 text-[#191917]"
+  viewBox="0 0 52 52"
+  stroke="currentColor"
+  stroke-width="2.3"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  fill="none"
+>
+  {
+    slug === "reverse-ats" && (
+      <g transform="rotate(-6 26 26)">
+        <rect x="5" y="7" width="43" height="37" rx="4" fill="currentColor" />
+        <rect x="3" y="4" width="43" height="37" rx="4" fill="#ff814d" />
+        <path d="M4 13H46M8 9h1m4 0h1m4 0h1M13 21l7 6-7 6m12-1h10" />
+      </g>
+    )
+  }
+  {
+    slug === "duongondro" && (
+      <g>
+        <path
+          d="M26 42Q2 45 2 21Q19 22 26 42Q50 45 50 21Q33 22 26 42"
+          fill="#fe95a7"
+        />
+        <path
+          d="M26 42Q5 36 10 12Q26 17 26 42Q47 36 42 12Q26 17 26 42"
+          fill="#ffacbe"
+        />
+        <path d="M26 42Q8 23 26 5Q44 23 26 42Z" fill="#ffd1d5" />
+      </g>
+    )
+  }
+  {
+    slug === "codeshare" && (
+      <g transform="rotate(9 26 26)">
+        <path
+          d="M10 3H42V48L36 44L31 48L26 44L20 48L15 44L10 48Z"
+          fill="#8bc8ff"
+        />
+        <path d="M16 11H35M16 17H28M16 26V36M21 26V36M24 26V36M30 26V36M36 26V36M34 26V36" />
+      </g>
+    )
+  }
+  {
+    slug === "indutch" && (
+      <g transform="rotate(-8 26 26)">
+        <rect x="13" y="12" width="32" height="36" rx="3" fill="currentColor" />
+        <rect x="10" y="10" width="32" height="36" rx="3" fill="#fff" />
+        <rect x="6" y="4" width="32" height="36" rx="3" fill="#ffcf54" />
+        <path fill="none" d="M14 30 22 12 30 30M17 25H27" />
+      </g>
+    )
+  }
+</svg>

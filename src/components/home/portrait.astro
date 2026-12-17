@@ -1,0 +1,105 @@
+---
+import cutout from "@/assets/karol-cutout.webp";
+import eyes from "@/assets/karol.jpg";
+---
+
+<svg
+  class="portrait"
+  role="img"
+  aria-label="Karol Moroz in a white jacket, crouching with his hands clasped"
+  viewBox="0 0 1177 1336"
+  data-face
+>
+  <defs>
+    <!-- Ease the cut edge of the knee into the bottom of the scene. -->
+    <clipPath id="silhouette">
+      <path d="M0 0H1177V1336H35Q-20 1198 57 1050L0 980Z"></path>
+    </clipPath>
+    <clipPath id="eyelids">
+      <path
+        d="M519 214Q540 198 571 213Q545 217 519 214Z M628 221Q649 209 675 226Q655 222 628 221Z"
+      ></path>
+    </clipPath>
+    <clipPath id="irises">
+      <circle cx="192" cy="394" r="25"></circle>
+      <circle cx="454" cy="405" r="25"></circle>
+    </clipPath>
+  </defs>
+  <image
+    href={cutout.src}
+    width="1177"
+    height="1336"
+    clip-path="url(#silhouette)"
+  />
+  <!-- The irises come from the front-facing photo, scaled to the eyes behind the glasses. -->
+  <g clip-path="url(#eyelids)">
+    <rect x="510" y="194" width="172" height="43" fill="#97817e"></rect>
+    <g data-gaze>
+      <g transform="translate(469 48) scale(.401 .41)" clip-path="url(#irises)">
+        <image
+          href={eyes.src}
+          width="640"
+          height="912"
+          style="filter:brightness(.77)"
+        />
+      </g>
+    </g>
+  </g>
+</svg>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const face = document.querySelector<SVGSVGElement>("[data-face]");
+    const eyes = face?.querySelector<SVGGElement>("[data-gaze]");
+    if (!face || !eyes) return;
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const events = new AbortController();
+    const reset = () => eyes.removeAttribute("transform");
+    const look = ({ clientX, clientY }: PointerEvent) => {
+      if (reduced.matches) return;
+      const matrix = face.getScreenCTM();
+      if (!matrix) return;
+      // Convert the pointer to portrait coordinates, independent of the rendered size.
+      const point = new DOMPoint(clientX, clientY).matrixTransform(
+        matrix.inverse(),
+      );
+      const dx = point.x - 598,
+        dy = point.y - 215;
+      const distance = Math.hypot(dx, dy, 340);
+      eyes.setAttribute(
+        "transform",
+        `translate(${(10 * dx) / distance} ${(3 * dy) / distance})`,
+      );
+    };
+    const { signal } = events;
+    window.addEventListener("pointermove", look, { signal });
+    window.addEventListener("pointerdown", look, { signal });
+    document.documentElement.addEventListener("pointerleave", reset, {
+      signal,
+    });
+    reduced.addEventListener("change", reset, { signal });
+    document.addEventListener("astro:before-swap", () => events.abort(), {
+      once: true,
+    });
+  });
+</script>
+
+<style>
+  .portrait {
+    position: absolute;
+    bottom: -1px;
+    height: 92%;
+    width: auto;
+    max-width: 110%;
+    left: 50%;
+    translate: -50%;
+    overflow: visible;
+  }
+  @media (max-width: 49.999rem) {
+    .portrait {
+      height: 95%;
+      max-width: 75%;
+      left: 55%;
+    }
+  }
+</style>

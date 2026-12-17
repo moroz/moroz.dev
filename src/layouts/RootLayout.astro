@@ -53,10 +53,12 @@ const currentPath = Astro.url.pathname;
       });
     </script>
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body
+    class:list={["flex min-h-screen flex-col", { home: currentPath === "/" }]}
+  >
     <Header client:load currentPath={currentPath} />
     <slot />
-    <Footer />
+    <slot name="footer"><Footer /></slot>
     <ImageLightbox client:idle />
     <script is:inline>
       function initEditorialInteractions() {

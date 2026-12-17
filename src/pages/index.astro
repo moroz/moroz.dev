@@ -1,277 +1,368 @@
 ---
-import { Image } from "astro:assets";
+import "@fontsource/caveat/latin-700.css";
+import Lettering from "@/assets/karol-moroz.svg";
+import landscape from "@/assets/floating-pyramid.webp";
 import RootLayout from "@layouts/RootLayout.astro";
-import ProjectCard from "@components/project-card.astro";
-import karolLouvre from "@/assets/karol-louvre.webp";
+import Portrait from "@components/home/portrait.astro";
+import Contact from "@components/home/contact.astro";
+import ProjectIcon from "@components/home/project-icon.astro";
 import { getProjects } from "@/lib/projects";
-import { getAllPosts, postHref, transformPost } from "@/lib/blog";
+import { getAllPosts, postHref } from "@/lib/blog";
 
-const projects = await getProjects();
-const [flagship, ...restProjects] = projects;
-const secondaryProjects = restProjects.slice(0, 2);
+const posts = (await getAllPosts()).slice(0, 4);
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-const recentPosts = (await getAllPosts(false)).slice(0, 5).map(transformPost);
-const capabilities = ["Go", "TypeScript", "React", "PostgreSQL"];
+const descriptions: Record<string, string> = {
+  "reverse-ats": "A job application tracker for the applicant.",
+  duongondro: "A meditation tracker for iOS and Android.",
+  codeshare: "Share bottle deposit vouchers at home.",
+  indutch: "Dutch vocabulary with spaced repetition.",
+};
+const projects = (await getProjects()).filter(
+  ({ data }) => data.slug in descriptions,
+);
 ---
 
 <RootLayout title="">
-  <main class="relative flex-1 overflow-x-clip pt-16">
-    <!-- Subtle ambient hero wash -->
-    <div
-      class="pointer-events-none absolute -top-28 left-1/2 h-[34rem] w-[62rem] -translate-x-1/2 rounded-full opacity-60 blur-3xl dark:opacity-100"
-      style="background: radial-gradient(ellipse at center, var(--accent-glow), transparent 68%);"
-      aria-hidden="true"
-    >
-    </div>
-
-    <!-- HERO -->
-    <section
-      class="desktop:px-8 desktop:pt-24 desktop:pb-28 relative mx-auto max-w-6xl px-4 pt-14 pb-20"
-    >
-      <div
-        class="desktop:grid-cols-[1.2fr_0.8fr] desktop:gap-16 grid items-center gap-12"
-      >
-        <div>
-          <p class="mb-3 text-base font-medium text-[var(--ink-muted)]">
-            Hello World! My name is
-          </p>
-
-          <h1
-            class="font-display text-[clamp(3.25rem,7.2vw,5.5rem)] leading-[1.02] text-[var(--ink)]"
+  <main id="top">
+    <section class="intro" aria-labelledby="name">
+      <img
+        class="landscape"
+        src={landscape.src}
+        width={landscape.width}
+        height={landscape.height}
+        alt=""
+        fetchpriority="high"
+      />
+      <div class="introduction">
+        <p class="greeting">Hello World! My name is</p>
+        <h1 id="name">
+          <span class="sr-only">Karol Moroz</span>
+          <Lettering class="h-auto w-full" aria-hidden="true" />
+        </h1>
+        <p class="bio">
+          I’m a senior full-stack developer based in <b
+            >The Hague<svg aria-hidden="true" viewBox="0 0 68 6"
+              ><path
+                d="M2 4Q28 -1 65 2Q68 3 63 4Q30 3 4 6Q0 6 2 4"
+                fill="var(--accent)"></path></svg
+            ></b
+          >, Netherlands. I work mostly with Go, TypeScript, React, and
+          PostgreSQL.
+        </p>
+        <Contact />
+      </div>
+      <div class="figure"><Portrait /></div>
+    </section>
+    <div class="columns">
+      <section>
+        <div class="section-title">
+          <h2>Recent writing</h2>
+          <a href="/blog/"
+            >All posts <svg aria-hidden="true"><use href="#arrow"></use></svg
+            ></a
           >
-            Karol <em class="text-primary italic">Moroz</em>.
-          </h1>
-
-          <p
-            class="desktop:text-2xl mt-6 max-w-xl text-xl leading-relaxed text-[var(--ink)]"
-          >
-            I am a Senior Full Stack Developer based in The&nbsp;Hague,
-            Netherlands.
-          </p>
-
-          <ul
-            class="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-[var(--ink)]"
-            aria-label="Core stack"
-          >
-            {
-              capabilities.map((cap) => (
-                <li class="rounded-md border border-[var(--hairline)] bg-[var(--surface-elevated)]/80 px-3 py-1">
-                  {cap}
-                </li>
-              ))
-            }
-          </ul>
-
-          <div class="mt-9 flex flex-wrap items-center gap-4">
-            <a
-              href="#selected-work"
-              class="group bg-primary hover:bg-primary-hover inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition dark:text-black"
-            >
-              <span>Selected work</span>
-              <span
-                aria-hidden="true"
-                class="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
-                >↓</span
-              >
-            </a>
-            <a
-              href="mailto:karol@moroz.dev"
-              class="hover:border-primary hover:text-primary inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-card)] px-6 py-3 text-sm font-semibold text-[var(--ink)] transition"
-            >
-              karol@moroz.dev
-            </a>
-            <a
-              href="https://github.com/moroz"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-primary inline-flex items-center gap-1 px-2 py-2 text-sm font-semibold text-[var(--ink-muted)] transition"
-            >
-              <span>GitHub</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-3.5 w-3.5 shrink-0"
-              >
-                <path d="M15 3h6v6" />
-                <path d="M10 14 21 3" />
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        </div>
+        {
+          posts.map(({ id, data: { date, title, lang } }) => (
+            <a class="row" href={postHref(id)}>
+              <div>
+                <h3 {lang}>{title}</h3>
+                <time datetime={date.toISOString().slice(0, 10)}>
+                  {dateFormat.format(date)}
+                </time>
+              </div>
+              <svg aria-hidden="true">
+                <use href="#arrow" />
               </svg>
             </a>
-          </div>
-        </div>
-
-        <!-- Editorial portrait plate -->
-        <figure
-          class="desktop:mx-0 desktop:ml-auto m-0 mx-auto w-full max-w-sm text-left"
-        >
-          <div
-            class="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-card)] p-3 shadow-lg transition duration-500 hover:border-[var(--hairline-strong)]"
+          ))
+        }
+      </section>
+      <section id="selected-work">
+        <div class="section-title">
+          <h2>Selected projects</h2>
+          <a href="/portfolio/"
+            >All projects <svg aria-hidden="true"><use href="#arrow"></use></svg
+            ></a
           >
-            <div
-              class="overflow-hidden rounded-xl bg-[var(--surface-elevated)]"
-            >
-              <Image
-                src={karolLouvre}
-                alt="Karol Moroz outside the Louvre in Paris"
-                widths={[384, 768, 1152]}
-                sizes="(min-width: 50rem) 24rem, 90vw"
-                class="aspect-[4/5] w-full object-cover object-top"
-              />
-            </div>
-            <div class="py-2">
-              <p
-                class="mb-4 text-right text-xs font-medium text-[var(--ink-subtle)]"
-              >
-                A lesser pyramid of Khufu, Egypt.
-              </p>
-              <blockquote class="border-primary border-l-2 pl-3.5">
-                <p
-                  class="font-display text-xl leading-snug text-[var(--ink)] italic"
-                >
-                  &ldquo;I have a receding hairline and am astigmatic. I own a
-                  counterfeit Patagonia jacket.&rdquo;
-                </p>
-                <p class="font-display text-right">&mdash; Karol Moroz.</p>
-              </blockquote>
-            </div>
-          </div>
-        </figure>
-      </div>
-    </section>
-
-    <!-- SELECTED WORK -->
-    <section
-      id="selected-work"
-      class="desktop:py-28 border-t border-[var(--hairline)] py-20"
+        </div>
+        {
+          projects.map(({ data: { slug, title } }) => (
+            <a class="row" href={`/portfolio/${slug}/`}>
+              <ProjectIcon {slug} />
+              <div>
+                <h3>{title}</h3>
+                <p>{descriptions[slug]}</p>
+              </div>
+              <svg aria-hidden="true">
+                <use href="#arrow" />
+              </svg>
+            </a>
+          ))
+        }
+      </section>
+    </div>
+    <svg aria-hidden="true" width="0" height="0"
+      ><symbol id="arrow" viewBox="0 0 24 24"
+        ><path
+          d="M3 12H21M13 4l8 8-8 8"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2.1"></path></symbol
+      ></svg
     >
-      <div class="desktop:px-8 mx-auto max-w-6xl px-4">
-        <div
-          data-reveal
-          class="mb-12 flex flex-wrap items-end justify-between gap-6"
-        >
-          <h2 class="font-display desktop:text-6xl text-4xl leading-[0.98]">
-            Side projects &amp; <em class="text-primary italic">experiments</em>
-          </h2>
-          <a
-            href="/portfolio/"
-            class="group hover:text-primary inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-muted)] transition"
-          >
-            <span>All {projects.length} projects</span>
-            <span
-              aria-hidden="true"
-              class="inline-block transition-transform duration-200 group-hover:translate-x-1"
-              >→</span
-            >
-          </a>
-        </div>
-
-        <div class="grid gap-8">
-          {
-            flagship && (
-              <ProjectCard project={flagship} index={0} headingLevel="h3" />
-            )
-          }
-
-          <div class="desktop:grid-cols-2 grid gap-8">
-            {
-              secondaryProjects.map((project, idx) => (
-                <ProjectCard
-                  project={project}
-                  index={idx + 1}
-                  headingLevel="h3"
-                  compact
-                />
-              ))
-            }
-          </div>
-        </div>
-
-        <div data-reveal class="mt-10 flex justify-center">
-          <a
-            href="/portfolio/"
-            class="group hover:border-primary hover:text-primary inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-card)] px-6 py-3 text-sm font-semibold text-[var(--ink)] transition"
-          >
-            <span>View all {projects.length} projects</span>
-            <span
-              aria-hidden="true"
-              class="inline-block transition-transform duration-200 group-hover:translate-x-1"
-              >→</span
-            >
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- RECENT TECHNICAL WRITING -->
-    <section class="desktop:py-28 border-t border-[var(--hairline)] py-20">
-      <div class="desktop:px-8 mx-auto max-w-6xl px-4">
-        <div
-          data-reveal
-          class="mb-10 flex flex-wrap items-end justify-between gap-6"
-        >
-          <h2 class="font-display desktop:text-6xl text-4xl leading-[0.98]">
-            Recent <em class="text-primary italic">writing</em>
-          </h2>
-          <a
-            href="/blog/"
-            class="group hover:text-primary inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-muted)] transition"
-          >
-            <span>Full archive</span>
-            <span
-              aria-hidden="true"
-              class="inline-block transition-transform duration-200 group-hover:translate-x-1"
-              >→</span
-            >
-          </a>
-        </div>
-
-        <div
-          class="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]"
-        >
-          {
-            recentPosts.map((post, i) => (
-              <a
-                href={postHref(post.id, 1)}
-                data-reveal
-                style={`--reveal-delay: ${i * 55}ms`}
-                class="group desktop:grid-cols-[8.5rem_1fr_auto] desktop:px-4 grid items-baseline gap-x-6 gap-y-1.5 py-5 transition-colors hover:bg-[var(--surface-elevated)]/60"
-              >
-                <time
-                  datetime={post.data.date.toString()}
-                  class="font-mono text-xs text-[var(--ink-subtle)]"
-                >
-                  {post.data.date.toString()}
-                </time>
-                <div class="flex min-w-0 flex-col gap-0.5">
-                  {post.data.series && (
-                    <span class="text-primary text-xs font-semibold">
-                      {post.data.series}
-                      {post.data.part ? ` · ${post.data.part}` : ""}
-                    </span>
-                  )}
-                  <span class="group-hover:text-primary desktop:text-xl text-lg font-medium text-[var(--ink)] transition-colors">
-                    {post.data.title}
-                  </span>
-                </div>
-                <span class="inline-flex items-center gap-3 font-mono text-xs text-[var(--ink-subtle)]">
-                  <span>{post.readingMinutes} min</span>
-                  <span
-                    aria-hidden="true"
-                    class="group-hover:text-primary inline-block transition-transform duration-200 group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </span>
-              </a>
-            ))
-          }
-        </div>
-      </div>
-    </section>
   </main>
+  <footer slot="footer">
+    <p>© 2020–{new Date().getFullYear()} Karol Moroz</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
 </RootLayout>
+<style>
+  :global(body.home) {
+    --surface: #fbf9f3;
+    --ink: #191917;
+    --ink-muted: #595950;
+    --hairline: #d1cfc7;
+    --accent: #ff5325;
+    --color-primary: #b5350e;
+    --header-height: clamp(4.5rem, 10svh, 5.625rem);
+    --home-width: min(88%, 70rem);
+  }
+  :global(.dark body.home) {
+    --surface: #1c1b19;
+    --ink: #fbf9f3;
+    --ink-muted: #ccc9c2;
+    --hairline: #494741;
+    --color-primary: #ff906c;
+  }
+  .columns,
+  footer {
+    width: var(--home-width);
+    margin-inline: auto;
+  }
+  .intro {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: grid;
+    grid-template-columns: 56fr 44fr;
+    align-items: center;
+    margin-top: var(--header-height);
+    padding-inline: calc((100% - var(--home-width)) / 2);
+    min-height: calc(75svh - var(--header-height));
+  }
+  .landscape {
+    position: absolute;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 89% 35%;
+    mask-image: linear-gradient(90deg, #0009 30%, #000 65%);
+  }
+  :global(.dark) .landscape {
+    filter: brightness(0.68);
+    mask-image: linear-gradient(90deg, #0001 10%, #0003 42%, #000 75%);
+  }
+  .introduction {
+    padding-block: 2rem 3.75rem;
+  }
+  .figure {
+    position: relative;
+    align-self: stretch;
+  }
+  .greeting {
+    font:
+      700 clamp(1.75rem, 2.7vw, 2.375rem) / 1.2 Caveat,
+      cursive;
+    transform-origin: left;
+    rotate: -4deg;
+    margin-bottom: 1.25rem;
+  }
+  h1 {
+    width: 90%;
+  }
+  .bio {
+    margin: 1.125rem 0 2rem;
+    max-width: min(95%, 32rem);
+    font-size: clamp(1.125rem, 1.65vw, 1.375rem);
+    line-height: 1.54;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  .bio b {
+    font-weight: 580;
+    white-space: nowrap;
+    position: relative;
+  }
+  .bio svg {
+    position: absolute;
+    left: -3%;
+    width: 106%;
+    bottom: -4px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1.17fr 1fr;
+    gap: clamp(2rem, 7vw, 5.5rem);
+    padding-top: clamp(1.625rem, 3vw, 2.3125rem);
+  }
+  #selected-work {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+  .section-title,
+  .section-title a,
+  .row,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title {
+    padding-bottom: 1.125rem;
+  }
+  h2 {
+    font-family: var(--font-mono);
+    font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.055em;
+  }
+  .section-title a {
+    gap: 0.4rem;
+    letter-spacing: -0.03em;
+    font-weight: 580;
+  }
+  .columns a > svg:last-child {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+  }
+  .row {
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+  .row > div {
+    flex: 1;
+  }
+  .row > svg:last-child {
+    rotate: -45deg;
+  }
+  h3 {
+    font-size: clamp(1.125rem, 1.55vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .row p,
+  time {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  time {
+    font: 0.8125rem/1.72 var(--font-mono);
+    letter-spacing: -0.035em;
+  }
+  a:hover {
+    color: var(--color-primary);
+  }
+  footer {
+    padding: 1.75rem 0 2.5rem;
+    border-top: 1px solid var(--hairline);
+    margin-top: 2rem;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+  }
+  @media (max-width: 60rem) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 49.999rem) {
+    :global(body.home) {
+      --header-height: 4.375rem;
+    }
+    .intro {
+      grid-template-columns: 100%;
+      align-content: center;
+      grid-template-rows: 1fr auto;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .landscape,
+    .figure {
+      grid-row: 1;
+      grid-column: 1;
+      width: calc(100% / 0.88);
+      max-width: none;
+      margin-inline: calc(-6% / 0.88);
+    }
+    .landscape,
+    :global(.dark) .landscape {
+      position: relative;
+      min-height: 0;
+      height: 100%;
+      object-position: right center;
+      mask-image: none;
+    }
+    .figure {
+      min-height: clamp(8rem, 70svh - 19rem, 18rem);
+    }
+    .introduction {
+      padding-block: 1.75rem 2rem;
+    }
+    .greeting {
+      font-size: 1.625rem;
+      margin-bottom: 0.625rem;
+    }
+    h1 {
+      width: min(100%, 28rem);
+    }
+    .bio {
+      max-width: 100%;
+      font-size: 1.0625rem;
+      margin: 0.875rem 0 1.375rem;
+    }
+    .section-title {
+      padding-bottom: 0.875rem;
+    }
+    .row {
+      gap: 0.7rem;
+      padding-block: 1.0625rem;
+    }
+    .row p {
+      font-size: 0.9375rem;
+    }
+    .section-title a,
+    footer {
+      font-size: 0.875rem;
+    }
+  }
+  @media (max-width: 49.999rem) and (max-height: 46rem) {
+    :global(body.home) {
+      --header-height: 3.75rem;
+    }
+    .introduction {
+      padding-block: 1rem 1.25rem;
+    }
+    .greeting {
+      font-size: 1.5rem;
+    }
+    .bio {
+      margin: 0.5rem 0 1rem;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+  }
+</style>
