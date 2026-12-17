@@ -2,6 +2,12 @@
 import { Image } from "astro:assets";
 import landscapeLight from "@/assets/surreal-beach-light.webp";
 import landscapeDark from "@/assets/surreal-beach-dark.webp";
+import pigLight from "@/assets/parallax-pig-light.webp";
+import pigDark from "@/assets/parallax-pig-dark.webp";
+import planeLight from "@/assets/parallax-plane-light.webp";
+import planeDark from "@/assets/parallax-plane-dark.webp";
+import propsLight from "@/assets/parallax-props-light.webp";
+import propsDark from "@/assets/parallax-props-dark.webp";
 import RootLayout from "@layouts/RootLayout.astro";
 import Portrait from "@components/home/portrait.astro";
 import Contact from "@components/home/contact.astro";
@@ -32,6 +38,7 @@ const projects = (await getProjects()).filter(
     <section class="intro" aria-labelledby="name">
       <img
         class="landscape landscape-light"
+        data-parallax="bg"
         src={landscapeLight.src}
         width={landscapeLight.width}
         height={landscapeLight.height}
@@ -40,11 +47,60 @@ const projects = (await getProjects()).filter(
       />
       <img
         class="landscape landscape-dark"
+        data-parallax="bg"
         src={landscapeDark.src}
         width={landscapeDark.width}
         height={landscapeDark.height}
         alt=""
         fetchpriority="high"
+      />
+      <img
+        class="landscape landscape-light landscape-layer"
+        data-parallax="pig"
+        src={pigLight.src}
+        width={pigLight.width}
+        height={pigLight.height}
+        alt=""
+      />
+      <img
+        class="landscape landscape-dark landscape-layer"
+        data-parallax="pig"
+        src={pigDark.src}
+        width={pigDark.width}
+        height={pigDark.height}
+        alt=""
+      />
+      <img
+        class="landscape landscape-light landscape-layer"
+        data-parallax="plane"
+        src={planeLight.src}
+        width={planeLight.width}
+        height={planeLight.height}
+        alt=""
+      />
+      <img
+        class="landscape landscape-dark landscape-layer"
+        data-parallax="plane"
+        src={planeDark.src}
+        width={planeDark.width}
+        height={planeDark.height}
+        alt=""
+      />
+      <img
+        class="landscape landscape-light landscape-layer landscape-props"
+        data-parallax="props"
+        src={propsLight.src}
+        width={propsLight.width}
+        height={propsLight.height}
+        alt=""
+      />
+      <img
+        class="landscape landscape-dark landscape-layer landscape-props"
+        data-parallax="props"
+        src={propsDark.src}
+        width={propsDark.width}
+        height={propsDark.height}
+        alt=""
       />
       <div class="introduction">
         <p class="greeting">Hello World! My name is</p>
@@ -138,6 +194,145 @@ const projects = (await getProjects()).filter(
     <a href="#top">Back to top ↑</a>
   </footer>
 </RootLayout>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const intro = document.querySelector<HTMLElement>(".intro");
+    const figure = intro?.querySelector<HTMLElement>(".figure");
+    const layers = intro
+      ? Array.from(intro.querySelectorAll<HTMLImageElement>("[data-parallax]"))
+      : [];
+    if (!intro || !figure || layers.length === 0) return;
+
+    // Physical depth planes (px pointer shift X/Y, scroll rate):
+    // bg (deepest beach + commie block) -> pig -> plane -> props (Gopher + Hash-Brown Table) -> figure (Karol)
+    const DEPTH: Record<string, [number, number, number]> = {
+      bg: [-18, -8, 0.28],
+      pig: [-11, -5, 0.2],
+      plane: [-5, -3, 0.15],
+      props: [3, -1, 0.1],
+    };
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = matchMedia("(any-pointer: fine)");
+    const events = new AbortController();
+    const { signal } = events;
+
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let scrollOffset = 0;
+    let rafId = 0;
+
+    const isDesktop = () => innerWidth >= 800;
+
+    const apply = (nx: number, ny: number, scroll: number) => {
+      const desktop = isDesktop();
+      const neutralMobile = !desktop && scroll < 0.5;
+      for (const img of layers) {
+        if (reduced.matches || neutralMobile) {
+          img.style.transform = "";
+          continue;
+        }
+        const [px, py, sr] = DEPTH[img.dataset.parallax ?? "bg"] ?? DEPTH.bg;
+        const tx = desktop ? nx * px : 0;
+        const ty = (desktop ? ny * py : 0) + scroll * sr;
+        img.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(1.05)`;
+      }
+      if (reduced.matches || (neutralMobile && nx === 0)) {
+        figure.style.transform = "";
+      } else {
+        // Keep figure grounded horizontally-only at scroll=0 so knees never lift off the bottom edge
+        const figX = desktop ? nx * 9 : 0;
+        const figY = scroll * 0.04;
+        figure.style.transform =
+          figX === 0 && figY === 0
+            ? ""
+            : `translate3d(${figX.toFixed(2)}px, ${figY.toFixed(2)}px, 0)`;
+      }
+    };
+
+    const reset = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      targetX = targetY = curX = curY = scrollOffset = 0;
+      apply(0, 0, 0);
+    };
+
+    const updateScroll = () => {
+      if (reduced.matches) return;
+      const rect = intro.getBoundingClientRect();
+      scrollOffset = Math.max(0, Math.min(rect.height, -rect.top));
+      schedule();
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (reduced.matches) {
+        reset();
+        return;
+      }
+
+      curX += (targetX - curX) * 0.12;
+      curY += (targetY - curY) * 0.12;
+      apply(curX, curY, scrollOffset);
+
+      if (
+        Math.abs(targetX - curX) > 0.002 ||
+        Math.abs(targetY - curY) > 0.002
+      ) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId && !reduced.matches) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (reduced.matches || !fine.matches || !isDesktop()) return;
+      const rect = intro.getBoundingClientRect();
+      if (e.clientY > rect.bottom + 140) return;
+      targetX = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
+      targetY = Math.max(
+        -1,
+        Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1),
+      );
+      schedule();
+    };
+
+    const onPointerLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      schedule();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true, signal });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave, { signal });
+    window.addEventListener("scroll", updateScroll, { passive: true, signal });
+    window.addEventListener("resize", updateScroll, { passive: true, signal });
+    reduced.addEventListener(
+      "change",
+      () => {
+        if (reduced.matches) reset();
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        events.abort();
+        if (rafId) cancelAnimationFrame(rafId);
+      },
+      { once: true },
+    );
+  });
+</script>
 <style>
   :global(body.home) {
     --surface: #fbf9f3;
@@ -180,6 +375,17 @@ const projects = (await getProjects()).filter(
     height: 100%;
     object-fit: cover;
     object-position: center 36%;
+    will-change: transform;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+  .landscape-props {
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .landscape {
+      transform: none;
+    }
   }
   .intro::after {
     content: "";
@@ -218,6 +424,7 @@ const projects = (await getProjects()).filter(
   .figure {
     position: relative;
     align-self: stretch;
+    will-change: transform;
   }
   /* Temporary typographic greeting until replaced with Karol's handwriting graphic. */
   .greeting {
@@ -380,6 +587,7 @@ const projects = (await getProjects()).filter(
       height: 100%;
       width: calc(100% / 0.88);
       object-position: 56% 58%;
+      transform: none;
     }
     .figure {
       min-height: 7rem;
