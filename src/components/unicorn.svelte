@@ -9,9 +9,13 @@
   let layer = $state<HTMLDivElement>();
 
   onMount(() => {
-    enabled = sessionStorage.getItem("unicorn") !== "off";
+    try {
+      enabled = sessionStorage.getItem("unicorn") !== "off";
+    } catch {
+      enabled = true;
+    }
     const media = matchMedia(
-      "(any-pointer: fine) and (prefers-reduced-motion: no-preference)",
+      "(hover: hover) and (pointer: fine) and (min-width: 50rem) and (prefers-reduced-motion: no-preference)",
     );
     const update = () => (available = media.matches);
     update();
@@ -21,7 +25,9 @@
 
   function toggle() {
     enabled = !enabled;
-    sessionStorage.setItem("unicorn", enabled ? "on" : "off");
+    try {
+      sessionStorage.setItem("unicorn", enabled ? "on" : "off");
+    } catch {}
   }
 
   $effect(() => {

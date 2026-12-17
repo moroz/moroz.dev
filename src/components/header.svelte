@@ -61,9 +61,7 @@
         {/each}
       </ul>
     </nav>
-    {#if home}
-      <Unicorn />
-    {/if}
+    <Unicorn />
     <div class="mobile:ml-auto h-11"><DarkModeToggle /></div>
   </div>
 </header>
@@ -73,11 +71,11 @@
 
   header {
     height: var(--header-height);
+    border-bottom: 1px solid var(--hairline);
   }
 
   .header-inner {
     width: var(--home-width);
-    border-bottom: 1px solid var(--hairline);
   }
 
   nav {
