@@ -5,6 +5,7 @@ tagline: A single-binary job-search tracker in Go with board scrapers, a River-b
 started: "2026-12"
 role: Product design, architecture, threat model, review
 status: Open source (v0.2.0), used daily
+icon: ./icon.png
 banner:
   kind: web-terminal
   domain: 127.0.0.1:4321

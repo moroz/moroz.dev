@@ -1,10 +1,10 @@
 ---
+import { Image } from "astro:assets";
 import landscapeLight from "@/assets/floating-pyramid-light.webp";
 import landscapeDark from "@/assets/floating-pyramid-dark.webp";
 import RootLayout from "@layouts/RootLayout.astro";
 import Portrait from "@components/home/portrait.astro";
 import Contact from "@components/home/contact.astro";
-import ProjectIcon from "@components/home/project-icon.astro";
 import { getProjects } from "@/lib/projects";
 import { getAllPosts, postHref } from "@/lib/blog";
 
@@ -97,9 +97,18 @@ const projects = (await getProjects()).filter(
           >
         </div>
         {
-          projects.map(({ data: { slug, title } }) => (
+          projects.map(({ data: { slug, title, icon } }) => (
             <a class="row" href={`/portfolio/${slug}/`}>
-              <ProjectIcon {slug} />
+              {icon && (
+                <Image
+                  src={icon}
+                  alt=""
+                  width={88}
+                  height={88}
+                  transition:name={`project-icon-${slug}`}
+                  class="project-icon"
+                />
+              )}
               <div>
                 <h3>{title}</h3>
                 <p>{descriptions[slug]}</p>
@@ -274,6 +283,14 @@ const projects = (await getProjects()).filter(
   }
   .row > div {
     flex: 1;
+  }
+  .project-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 22%;
+    border: 1px solid var(--hairline);
+    object-fit: cover;
   }
   .row > svg:last-child {
     rotate: -45deg;
