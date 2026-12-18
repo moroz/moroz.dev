@@ -39,11 +39,11 @@ export interface ProjectTheme {
 
 const DEFAULT_THEME: ProjectTheme = {
   accentLight: "#b5350e",
-  accentDark: "#ff906c",
+  accentDark: "#fbbf24",
   tintLight: "#f6efe9",
-  tintDark: "#241d19",
+  tintDark: "#221e14",
   glowLight: "rgba(255, 83, 37, 0.12)",
-  glowDark: "rgba(255, 144, 108, 0.18)",
+  glowDark: "rgba(251, 191, 36, 0.18)",
 };
 
 const PROJECT_THEMES: Record<string, ProjectTheme> = {

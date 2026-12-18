@@ -1,57 +1,30 @@
 ---
+import FooterBase from "./footer-base.astro";
 import { getProjects } from "@/lib/projects";
 
 const projects = await getProjects();
+const isVideos = Astro.url.pathname.startsWith("/videos");
 ---
 
 <footer
   class="relative mt-auto border-t border-[var(--hairline)] bg-[var(--surface-elevated)]"
 >
-  <div class="site-footer-inner mx-auto pt-14 pb-10 desktop:pt-16">
+  <div class="site-footer-inner mx-auto pt-10 pb-8 desktop:pt-12">
     <div
-      class="grid gap-10 border-b border-[var(--hairline)] pb-12 desktop:grid-cols-[1.4fr_1fr_1fr] desktop:gap-12"
+      class="grid gap-8 border-b border-[var(--hairline)] pb-10 desktop:grid-cols-[1.5fr_3fr_1fr] xl:gap-12"
     >
-      <div>
-        <h2 class="font-display text-4xl leading-[1.02] text-[var(--ink)] desktop:text-5xl">
-          Building something <em class="text-primary italic">worthwhile?</em>
-        </h2>
-        <p class="mt-4 max-w-md text-base leading-relaxed text-[var(--ink-muted)]">
-          I’m a senior full-stack developer based in The Hague, Netherlands.
-          These days, I work mostly with Go, TypeScript, React, and PostgreSQL.
-        </p>
-        <a
-          href="mailto:karol@moroz.dev"
-          class="group mt-6 inline-flex items-center gap-2.5 rounded-lg bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-[var(--surface)] transition hover:bg-[var(--color-primary)]"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-            class="h-4.5 w-4.5 shrink-0"
-          >
-            <rect x="2" y="4.5" width="20" height="15" rx="2.5"></rect>
-            <path d="m3 6 9 7 9-7"></path>
-          </svg>
-          <span>karol@moroz.dev</span>
-          <span
-            aria-hidden="true"
-            class="inline-block transition-transform duration-200 group-hover:translate-x-1"
-            >→</span
-          >
-        </a>
-      </div>
+      <h2 class="font-display text-3xl leading-tight text-balance">
+        {isVideos ? "Thank you for watching!" : "Thank you for reading!"}
+      </h2>
 
       <div>
         <p class="mb-4 text-sm font-semibold tracking-tight text-[var(--ink)]">
-          Portfolio
+          Projects
         </p>
-        <ul class="space-y-2.5 text-base font-medium">
+        <ul class="columns-2 gap-4 xl:columns-[10rem] desktop:gap-6 space-y-2.5 text-base font-medium">
           {
             projects.map((p) => (
-              <li>
+              <li class="break-inside-avoid">
                 <a
                   href={`/portfolio/${p.data.slug}/`}
                   class="text-[var(--ink-muted)] transition hover:text-[var(--color-primary)]"
@@ -66,9 +39,9 @@ const projects = await getProjects();
 
       <div>
         <p class="mb-4 text-sm font-semibold tracking-tight text-[var(--ink)]">
-          Elsewhere
+          Links
         </p>
-        <ul class="space-y-2.5 text-base font-medium">
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-base font-medium desktop:grid-cols-1">
           <li>
             <a
               href="/"
@@ -143,15 +116,8 @@ const projects = await getProjects();
       </div>
     </div>
 
-    <div
-      class="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-[var(--ink-muted)]"
-    >
-      <p>&copy; 2008&ndash;{new Date().getFullYear()} Karol Moroz</p>
-      <a
-        href="#top"
-        class="transition hover:text-[var(--color-primary)]"
-        >Back to top ↑</a
-      >
+    <div class="mt-8">
+      <FooterBase />
     </div>
   </div>
 </footer>

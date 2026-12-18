@@ -1,15 +1,14 @@
 ---
 import { Image } from "astro:assets";
-import landscapeLight from "@/assets/surreal-beach-light.webp";
-import landscapeDark from "@/assets/surreal-beach-dark.webp";
-import pigLight from "@/assets/parallax-pig-light.webp";
-import pigDark from "@/assets/parallax-pig-dark.webp";
-import planeLight from "@/assets/parallax-plane-light.webp";
-import planeDark from "@/assets/parallax-plane-dark.webp";
+import landscapeLight from "@/assets/mielno-beach-day.webp";
+import landscapeDark from "@/assets/mielno-beach-night.webp";
+import pig from "@/assets/mielno-pig.webp";
+import plane from "@/assets/parallax-plane-light.webp";
 import propsLight from "@/assets/parallax-props-light.webp";
 import propsDark from "@/assets/parallax-props-dark.webp";
 import RootLayout from "@layouts/RootLayout.astro";
 import Portrait from "@components/home/portrait.astro";
+import FooterBase from "@components/footer-base.astro";
 import Contact from "@components/home/contact.astro";
 import { getProjects } from "@/lib/projects";
 import { getAllPosts, postHref } from "@/lib/blog";
@@ -36,72 +35,50 @@ const projects = (await getProjects()).filter(
 <RootLayout title="">
   <main id="top">
     <section class="intro" aria-labelledby="name">
-      <img
-        class="landscape landscape-light"
-        data-parallax="bg"
-        src={landscapeLight.src}
-        width={landscapeLight.width}
-        height={landscapeLight.height}
-        alt=""
-        fetchpriority="high"
-      />
-      <img
-        class="landscape landscape-dark"
-        data-parallax="bg"
-        src={landscapeDark.src}
-        width={landscapeDark.width}
-        height={landscapeDark.height}
-        alt=""
-        fetchpriority="high"
-      />
-      <img
-        class="landscape landscape-light landscape-layer"
-        data-parallax="pig"
-        src={pigLight.src}
-        width={pigLight.width}
-        height={pigLight.height}
-        alt=""
-      />
-      <img
-        class="landscape landscape-dark landscape-layer"
-        data-parallax="pig"
-        src={pigDark.src}
-        width={pigDark.width}
-        height={pigDark.height}
-        alt=""
-      />
-      <img
-        class="landscape landscape-light landscape-layer"
-        data-parallax="plane"
-        src={planeLight.src}
-        width={planeLight.width}
-        height={planeLight.height}
-        alt=""
-      />
-      <img
-        class="landscape landscape-dark landscape-layer"
-        data-parallax="plane"
-        src={planeDark.src}
-        width={planeDark.width}
-        height={planeDark.height}
-        alt=""
-      />
-      <img
-        class="landscape landscape-light landscape-layer landscape-props"
-        data-parallax="props"
-        src={propsLight.src}
-        width={propsLight.width}
-        height={propsLight.height}
-        alt=""
-      />
-      <img
-        class="landscape landscape-dark landscape-layer landscape-props"
-        data-parallax="props"
-        src={propsDark.src}
-        width={propsDark.width}
-        height={propsDark.height}
-        alt=""
-      />
+      <div class="scene" aria-hidden="true">
+        {
+          [landscapeLight, landscapeDark].map((image, i) => (
+            <Image
+              class={i === 0 ? "landscape landscape-light" : "landscape landscape-dark"}
+              data-parallax="bg"
+              src={image}
+              widths={[1376, 2752]}
+              sizes="(min-width: 50rem) max(105vw, 896px), 100vw"
+              quality={92}
+              loading="lazy"
+              fetchpriority="high"
+              alt=""
+            />
+          ))
+        }
+        <div class="landscape" data-parallax="pig">
+          <img src={pig.src} width={pig.width} height={pig.height} alt="" />
+        </div>
+        <img
+          class="landscape"
+          data-parallax="plane"
+          src={plane.src}
+          width={plane.width}
+          height={plane.height}
+          alt=""
+        />
+        <img
+          class="landscape landscape-light"
+          data-parallax="props"
+          src={propsLight.src}
+          width={propsLight.width}
+          height={propsLight.height}
+          alt=""
+        />
+        <img
+          class="landscape landscape-dark"
+          data-parallax="props"
+          src={propsDark.src}
+          width={propsDark.width}
+          height={propsDark.height}
+          alt=""
+        />
+      </div>
       <div class="introduction">
         <p class="greeting">Hello World! My name is</p>
         <h1 id="name">Karol Moroz.</h1>
@@ -129,18 +106,31 @@ const projects = (await getProjects()).filter(
           >
         </div>
         {
-          posts.map(({ id, data: { date, title, lang } }) => (
-            <a class="row" href={postHref(id)}>
-              <div>
-                <h3 {lang}>{title}</h3>
-                <time datetime={date.toISOString().slice(0, 10)}>
-                  {dateFormat.format(date)}
-                </time>
-              </div>
-              <svg aria-hidden="true">
-                <use href="#arrow" />
-              </svg>
-            </a>
+          posts.map(({ id, data: { date, title, lang, series, part } }, i) => (
+            <>
+              {series && series !== posts[i - 1]?.data.series && (
+                <p class="series" lang={lang}>
+                  <span>Series</span> {series}
+                </p>
+              )}
+              <a class:list={["row", { installment: series }]} href={postHref(id)}>
+                <div>
+                  <h3 {lang}>{title}</h3>
+                  <div class="post-meta">
+                    {series && <span class="sr-only">{series} </span>}
+                    {series && part && (
+                      <span class="part" lang={lang}>{part}</span>
+                    )}
+                    <time datetime={date.toISOString().slice(0, 10)}>
+                      {dateFormat.format(date)}
+                    </time>
+                  </div>
+                </div>
+                <svg aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+            </>
           ))
         }
       </section>
@@ -190,8 +180,7 @@ const projects = (await getProjects()).filter(
     >
   </main>
   <footer slot="footer">
-    <p>© 2008–{new Date().getFullYear()} Karol Moroz</p>
-    <a href="#top">Back to top ↑</a>
+    <FooterBase />
   </footer>
 </RootLayout>
 <script>
@@ -199,7 +188,7 @@ const projects = (await getProjects()).filter(
     const intro = document.querySelector<HTMLElement>(".intro");
     const figure = intro?.querySelector<HTMLElement>(".figure");
     const layers = intro
-      ? Array.from(intro.querySelectorAll<HTMLImageElement>("[data-parallax]"))
+      ? Array.from(intro.querySelectorAll<HTMLElement>("[data-parallax]"))
       : [];
     if (!intro || !figure || layers.length === 0) return;
 
@@ -344,52 +333,68 @@ const projects = (await getProjects()).filter(
     isolation: isolate;
     overflow: clip;
     display: grid;
-    grid-template-columns: 56fr 44fr;
+    grid-template-columns: 12% 34% 1fr 38%;
     align-items: center;
     margin-top: var(--header-height);
-    padding-inline: calc((100% - var(--home-width)) / 2);
-    min-height: calc(75svh - var(--header-height));
+    padding-inline: 6%;
+    min-height: max(30rem, clamp(37vw, 75svh - var(--header-height), 58vw));
   }
-  .landscape {
+  .scene {
     position: absolute;
-    z-index: -2;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 36%;
-    will-change: transform;
-    transform: scale(1.05);
+    z-index: -1;
+    display: grid;
+    place-items: center;
+    container-type: size;
     pointer-events: none;
   }
-  .landscape-props {
+  /* Use the complete 16:9 canvas for each layer. Only the hero clips the scene. */
+  .landscape {
+    position: absolute;
+    width: max(100%, 100cqh * 16 / 9);
+    height: max(100%, 100cqw * 9 / 16);
+    max-width: none;
+    object-fit: cover;
+    will-change: transform;
+    transform: scale(1.05);
+  }
+  [data-parallax="bg"] {
+    /* Keep Tung and the handshake in frame when the sides are cropped. */
+    justify-self: start;
+    translate: 0 min(3%, (100% - 100cqh) / 3);
+  }
+  /* Keep the chair between the beds and the window reflection. */
+  [data-parallax="props"] {
+    scale: 0.76;
+    translate: min(12.5%, 49cqw - 36%) min(4%, 45cqh - 32%);
     filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
+  }
+  /* Anchor the flying figures to the visible sky, even in a shallow crop. */
+  [data-parallax="pig"] {
+    translate: 0 -35cqh;
+  }
+  [data-parallax="pig"] img {
+    position: absolute;
+    top: 50%;
+    left: 87%;
+    width: 6.25%;
+    height: auto;
+    translate: -50% -50%;
+  }
+  :global(.dark) [data-parallax="pig"] img {
+    filter: brightness(0.65) saturate(0.8);
+  }
+  [data-parallax="plane"] {
+    scale: 0.85;
+    translate: 4% calc(29% - 39cqh);
+  }
+  :global(.dark) [data-parallax="plane"] {
+    filter: brightness(0.7) saturate(0.5);
   }
   @media (prefers-reduced-motion: reduce) {
     .landscape {
       transform: none;
     }
-  }
-  .intro::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      rgba(251, 249, 243, 0.44) 0%,
-      rgba(251, 249, 243, 0.26) 54%,
-      rgba(251, 249, 243, 0.14) 100%
-    );
-  }
-  :global(.dark) .intro::after {
-    background: linear-gradient(
-      90deg,
-      rgba(20, 19, 17, 0.5) 0%,
-      rgba(20, 19, 17, 0.3) 54%,
-      rgba(20, 19, 17, 0.16) 100%
-    );
   }
   .landscape-dark {
     display: none;
@@ -401,61 +406,61 @@ const projects = (await getProjects()).filter(
     display: block;
   }
   .introduction {
+    container-type: inline-size;
+    grid-column: 2;
     position: relative;
     isolation: isolate;
-    container-type: inline-size;
-    padding-block: 2rem;
+    padding-block: 1.5rem;
   }
+  /* Feather softly behind the bio and links without washing out the sneaker shark. */
   .introduction::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -5.5rem -7.5rem -5.5rem -7.5rem;
+    inset: 14% 2% -2% -10%;
+    background: #e5e6ea;
+    mask-image:
+      radial-gradient(ellipse 46% 32% at 39% 56%, #000b 24%, transparent 100%),
+      radial-gradient(
+        ellipse 7.75rem 2.75rem at calc(9% + 6.2rem) 82%,
+        #000d 42%,
+        transparent 100%
+      );
     pointer-events: none;
-    background: radial-gradient(
-      ellipse 48% 48% at 48% 49%,
-      rgba(251, 249, 243, 0.72) 0%,
-      rgba(251, 249, 243, 0.56) 46%,
-      rgba(251, 249, 243, 0.22) 76%,
-      rgba(251, 249, 243, 0) 100%
-    );
   }
   :global(.dark) .introduction::before {
-    background: radial-gradient(
-      ellipse 48% 48% at 48% 49%,
-      rgba(20, 19, 17, 0.76) 0%,
-      rgba(20, 19, 17, 0.58) 46%,
-      rgba(20, 19, 17, 0.24) 76%,
-      rgba(20, 19, 17, 0) 100%
-    );
+    background: #203247;
   }
   .figure {
+    grid-column: 4;
+    right: 4%;
     position: relative;
     align-self: stretch;
     will-change: transform;
   }
   /* Temporary typographic greeting until replaced with Karol's handwriting graphic. */
   .greeting {
-    font: italic 500 clamp(1.125rem, 1.8vw, 1.45rem) / 1.3 var(--font-sans);
+    font: italic 500 clamp(1.0625rem, 1.5vw, 1.375rem) / 1.3 var(--font-sans);
     letter-spacing: -0.02em;
     transform-origin: left;
     rotate: -2.5deg;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.5rem;
   }
   h1 {
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 88%;
-    font-size: min(17cqw, 6.8rem);
-    letter-spacing: -0.045em;
+    font-size: min(16.5cqw, 6.3rem);
+    letter-spacing: -0.015em;
+    word-spacing: 0.05em;
     line-height: 1.04;
     margin-left: -0.035em;
   }
   .bio {
-    margin: 1rem 0 1.65rem;
-    max-width: min(92%, 27.5rem);
-    font-size: clamp(1.125rem, 1.55vw, 1.3125rem);
-    line-height: 1.52;
+    margin: 0.625rem 0 0.25rem;
+    max-width: min(100%, 28rem);
+    font-size: clamp(1rem, 1.25vw, 1.3125rem);
+    line-height: 1.42;
     letter-spacing: -0.02em;
     text-wrap: pretty;
   }
@@ -476,17 +481,21 @@ const projects = (await getProjects()).filter(
 
   .columns {
     display: grid;
-    grid-template-columns: 1.17fr 1fr;
-    gap: clamp(2rem, 7vw, 5.5rem);
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2rem, 12vw - 5.25rem, 5.5rem);
+    row-gap: 2.5rem;
     padding-top: clamp(1.625rem, 3vw, 2.3125rem);
+  }
+  .columns section {
+    display: flex;
+    flex-direction: column;
   }
   #selected-work {
     scroll-margin-top: calc(var(--header-height) + 1rem);
   }
   .section-title,
   .section-title a,
-  .row,
-  footer {
+  .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -513,6 +522,7 @@ const projects = (await getProjects()).filter(
     flex-shrink: 0;
   }
   .row {
+    flex-grow: 1;
     gap: 1rem;
     padding-block: 1.25rem;
     border-top: 1px solid var(--hairline);
@@ -532,20 +542,50 @@ const projects = (await getProjects()).filter(
     rotate: -45deg;
   }
   h3 {
+    text-wrap: balance;
     font-size: clamp(1.125rem, 1.55vw, 1.25rem);
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.02em;
   }
   .row p,
-  time {
+  .post-meta {
     display: block;
     margin-top: 0.3rem;
     color: var(--ink-muted);
     line-height: 1.4;
   }
-  time {
+  .series {
+    border-top: 1px solid var(--hairline);
+    padding-top: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .series span,
+  .part {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .series span {
+    margin-right: 0.5rem;
+  }
+  .row.installment {
+    padding-block: 0.875rem;
+  }
+  .series + .row {
+    border-top: none;
+  }
+  .post-meta {
     font: 0.875rem/1.5 var(--font-sans);
+  }
+  .part::after {
+    content: "·";
+    margin-inline: 0.5rem;
+    color: var(--ink-muted);
+  }
+  time {
     font-variant-numeric: tabular-nums;
   }
   a:hover {
@@ -555,68 +595,89 @@ const projects = (await getProjects()).filter(
     padding: 1.75rem 0 2.5rem;
     border-top: 1px solid var(--hairline);
     margin-top: 2rem;
-    color: var(--ink-muted);
-    font-size: 0.875rem;
+  }
+  @media (max-width: 70rem) {
+    .row {
+      gap: 0.75rem;
+    }
+    .row p {
+      font-size: 0.9375rem;
+    }
   }
   @media (max-width: 60rem) {
     .columns {
       grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 49.999rem) {
+  @media (64rem <= width < 72rem) {
+    .figure {
+      right: 1%;
+    }
+    [data-parallax="bg"] {
+      translate: 0 min(4.5%, (100% - 100cqh) / 2.5);
+    }
+  }
+  @media (50rem <= width < 64rem) {
     .intro {
-      grid-template-columns: 100%;
-      align-content: center;
-      grid-template-rows: 1fr auto;
-      border-bottom: 1px solid var(--hairline);
-    }
-    .landscape,
-    .figure,
-    .intro::after {
-      grid-row: 1;
-      grid-column: 1;
-      width: calc(100% / 0.88);
-      max-width: none;
-      margin-inline: calc(-6% / 0.88);
-    }
-    .intro::after {
-      position: relative;
-      height: 100%;
-      background: rgba(251, 249, 243, 0.22);
-    }
-    :global(.dark) .intro::after {
-      background: rgba(20, 19, 17, 0.28);
-    }
-    .landscape,
-    :global(.dark) .landscape-dark {
-      position: relative;
-      inset: auto;
-      min-height: 0;
-      height: 100%;
-      width: calc(100% / 0.88);
-      object-position: 56% 58%;
-      transform: none;
+      padding-inline: 5%;
+      grid-template-columns: 12% 35% 1fr 38%;
+      min-height: clamp(25.5rem, 52vw, 31rem);
     }
     .figure {
-      min-height: 7rem;
+      right: -2%;
     }
-    .introduction {
-      padding-block: 1.75rem 2rem;
+    [data-parallax="bg"] {
+      translate: 0 min(5%, (100% - 100cqh) / 2);
+    }
+    [data-parallax="props"] {
+      translate: min(12.5%, 49cqw - 36%) 10%;
+    }
+    .bio {
+      font-size: clamp(0.84375rem, 1.55vw, 0.96875rem);
+      margin-block: 0.4rem 0;
+      line-height: 1.3;
+    }
+  }
+  @media (max-width: 49.999rem) {
+    .intro {
+      min-height: 0;
+      grid-template-columns: 100%;
+      grid-template-rows: auto auto;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .scene,
+    .figure {
+      position: relative;
+      grid-area: 1 / 1;
+      right: auto;
+      width: calc(100% / 0.88);
+      margin-inline: calc(-6% / 0.88);
+      aspect-ratio: 16 / 9;
+    }
+    .landscape {
+      transform: none;
+    }
+    [data-parallax="props"] {
+      translate: 13% 6%;
     }
     .introduction::before {
       display: none;
+    }
+    .introduction {
+      grid-column: 1;
+      padding-block: 1.75rem 2rem;
     }
     .greeting {
       font-size: 1.125rem;
       margin-bottom: 0.5rem;
     }
     h1 {
-      font-size: min(17.5cqw, 5rem);
+      font-size: min(16.5cqw, 5rem);
     }
     .bio {
       max-width: 100%;
       font-size: 1.0625rem;
-      margin: 0.875rem 0 1.375rem;
+      margin: 0.875rem 0 0.625rem;
     }
     .section-title {
       padding-bottom: 0.875rem;
@@ -625,11 +686,7 @@ const projects = (await getProjects()).filter(
       gap: 0.7rem;
       padding-block: 1.0625rem;
     }
-    .row p {
-      font-size: 0.9375rem;
-    }
-    .section-title a,
-    footer {
+    .section-title a {
       font-size: 0.875rem;
     }
   }
@@ -641,7 +698,7 @@ const projects = (await getProjects()).filter(
       font-size: 1.0625rem;
     }
     .bio {
-      margin: 0.5rem 0 1rem;
+      margin: 0.5rem 0 0.375rem;
       font-size: 1rem;
       line-height: 1.4;
     }

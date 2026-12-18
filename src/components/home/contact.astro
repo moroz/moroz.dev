@@ -1,30 +1,18 @@
 <div class="social">
-  <a href="mailto:karol@moroz.dev"
-    ><svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linejoin="round"
-      ><rect x="2" y="4.5" width="20" height="15" rx="2.5"></rect><path
-        d="m3 6 9 7 9-7"></path></svg
-    >karol@moroz.dev</a
-  >
-  <a href="https://github.com/moroz" aria-label="GitHub"
+  <a href="https://github.com/moroz"
     ><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"
       ><path
         d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.8-.25.8-.56v-2.2c-3.23.7-3.91-1.36-3.91-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.74-1.55-2.58-.29-5.3-1.29-5.3-5.72 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.82 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.45-2.72 5.42-5.31 5.71.42.36.79 1.07.79 2.16v3.2c0 .31.2.67.8.56A11.55 11.55 0 0 0 12 .7Z"
       ></path></svg
-    ><span>GitHub</span></a
+    >GitHub</a
   >
-  <a href="https://www.youtube.com/@KarolMoroz" aria-label="YouTube"
+  <a href="https://www.youtube.com/@KarolMoroz"
     ><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"
       ><path
         fill-rule="evenodd"
         d="M3 4.2Q12 3.4 21 4.2Q23 4.6 23.5 7Q24.3 12 23.5 17Q23 19.5 21 19.8Q12 20.6 3 19.8Q1 19.5 .5 17Q-.3 12 .5 7Q1 4.5 3 4.2M9.7 8v8l6.9-4Z"
       ></path></svg
-    ><span>YouTube</span></a
+    >YouTube</a
   >
 </div>
 
@@ -36,64 +24,20 @@
   }
   .social {
     flex-wrap: wrap;
-    gap: clamp(0.625rem, 1.2vw, 1rem);
+    gap: 0.25rem 1.5rem;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
   a {
-    gap: 0.5rem;
+    gap: 0.45rem;
     min-height: 44px;
   }
-  a:first-child {
-    color: var(--surface);
-    background: var(--ink);
-    padding: 0.8125rem 1.25rem;
-    border-radius: 0.5rem;
-  }
-  a:not(:first-child) {
-    background: color-mix(in srgb, var(--surface) 76%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-    padding: 0.65rem 0.95rem;
-    border-radius: 0.5rem;
-    text-shadow: none;
-  }
   a:hover {
-    color: var(--color-primary);
-  }
-  a:not(:first-child):hover {
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  }
-  a:first-child:hover {
-    background: var(--color-primary);
-    color: var(--surface);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   svg {
-    width: 1.3125rem;
-    height: 1.3125rem;
-  }
-  @media (max-width: 65rem) {
-    .social {
-      font-size: 0.9375rem;
-      gap: 0.875rem;
-    }
-    a:first-child {
-      padding: 0.625rem min(3vw, 0.75rem);
-    }
-  }
-  @media (max-width: 55rem) {
-    span {
-      display: none;
-    }
-    a:not(:first-child) {
-      justify-content: center;
-      width: 44px;
-      padding: 0;
-    }
-    .social {
-      gap: 0.5rem;
-    }
+    width: 1.25rem;
+    height: 1.25rem;
   }
 </style>

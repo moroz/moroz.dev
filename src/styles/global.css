@@ -69,9 +69,10 @@ html {
     --ink-subtle: #a3a098;
     --hairline: #494741;
     --hairline-strong: #625f58;
-    --color-primary: #ff906c;
-    --color-primary-hover: #ffb299;
-    --accent-glow: rgba(255, 144, 108, 0.16);
+    --accent: #f59e0b;
+    --color-primary: #fbbf24;
+    --color-primary-hover: #fcd34d;
+    --accent-glow: rgba(251, 191, 36, 0.16);
   }
 }
 
@@ -220,7 +221,7 @@ html {
 :not(pre) > code,
 .prose :not(pre) > code,
 .content :not(pre) > code {
-  @apply rounded bg-[#efebe0] px-1.5 py-0.5 font-mono text-[0.9em] break-words text-[#8f2809] dark:bg-white/10 dark:text-[#ffb89e];
+  @apply rounded bg-[#efebe0] px-1.5 py-0.5 font-mono text-[0.9em] break-words text-[#8f2809] dark:bg-white/10 dark:text-amber-200;
 
   &:after,
   &:before {
