@@ -61,8 +61,10 @@
         {/each}
       </ul>
     </nav>
-    <Unicorn />
-    <div class="mobile:ml-auto h-11"><DarkModeToggle /></div>
+    <div class="mobile:ml-auto flex h-11 items-center">
+      <Unicorn />
+      <DarkModeToggle />
+    </div>
   </div>
 </header>
 

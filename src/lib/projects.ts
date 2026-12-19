@@ -47,6 +47,14 @@ const DEFAULT_THEME: ProjectTheme = {
 };
 
 const PROJECT_THEMES: Record<string, ProjectTheme> = {
+  uwucorn: {
+    accentLight: "#7945ce",
+    accentDark: "#f472b6",
+    tintLight: "#f1ebff",
+    tintDark: "#191124",
+    glowLight: "rgba(121, 69, 206, 0.14)",
+    glowDark: "rgba(237, 87, 157, 0.22)",
+  },
   "reverse-ats": {
     accentLight: "#3b3f44",
     accentDark: "#d8d6cf",

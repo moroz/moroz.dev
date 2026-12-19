@@ -74,6 +74,9 @@ importers:
       unist-util-visit-parents:
         specifier: ^6.0.2
         version: 6.0.2
+      uwucorn:
+        specifier: ^0.2.1
+        version: 0.2.1
     devDependencies:
       '@types/node':
         specifier: ^25.8.0
@@ -2812,6 +2815,9 @@ packages:
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
+
+  uwucorn@0.2.1:
+    resolution: {integrity: sha512-8lJ6x3dnKPETRLuYQr9TxoSjVSwO4+GvauFCpnE80crdchjGu35wTiOCAhQhEq8MqnOcVvERf1YoDL9PM7aVkA==}
 
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
@@ -5868,6 +5874,8 @@ snapshots:
       ufo: 1.6.4
 
   util-deprecate@1.0.2: {}
+
+  uwucorn@0.2.1: {}
 
   verkit@0.5.0: {}
 
