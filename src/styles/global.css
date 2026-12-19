@@ -20,7 +20,7 @@ html {
   --breakpoint-xl: 65rem;
 
   --font-display:
-    "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto,
     "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   /*
    * System UI sans stack for prose and body copy. CJK fonts are left to the
@@ -122,7 +122,6 @@ html {
 .font-display {
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 94%;
   letter-spacing: -0.03em;
 }
 
@@ -268,7 +267,6 @@ html {
   h2 {
     font-family: var(--font-display);
     font-weight: 800;
-    font-stretch: 94%;
     font-size: clamp(1.85rem, 3vw, 2.5rem);
     letter-spacing: -0.03em;
     line-height: 1.1;
