@@ -7,6 +7,8 @@ date: 2026-12-19
 unlisted: true
 ---
 
+import Figure from "@components/figure.svelte";
+
 <style>{`
   .tofu {
     display: inline-block;
@@ -57,9 +59,51 @@ Back in the first year of my studies, we used to work with a textbook that one o
 Since the university was located in Poland, and the textbook contained Chinese text, if you simply forwarded a DOCX file to the local print shop and hoped to get usable printouts, you were in for a disappointment.
 Almost every week, for an entire term, someone would come to class angry, carrying a stack of didactically useless sheets of paper, with over half of all Chinese characters replaced with _tofu_, like so: 李永华<span class="tofu">▯</span><span class="tofu">▯</span>中出。
 At the end of the day, if you want to send a document for someone to read, you need to use another format, usually PDF, which can embed everything needed to render the document exactly the same way on any platform.
+That, in turn, comes with another drawback: the PDF format is meant for presentation only, it is not a practical format for editing.
+
+To anyone pursuing an engineering degree, there is an obvious solution to this problem: you can just use [LaTeX](https://en.wikipedia.org/wiki/LaTeX).
+LaTeX is an ancient typesetting system that has been around for over 40 years.
+It is very powerful and can generate very visually pleasing documents, but it was already old when I first started learning it back in 2009.
+It is particularly popular in engineering and science programs because of its built-in support for typesetting mathematic and scientific notation.
+LaTeX is not a WYSIWYG word processor&mdash;it takes input files in a plain text format and compiles them into PDF[^1].
+
+A LaTeX input file looks a bit like this:
+
+```latex
+\documentclass[a5paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Source Serif 4}
+
+\title{\LaTeX{} demo}
+\author{Karol Moroz}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This is a document built with \LaTeX.
+
+\end{document}
+```
+
+The resulting PDF looks like this:
+
+{/* @oxfmt-ignore */}<Figure src="/images/dissertations/latex_demo.png">A simple document compiled with LaTeX.</Figure>
+
+LaTeX is already a far cry from the misery of WYSIWYG word processors.
+I wrote [my dissertation](https://github.com/moroz/licencjat) in LaTeX. 10 years, two major versions of Ruby (which I used for convenience scripts), on a much more modern machine and operating system, it still compiles unmodified, looks identical to the original, and every line breaks in the exact same place[^2].
+It's a perfectly capable typesetting system, although not within
+
+With LaTeX, you trade off a WYSIWYG editor for a deterministic result&mdash;with the same input data, you always get the same output.
+Some schools even mandated using LaTeX for dissertations and homework, but alas, only in engineering programs.
+Thanks to its deterministic nature, once you have written a document in LaTeX, you will never have to dread that your layout will break if you look at it the wrong way.
 
 So, if Word can't be trusted to render text correctly across systems, causes visceral pain every time you need to place a figure at a specific point on the page, and on top of that, is now a subscription, why do we even bother with WYSIWYG word processors in the era of AI?
 
-To anyone pursuing an engineering degree, this has already been a no-brainer, even in those dark times: you could just use [LaTeX](https://en.wikipedia.org/wiki/LaTeX).
-Some schools even mandated using LaTeX for dissertations and homework, but alas, only in engineering programs.
-Thanks to its deterministic nature, once you have written a document in LaTeX, you will never have to dread that your layout will break if you look at it the wrong way.
+[^1]: A gross oversimplification, I know.
+
+[^2]: Upon closer inspection, the newly recompiled dissertation incorrectly renders the word _Tripiṭaka_. The primary body font, Minion Pro, contains no glyphs for `U+1E6D` ([LATIN SMALL LETTER T WITH DOT BELOW](https://unicodeplus.com/U+1E6D)), `U+0323` ([COMBINING DOT BELOW](https://unicodeplus.com/U+0323)), or, for that matter, any other Latin letter with a dot below used in Sanskrit transliteration. Older versions of XeLaTeX masked the issue by synthesizing a generic combining glyph from a regular dot, a behavior which was removed in later versions.
