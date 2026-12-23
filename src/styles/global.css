@@ -29,8 +29,8 @@ html {
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-  /* Block quotes. Gentium Book Plus is self-hosted through Fontsource. */
-  --font-serif: "Gentium Book Plus", Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  /* Block quotes. Source Serif 4 is self-hosted through Fontsource. */
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   --font-mono:
     "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono",
     "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
@@ -370,10 +370,10 @@ pre.astro-code {
 .content blockquote {
   quotes: none;
   font-family: var(--font-serif);
+  font-size: 1.05em;
+  font-style: normal;
   font-weight: 400;
-  /* Gentium's small x-height needs a larger size to match the sans prose. */
-  font-size: 1.15em;
-  line-height: 1.55;
+  line-height: 1.7;
 }
 
 :is(.content) figure:has(> blockquote) {
