@@ -20,16 +20,17 @@ html {
   --breakpoint-xl: 65rem;
 
   --font-display:
-    "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto,
-    "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Helvetica Neue", Arial, sans-serif;
   /*
    * System UI sans stack for prose and body copy. CJK fonts are left to the
    * browser, which picks them by the text's lang attribute.
    */
   --font-sans:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-    "Noto Color Emoji";
+    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  /* Block quotes. Gentium Book Plus is self-hosted through Fontsource. */
+  --font-serif: "Gentium Book Plus", Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-mono:
     "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono",
     "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
@@ -110,7 +111,9 @@ body {
 
 body,
 html {
-  transition: background-color 220ms ease, color 220ms ease;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
 }
 
 ::selection {
@@ -358,6 +361,55 @@ pre.astro-code {
       &::before {
         content: "圖" counter(figure, trad-chinese-informal) "：";
       }
+    }
+  }
+}
+
+/* The border already marks a quote; drop the typography plugin's marks. */
+.prose blockquote,
+.content blockquote {
+  quotes: none;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  /* Gentium's small x-height needs a larger size to match the sans prose. */
+  font-size: 1.15em;
+  line-height: 1.55;
+}
+
+:is(.content) figure:has(> blockquote) {
+  counter-increment: none;
+  text-align: left;
+  /* One border on the figure, so it spans the quote and its caption. */
+  border-inline-start: 0.25rem solid var(--tw-prose-quote-borders);
+  padding-inline-start: 1em;
+  margin-block: 1.6em;
+
+  > blockquote {
+    margin: 0;
+    border: 0;
+    padding: 0;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  > figcaption {
+    margin: 0.5em 0 0;
+    text-align: right;
+
+    /* MDX wraps a multi-line caption in a paragraph. */
+    p {
+      margin: 0;
+    }
+
+    &::before,
+    &:lang(zh)::before {
+      content: none;
     }
   }
 }

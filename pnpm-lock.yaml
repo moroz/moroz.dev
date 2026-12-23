@@ -23,6 +23,9 @@ importers:
       '@fontsource-variable/hanken-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/gentium-book-plus':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/ibm-plex-mono':
         specifier: ^5.3.0
         version: 5.3.0
@@ -499,6 +502,9 @@ packages:
 
   '@fontsource-variable/hanken-grotesk@5.3.1':
     resolution: {integrity: sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==}
+
+  '@fontsource/gentium-book-plus@5.3.1':
+    resolution: {integrity: sha512-cAIkxRUiHHK8z+wyMyUAPQ/J5gUQX0ALFLxtSHmTweccdYEvkvU/aoGDqwLPxJR0zW8GmIQRMLfhSKo+DJ3ZhQ==}
 
   '@fontsource/ibm-plex-mono@5.3.0':
     resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
@@ -3330,6 +3336,8 @@ snapshots:
     optional: true
 
   '@fontsource-variable/hanken-grotesk@5.3.1': {}
+
+  '@fontsource/gentium-book-plus@5.3.1': {}
 
   '@fontsource/ibm-plex-mono@5.3.0': {}
 
